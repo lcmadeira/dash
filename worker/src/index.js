@@ -1,3 +1,4 @@
+import { MCP_PATH, SERVER_CARD_PATH, handleMcp } from "./mcp.js";
 const COINGECKO_URL = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,cardano,ripple,binancecoin&vs_currencies=eur&include_24hr_change=true";
 /* Fontes que respondem à Cloudflare primeiro: o Google News recusa (503) pedidos do gateway. */
 const NEWS_FEEDS = {
@@ -745,10 +746,20 @@ export async function handleRequest(request, env = {}, ctx = {}) {
   const headers = corsHeaders(origin, env);
   const allowedOrigins = new Set(LOCAL_ORIGINS);
   if (typeof env.DASH_ORIGIN === "string" && env.DASH_ORIGIN) allowedOrigins.add(env.DASH_ORIGIN);
+  // Servidor MCP: as ferramentas chamam as rotas do gateway por dentro (sem Origin), com a mesma cache.
+  const mcpDeps = {
+    internal: path => handleRequest(new Request(`${url.origin}${path}`), env, ctx),
+    fetch: (...args) => globalThis.fetch(...args),
+    now: () => Date.now(),
+  };
+  // O server card é metadado público: qualquer origem o pode ler (CORS *).
+  if (url.pathname === SERVER_CARD_PATH) return handleMcp(request, mcpDeps);
 
   if (origin && !allowedOrigins.has(origin)) {
     return jsonResponse({ error: "Origem não permitida" }, 403, headers);
   }
+  // Depois da verificação de Origin (proteção contra DNS rebinding pedida pela especificação MCP).
+  if (url.pathname === MCP_PATH) return handleMcp(request, mcpDeps);
   if (request.method === "OPTIONS") {
     headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Content-Type");
