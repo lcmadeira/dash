@@ -17,7 +17,8 @@
   const asContent = value => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
 
   async function readDataset(name, { fetchImpl = root.fetch, baseUrl = root.document?.baseURI } = {}) {
-    const dataset = DATASETS[name];
+    // Object.hasOwn: nomes herdados ("toString", "__proto__") não são conjuntos de dados.
+    const dataset = typeof name === "string" && Object.hasOwn(DATASETS, name) ? DATASETS[name] : null;
     if (!dataset) throw new TypeError(`Conjunto de dados desconhecido: ${name}. Válidos: ${Object.keys(DATASETS).join(", ")}`);
     const url = new URL(dataset.file, baseUrl).href;
     const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
