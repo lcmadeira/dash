@@ -61,6 +61,11 @@ test("WebMCP: get_portugal_dataset returns data with source and date; rejects un
   assert.ok(result.data.latest);
 
   await assert.rejects(get.execute({ dataset: "../secret" }), /desconhecido/);
+  for (const inherited of ["toString", "__proto__", "constructor", "hasOwnProperty"]) {
+    await assert.rejects(get.execute({ dataset: inherited }), /desconhecido/);
+  }
+  await assert.rejects(get.execute({}), /desconhecido/);
+  assert.equal(calls.length, 1, "nomes inválidos não fazem pedidos");
   const failing = context.webmcpTools({ fetchImpl: async () => ({ ok: false, status: 404 }), baseUrl: BASE })[1];
   await assert.rejects(failing.execute({ dataset: "dams" }), /HTTP 404/);
 });
