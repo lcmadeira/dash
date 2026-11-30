@@ -390,6 +390,14 @@
 - [ ] Modo claro/escuro (ver 3.1).
 - A separação de JavaScript em ES Modules continua opcional; ver secção **7. Melhorias Técnicas**.
 
+### 30/11/2026 — Acesso para agentes de IA
+
+- ✅ WebMCP (`src/webmcp.js`): `list_portugal_datasets` e `get_portugal_dataset`, só de leitura, sobre `data/*.json`. Sem `document.modelContext` não faz nada (#65; nomes herdados recusados no #66).
+- ✅ `openapi.json` (OpenAPI 3.1) dos dados estáticos, ligado no `<head>` (`service-desc`, `api-catalog`) (#65).
+- ✅ Servidor MCP no gateway (`POST /mcp`, `GET /mcp/server-card`): quatro ferramentas só de leitura que reutilizam as rotas e a cache do gateway (#67). Testado com o cliente `@modelcontextprotocol/sdk` no gateway publicado.
+- ✅ Descoberta na raiz do domínio (`lcmadeira.github.io#49` e `#50`): `Content-Signal` no `robots.txt`, *agent skills*, `ai-catalog.json`, `api-catalog` e `mcp/server-card.json`.
+- ✅ Teste de *agent readiness* da Cloudflare: 25 → 75/100. Ficam por fazer os cabeçalhos `Link`, a negociação de Markdown e o DNS-AID: exigem domínio próprio, o que não está previsto.
+
 ### 20/11/2026 — Revisão visual, fontes estáveis e dados automáticos
 
 **Design e organização** (PR #2–#4, #10)
@@ -503,5 +511,5 @@
 
 ---
 
-**Última atualização**: 20 de Novembro de 2026
+**Última atualização**: 30 de Novembro de 2026
 **Mantido por**: LCMadeira

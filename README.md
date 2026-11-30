@@ -99,10 +99,20 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 | `/v1/agri` | Yahoo Finance: trigo, milho, soja, café, açúcar, algodão (`query1` → `query2`) | 15 min · 7 dias |
 | `/v1/euribor` | BCE, médias mensais 1M/3M/6M/12M (`FM.M.U2.EUR.RT.MM.*.HSTA`; o BCE demora 16–25 s) | 12 h · 45 dias (cópia até 3 dias + atualização em segundo plano) |
 | `/v1/dams` | SNIRH `tabelageral.php` → `data/dams.json` do site | 6 h · 45 dias (cópia até 3 dias + atualização em segundo plano) |
+| `POST /mcp` | Servidor MCP (`worker/src/mcp.js`): Streamable HTTP sem estado, só leitura, sem autenticação; as ferramentas chamam por dentro `/v1/electricity` (datas de há 31 dias até amanhã) e `/v1/euribor`, e lêem os `data/*.json` do site. Pedido até 64 KB; `GET` → 405; a regra de `Origin` aplica-se | a das rotas usadas · JSON do site 1 h |
+| `GET /mcp/server-card` | *Server card* MCP (SEP-2127), CORS `*` (metadado público, antes da verificação de origem) | 1 h |
 
 **Fornecedores que recusam pedidos da Cloudflare** (verificado em 20/11/2026): Google News (503), CoinGecko (403/429), SNIRH (403) e GDELT (429/timeout). Por isso as notícias usam RTP/Público/BBC primeiro, a rota de cripto passa para o CoinPaprika quando o CoinGecko recusa (a Binance devolve 403 à Cloudflare), e a rota `/v1/dams` lê `data/dams.json` (atualizado no portátil) quando o SNIRH recusa. A 23/11/2026 o SNIRH respondia 520 à Cloudflare.
 
 **Deploy (manual):** um merge na `main` **não** publica o Worker. Correr o workflow **Deploy data gateway** (`gh workflow run "Deploy data gateway" --ref main`), que publica com Wrangler e verifica as rotas e o CORS. Usa os secrets de repositório `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` (configurados); nunca os guardes no repositório. Alternativa local: `npx wrangler deploy --config worker/wrangler.toml`. O Wrangler mantém `workers.dev` ativo e desativa URLs de preview.
+
+**Acesso para agentes de IA — o que manter sincronizado.** Os ficheiros de descoberta vivem na raiz do domínio, no repositório `lcmadeira.github.io` (`robots.txt` e `.well-known/`). Teste de *agent readiness* da Cloudflare: 25 → 75/100 a 30-11-2026. Os 3 pontos que faltam (cabeçalhos `Link`, negociação de Markdown, DNS-AID) não são possíveis no GitHub Pages.
+
+- Ao mudar ferramentas, a versão ou o URL em `worker/src/mcp.js`: correr os testes, fazer o deploy do Worker e regenerar o *card* estático com `node scripts/mcp-server-card.mjs > ../lcmadeira.github.io/.well-known/mcp/server-card.json`. O *pull request* desse ficheiro vai para o repositório da raiz.
+- Ao expor um `data/*.json` novo (ou retirar um), atualizar:
+  - neste repositório: `DATASETS` em `src/webmcp.js` (e depois `bump-asset-versions.py`), `openapi.json` e `DATASETS` em `worker/src/mcp.js`. Os testes `webmcp` e `gateway-mcp` verificam a coerência com `data/`;
+  - na raiz: a tabela do `SKILL.md` (`.well-known/agent-skills/portugal-hoje-dados/`) e o `digest` SHA-256 em `.well-known/agent-skills/index.json` (`sha256sum` do `SKILL.md`).
+- Verificar depois da publicação: `curl` aos ficheiros de `/.well-known/` (200, JSON válido, CORS `*`), comparar o `digest` com o `SKILL.md` publicado e repetir o teste.
 
 ### Dados atualizados fora do browser (`data/*.json`)
 
