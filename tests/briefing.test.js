@@ -340,7 +340,8 @@ test("old saved preferences (list of visible groups) keep new indicators visible
 });
 
 test("fuel tool switches between diesel/gasoline and national/Évora prices for the estimate and the alert", async () => {
-  const now = Date.parse("2026-11-27T11:00:00Z");
+  // Os botões recalculam com Date.now() (hora do clique): uma data fixa deixava os preços com mais de 72 h.
+  const now = Date.now();
   const result = await loadBriefing({
     now,
     fuelLitres: "100",
