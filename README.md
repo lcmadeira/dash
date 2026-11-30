@@ -36,6 +36,8 @@ Dashboard pessoal (single-page) focado em Portugal, mercados e contexto global �
 - **Avisos meteorológicos IPMA** no card da meteorologia (amarelo/laranja/vermelho para a área da cidade e contagem nacional) e **alertas da Carris Metropolitana** num separador do card de transportes (greves e cortes primeiro, filtro por concelho).
 - **Mercados e macro em direto**: Euribor 1M/3M/6M/12M (médias mensais BCE) e próxima reunião do BCE pelo calendário oficial; taxas-chave BCE e taxa média do crédito à habitação (Banco de Portugal); IHPC Portugal/área do euro (Eurostat, ECOICOP v2); spread 10Y−2Y dos EUA (Tesouro dos EUA); TTF e futuros agrícolas (Yahoo Finance via gateway); habitação (INE, mediana dos últimos 12 meses).
 
+- **Acesso para agentes de IA**: `src/webmcp.js` regista, em browsers com WebMCP (`document.modelContext`), duas ferramentas só de leitura (`list_portugal_datasets` e `get_portugal_dataset`) sobre os ficheiros de `data/*.json`, com fonte e data de observação; sem WebMCP não faz nada. Os mesmos dados estão descritos em `openapi.json` (OpenAPI 3.1), ligado no `<head>` e no catálogo `/.well-known/api-catalog` do repositório `lcmadeira.github.io` (os ficheiros `/.well-known/` têm de estar na raiz do domínio). O gateway não é anunciado: só aceita a origem do painel e os fornecedores têm limites apertados.
+
 ## Stack / dependências
 
 - **Single-page** em `index.html`, estilos em `styles.css` e JavaScript da aplicação em `src/` (sem bundler / sem build step)

@@ -1,0 +1,203 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Portugal hoje · dados estáticos",
+    "version": "1.0.0",
+    "description": "Conjuntos de dados de Portugal usados pelo painel \"Portugal hoje\", atualizados automaticamente a partir de fontes oficiais (INE, IGCP, SNIRH/APA, DECO PROteste) e publicados como ficheiros JSON no GitHub Pages. Só leitura, sem autenticação, CORS aberto. Não é um serviço com garantias: confirmar sempre a data de observação em `_meta`.",
+    "contact": {
+      "name": "Luís Carlos Madeira",
+      "url": "https://lcmadeira.github.io/"
+    },
+    "license": {
+      "name": "Dados das fontes indicadas em _meta.source; ver termos de cada fonte"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://lcmadeira.github.io/dash"
+    }
+  ],
+  "externalDocs": {
+    "description": "Painel Portugal hoje",
+    "url": "https://lcmadeira.github.io/dash/"
+  },
+  "paths": {
+    "/data/dams.json": {
+      "get": {
+        "operationId": "get_dams",
+        "summary": "Barragens (SNIRH/APA)",
+        "description": "Armazenamento das albufeiras por bacia hidrográfica no fim do último mês publicado, com média histórica do mês e total ponderado pela capacidade (%). Mensal.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/cabaz.json": {
+      "get": {
+        "operationId": "get_cabaz",
+        "summary": "Cabaz alimentar DECO PROteste",
+        "description": "Valor semanal do cabaz alimentar DECO PROteste (EUR), lido das notícias da Lusa; entradas [data, valor, ...]. Semanal.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/aforro.json": {
+      "get": {
+        "operationId": "get_aforro",
+        "summary": "Certificados de Aforro (IGCP)",
+        "description": "Taxa de juro bruta dos Certificados de Aforro Série F para novas subscrições (%), com histórico recente. Mensal.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/salarios.json": {
+      "get": {
+        "operationId": "get_salarios",
+        "summary": "Salário médio (INE)",
+        "description": "Remuneração bruta mensal média por trabalhador (INE, série 0011130), trimestral desde 2017, com médias anuais e variação homóloga.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/imob.json": {
+      "get": {
+        "operationId": "get_imob",
+        "summary": "Habitação (INE)",
+        "description": "Valor mediano por m² das vendas de alojamentos familiares nos últimos 12 meses (INE): total, novos e existentes. Trimestral.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/exports.json": {
+      "get": {
+        "operationId": "get_exports",
+        "summary": "Exportações de bens (INE)",
+        "description": "Exportações portuguesas de bens nos últimos 12 meses por destino e por grupo de produtos (EUR).",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Fonte oficial dos dados."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "partial",
+              "stale",
+              "static",
+              "fallback"
+            ]
+          },
+          "observedAt": {
+            "description": "Data da observação: epoch em milissegundos ou período (ex. \"Q2 2026\", \"2026-09-15\").",
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "Dataset": {
+        "type": "object",
+        "required": [
+          "_meta"
+        ],
+        "properties": {
+          "_meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}
