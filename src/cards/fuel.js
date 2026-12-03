@@ -10,7 +10,9 @@ const FUEL_SLUGS=[
   {slug:"diesel_plus",   label:"Gasóleo Especial",color:"var(--text)"},
 ];
 
-const FUEL_ES_URL="https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/";
+// Dois servidores do ministério com o mesmo serviço; o segundo é a reserva (o antigo deu 503 a 03/12/2026).
+const FUEL_ES_URLS=["https://energia.serviciosmin.gob.es","https://sedeaplicaciones.minetur.gob.es"]
+  .map(host=>`${host}/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`);
 const FUEL_PREFS_KEY = "fuel_prefs_v1";
 /* Separador Évora: postos do município, por combustível (API Aberta, dados DGEG). */
 const FUEL_EVORA_URL = "https://api.apiaberta.pt/v1/fuel/stations?municipality=Evora&limit=100"; // máximo aceite pela API
@@ -193,6 +195,23 @@ function computeFuelESAgg(payload){
   const fecha=payload?.Fecha||"";
   return {fecha, ts: parseESFechaToTs(fecha), items:out};
 }
+async function fetchFuelES(){
+  let lastErr=null;
+  for(const url of FUEL_ES_URLS){
+    try{
+      const r=await fetchWithCORS(url, {headers:{"Accept":"application/json"}}, 35000);
+      const txt=await r.text();
+      let j=null;
+      try{j=JSON.parse(txt);}catch{throw new Error("ES: resposta não é JSON");}
+      const es=computeFuelESAgg(j);
+      // Se não conseguimos extrair preços, mostrar erro claro (chaves inesperadas / formato diferente)
+      const nAny=Object.values(es?.items||{}).reduce((a,it)=>a+(it?.n||0),0);
+      if(!nAny) throw new Error("ES: sem preços (campos inesperados)");
+      return es;
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr;
+}
 async function renderFuel(force=false){
   syncFuelView();
   if(getFuelPrefs().view === "evora") return renderFuelEvora(force);
@@ -220,16 +239,7 @@ async function renderFuel(force=false){
     let es=force?null:lsGet("fuel_es");
     try{
       if(!es){
-        const r=await fetchWithCORS(FUEL_ES_URL, {headers:{"Accept":"application/json"}}, 35000);
-        const txt=await r.text();
-        let j=null;
-        try{j=JSON.parse(txt);}catch{throw new Error("ES: resposta não é JSON");}
-        es=computeFuelESAgg(j);
-        // Se não conseguimos extrair preços, mostrar erro claro (chaves inesperadas / formato diferente)
-        const nAny=Object.values(es?.items||{}).reduce((a,it)=>a+(it?.n||0),0);
-        if(!nAny){
-          throw new Error("ES: sem preços (campos inesperados)");
-        }
+        es=await fetchFuelES();
         lsSet("fuel_es", es, {
           source: "MITECO/MINETUR",
           state: "live",
@@ -526,4 +536,5 @@ function setFuelEvoraSort(col){
   window.toggleFuelDeltaMode = toggleFuelDeltaMode;
   window.renderFuel = renderFuel;
   window.parseESFechaToTs = parseESFechaToTs;
+  window.fetchFuelES = fetchFuelES;
 })();

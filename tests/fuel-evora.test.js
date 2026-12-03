@@ -11,7 +11,7 @@ const row = (id, name, fuel, price, extra = {}) => ({
 const DIESEL = [row(1, "Alfa", "Gasóleo simples", 1.899), row(2, "Beta", "Gasóleo simples", 1.859), row(3, "Gama <b>", "Gasóleo simples", 1.959)];
 const GAS = [row(1, "Alfa", "Gasolina simples 95", 1.81), row(2, "Beta", "Gasolina simples 95", 1.829), row(4, "Delta", "Gasolina simples 95", 1.79)];
 
-async function loadFuel({ fetchJson, store = new Map() } = {}) {
+async function loadFuel({ fetchJson, fetchRaw, store = new Map() } = {}) {
   const body = { innerHTML: "" };
   const title = { textContent: "" };
   const context = vm.createContext({
@@ -35,7 +35,7 @@ async function loadFuel({ fetchJson, store = new Map() } = {}) {
     lsGet: k => { const raw = store.get(`dash_${k}`); return raw ? JSON.parse(raw).d : null; },
     lsSet: (k, d) => store.set(`dash_${k}`, JSON.stringify({ d, ts: Date.now() })),
     fetchJsonFirstOk: fetchJson || (async () => { throw new Error("offline"); }),
-    fetchWithCORS: async () => { throw new Error("offline"); },
+    fetchWithCORS: fetchRaw || (async () => { throw new Error("offline"); }),
   });
   context.window = context;
   vm.runInContext(`window.nf = (v, d) => Number(v).toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d });`, context);
@@ -149,4 +149,18 @@ test("MITECO timestamps are Madrid time, not Lisbon time", async () => {
   const { context } = await loadFuel();
   assert.equal(context.parseESFechaToTs("27/11/2026 13:01:47"), Date.parse("2026-11-27T12:01:47Z"));
   assert.equal(context.parseESFechaToTs("15/07/2026 10:00:00"), Date.parse("2026-07-15T08:00:00Z"));
+});
+
+test("Spanish prices fall back to the second ministry server", async () => {
+  const requested = [];
+  const payload = { Fecha: "03/12/2026 19:26:16", ListaEESSPrecio: [{ "Precio Gasoleo A": "1,500" }] };
+  const fetchRaw = async url => {
+    requested.push(new URL(url).host);
+    if (requested.length === 1) throw new Error("HTTP 503");
+    return { text: async () => JSON.stringify(payload) };
+  };
+  const { context } = await loadFuel({ fetchRaw });
+  const es = await context.fetchFuelES();
+  assert.equal(es.items.diesel.avg, 1.5);
+  assert.deepEqual(requested, ["energia.serviciosmin.gob.es", "sedeaplicaciones.minetur.gob.es"]);
 });
