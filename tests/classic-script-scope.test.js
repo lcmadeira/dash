@@ -111,7 +111,7 @@ test("static economic fallback references declare a review period", async () => 
   const context = createBrowserContext();
   vm.runInContext(await readFile("src/config.js", "utf8"), context);
   const policy = context.STATIC_REFERENCE_POLICY;
-  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "div", "euribor", "exp", "gas-eu", "imob", "inf", "ormuz", "press", "rec", "smn", "transp"]);
+  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "transp"]);
   for (const entry of Object.values(policy)) {
     assert.ok(Number.isFinite(Date.parse(entry.observedAt)));
     assert.ok(Number.isFinite(entry.maxAgeDays) && entry.maxAgeDays > 0);
@@ -636,48 +636,45 @@ test("market indicators come from the gateway only; a missing symbol shows no va
   assert.doesNotMatch(body.innerHTML, /gold-api/);
 });
 
-test("Ormuz card expires stale AIS, validates positions and escapes vessel tooltips", async () => {
+test("Ormuz card shows PortWatch transits and marks a saved copy as stale", async () => {
   const context = createBrowserContext();
   const body = { innerHTML: "" };
-  const tip = { style: {} };
-  const canvasContext = {
-    fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, closePath() {},
-    fill() {}, arc() {}, save() {}, translate() {}, rotate() {}, restore() {}, fillText() {},
-  };
-  const canvas = {
-    parentElement: { offsetWidth: 600 },
-    getBoundingClientRect: () => ({ width: 600, height: 200, left: 0, top: 0 }),
-    getContext: () => canvasContext,
-  };
-  context.document = {
-    getElementById: id => ({ "ormuz-body": body, "ormuz-map-canvas": canvas, "ormuz-map-tip": tip })[id] || null,
-  };
+  context.document = { getElementById: id => (id === "ormuz-body" ? body : null) };
   context.$ = id => context.document.getElementById(id);
   context.ld = () => "loading";
-  context.IS_LOCAL_DEV = false;
-  const ship = Array(19).fill(null);
-  Object.assign(ship, { 0: "211000111", 1: 25, 2: 59, 3: 12, 4: 270, 5: '<img src=x onerror="alert(1)">', 18: "<svg/onload=alert(2)>" });
-  let cached = { live: true, ts: Date.now(), vessels: [{}, ship, ["bad", null, "", 0, 0]] };
-  context.lsGet = () => cached;
-  context.window._topoCache = { features: [] };
+  context.PFX = "dash_";
+  const store = new Map();
+  context.localStorage = { getItem: k => store.get(k) ?? null };
+  context.lsGet = () => null;
+  context.lsSet = (k, d) => store.set(`dash_${k}`, JSON.stringify({ d }));
+  const day = (offset, total) => ({ attributes: {
+    date: new Date(Date.UTC(2026, 10, 29) - offset * 86400000).toISOString().slice(0, 10),
+    n_total: total, n_tanker: total / 2, n_dry_bulk: total / 2,
+  } });
+  const features = Array.from({ length: 400 }, (_, i) => day(i, i < 30 ? 2 : 60));
+  features.push({ attributes: { date: "<img src=x>", n_total: 5 } }, { attributes: { date: "2026-11-30", n_total: null } });
+  context.fetchJsonFirstOk = async () => ({ features });
+  vm.runInContext('window.nf = (v, d) => Number(v).toFixed(d);', context);
+  vm.runInContext(await readFile("src/cards/ormuz.js", "utf8"), context);
 
-  const source = await readFile("src/cards/ormuz.js", "utf8");
-  vm.runInContext(source, context);
-  assert.equal(typeof context.loadOrmuz, "function");
+  const summary = context.summarizeOrmuz(context.parsePortWatch({ features }));
+  assert.equal(summary.last.day, "2026-11-29");
+  assert.equal(summary.avg7, 2);
+  assert.equal(summary.yearAgo, 60);
+  assert.equal(summary.monthTotal, 60);
+  assert.equal(summary.types.find(t => t.key === "tanker").pct, 50);
+
   await context.loadOrmuz();
-  assert.match(body.innerHTML, /Ao vivo/);
-  assert.match(body.innerHTML, /Distribuição estimada por tipo/);
-  assert.match(body.innerHTML, /não classificadas a partir dos dados AIS/);
+  assert.match(body.innerHTML, /29\/11\/2026/);
+  assert.match(body.innerHTML, /-97%/);
+  assert.doesNotMatch(body.innerHTML, /<img src=x|cópia guardada|Simulação/);
 
-  canvas.onmousemove({ clientX: 516, clientY: 139, offsetX: 516, offsetY: 139 });
-  assert.match(tip.innerHTML, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
-  assert.match(tip.innerHTML, /&lt;SVG\/ONLOAD=ALERT\(2\)&gt;/);
-  assert.doesNotMatch(tip.innerHTML, /<img src=x/);
-
-  cached = { live: true, ts: Date.now() - 16 * 60 * 1000, vessels: [{}, ship] };
-  await context.loadOrmuz();
-  assert.match(body.innerHTML, /Simulação/);
-  assert.doesNotMatch(body.innerHTML, /● Ao vivo/);
+  context.fetchJsonFirstOk = async () => { throw new Error("offline"); };
+  await context.loadOrmuz(true);
+  assert.match(body.innerHTML, /cópia guardada/);
+  store.clear();
+  await context.loadOrmuz(true);
+  assert.match(body.innerHTML, /não respondeu e não há dados guardados/);
 });
 
 test("CO2 card falls back to the 2024 reference mix when Eurostat is unavailable", async () => {

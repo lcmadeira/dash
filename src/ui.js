@@ -547,8 +547,7 @@
       air: "air_v9",
       seis: "seis_v10",
       anpc: "anpc_active_v1",
-      // Simulação (sem fonte AIS gratuita): estado vem de STATIC_REFERENCE_POLICY.
-      ormuz: null,
+      ormuz: "ormuz_v3",
       cal: null,
       psi20: "psi20_v2",
       mstats: "mstats_v4",
