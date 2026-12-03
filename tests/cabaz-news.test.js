@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
-  deltaFromTitle, mergeCabazEntries, parseCabazNews, publicationWednesday, valueFromTitle,
+  deltaFromTitle, deltaOnlyFromTitle, mergeCabazEntries, mergeFeeds, parseCabazNews, publicationWednesday,
+  valueFromTitle,
 } from "../scripts/lib/cabaz-news.mjs";
 
 const item = (title, pubDate, link = "https://news.example/a") =>
@@ -43,6 +44,38 @@ test("news values need consensus or a change that matches the previous week", ()
   assert.equal(byDate["2026-10-28"].how, "variação confirma semana anterior");
   assert.equal(byDate["2026-10-21"], undefined, "single source that contradicts the known week is ignored");
   assert.equal(byDate["2026-11-04"], undefined, "tied values are rejected");
+});
+
+const lusa = "Cabaz alimentar desce 2,56 euros numa semana mas cabaz de Natal atinge preço recorde - LUSA";
+const dv = "Cabaz alimentar desce 2,56 euros numa semana mas cabaz de Natal atinge preço recorde - Dinheiro Vivo";
+const pressnet = "Cabaz de Natal atinge valor mais alto de sempre, enquanto cabaz alimentar desce 2,56 euros - pressnet.pt";
+const thursday = "Thu, 03 Dec 2026 11:00:00 GMT";
+const lastWeek = [["2026-11-25", 256.01]];
+
+test("change-only titles are read only when tied to the food basket", () => {
+  assert.equal(deltaOnlyFromTitle(lusa), -2.56);
+  assert.equal(deltaOnlyFromTitle(pressnet), -2.56);
+  assert.equal(deltaOnlyFromTitle("Cabaz alimentar da Deco sobe 14 cêntimos - X"), 0.14);
+  assert.equal(deltaOnlyFromTitle("Cabaz de Natal sobe 5,90 euros e cabaz alimentar baixa - X"), null);
+  assert.equal(deltaOnlyFromTitle("Cabaz alimentar e cabaz de Natal sobe 5,90 euros - X"), null);
+  assert.equal(deltaOnlyFromTitle("Cabaz alimentar desce três euros esta semana - SIC Notícias"), null);
+  assert.equal(deltaOnlyFromTitle("Cabaz alimentar desce 87 cêntimos para 255,86 euros - X"), null);
+});
+
+test("a week announced only by its change needs two outlets agreeing on it", () => {
+  const found = parseCabazNews(rss([lusa, dv, pressnet].map(t => item(t, thursday))), lastWeek);
+  assert.deepEqual(found.map(f => [f.date, f.value, f.how]),
+    [["2026-12-02", 253.45, "variação de 3 fontes sobre semana anterior"]]);
+  assert.deepEqual(parseCabazNews(rss([item(lusa, thursday)]), lastWeek), []);
+  assert.deepEqual(parseCabazNews(rss([item(lusa, thursday), item(lusa, thursday)]), lastWeek), []);
+  assert.deepEqual(parseCabazNews(rss([lusa, dv].map(t => item(t, thursday))), []), []);
+  const other = "Cabaz alimentar desce 3,10 euros numa semana - ECO";
+  assert.deepEqual(parseCabazNews(rss([lusa, dv, other].map(t => item(t, thursday))), lastWeek), []);
+});
+
+test("merged feeds count each headline once", () => {
+  const merged = mergeFeeds([rss([item(lusa, thursday)]), rss([item(lusa, thursday), item(dv, thursday)])]);
+  assert.equal(merged.match(/<item>/g).length, 2);
 });
 
 test("merge keeps earlier weeks and rejects implausible jumps", () => {
