@@ -6,15 +6,15 @@
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { getJson } from "./lib/http-json.mjs";
-import { quarterCodes, wagesUrl, parseIneWages, summarizeWages } from "./lib/ine-wages.mjs";
+import { quarterCodes, fetchIneWages, summarizeWages } from "./lib/ine-wages.mjs";
 
 const OUT = new URL("../data/salarios.json", import.meta.url);
 
 let previous = null;
 try { previous = JSON.parse(await readFile(OUT, "utf8")); } catch { /* primeiro ficheiro */ }
 
-const json = await getJson(wagesUrl(quarterCodes(2017)), { timeoutMs: 120000 });
-const summary = summarizeWages(parseIneWages(json));
+const quarters = await fetchIneWages(url => getJson(url, { timeoutMs: 120000 }), quarterCodes(2017));
+const summary = summarizeWages(quarters);
 if (!summary) throw new Error("INE: série da remuneração média vazia ou incompleta");
 
 const [y, q] = summary.latest.q.split("-Q").map(Number);

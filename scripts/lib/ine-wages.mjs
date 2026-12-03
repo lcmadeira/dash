@@ -6,12 +6,12 @@
 const BASE = "https://www.ine.pt/ine/json_indicador/pindica.jsp";
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
-/** Códigos dos trimestres (mês de fim: S3A201703 … ) desde `fromYear` até ao trimestre de `now`. */
+/** Códigos dos trimestres (mês de fim: S3A201703 … ) desde `fromYear` já terminados em `now`. */
 export function quarterCodes(fromYear, now = new Date()) {
   const codes = [];
   const endKey = now.getUTCFullYear() * 12 + now.getUTCMonth();
   for (let y = fromYear; y <= now.getUTCFullYear(); y++) {
-    for (const m of [3, 6, 9, 12]) if (y * 12 + m - 1 <= endKey) codes.push(`S3A${y}${String(m).padStart(2, "0")}`);
+    for (const m of [3, 6, 9, 12]) if (y * 12 + m <= endKey) codes.push(`S3A${y}${String(m).padStart(2, "0")}`);
   }
   return codes;
 }
@@ -42,6 +42,18 @@ export function parseIneWages(json) {
 }
 
 const round1 = v => Math.round(v * 10) / 10;
+
+/**
+ * Trimestres publicados. O INE recusa o pedido inteiro se um código ainda não existir (publica
+ * cerca de seis semanas depois do fim do trimestre): nesse caso retira-se o último e repete-se.
+ */
+export async function fetchIneWages(getJson, codes) {
+  for (let drop = 0; drop <= 2; drop++) {
+    const quarters = parseIneWages(await getJson(wagesUrl(codes.slice(0, codes.length - drop))));
+    if (quarters.length) return quarters;
+  }
+  return [];
+}
 
 /**
  * Resumo: último trimestre e variação homóloga; média dos últimos 4 trimestres (inclui os dois

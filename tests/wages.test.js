@@ -3,20 +3,31 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
 import "./nf-context.js";
-import { quarterCodes, quarterFromLabel, parseIneWages, summarizeWages } from "../scripts/lib/ine-wages.mjs";
+import { quarterCodes, fetchIneWages, quarterFromLabel, parseIneWages, summarizeWages } from "../scripts/lib/ine-wages.mjs";
 
 const plain = v => JSON.parse(JSON.stringify(v));
 const row = (comp, valor) => ({ geocod: "PT", dim_3: comp, dim_4: "T", dim_5: "TOT", valor: String(valor) });
 const ineJson = entries => [{ IndicadorCod: "0011130", Dados: Object.fromEntries(entries.map(([label, t, r]) => [label, [row("T", t), row("1", r)]])) }];
 
 test("INE wages: quarter codes up to the current quarter and labels", () => {
-  const codes = quarterCodes(2025, new Date(Date.UTC(2026, 10, 27)));
+  const codes = quarterCodes(2025, new Date(Date.UTC(2026, 11, 3)));
   assert.equal(codes[0], "S3A202503");
   assert.equal(codes.at(-1), "S3A202609");
   assert.equal(codes.length, 7);
   assert.equal(quarterFromLabel("Setembro de 2026"), "2026-Q3");
   assert.equal(quarterFromLabel("Março de 2017"), "2017-Q1");
   assert.equal(quarterFromLabel("Agosto de 2026"), null, "só meses de fim de trimestre");
+});
+
+test("INE wages: a quarter not yet published is dropped and the request repeated", async () => {
+  const asked = [];
+  const getJson = async url => {
+    asked.push(new URL(url).searchParams.get("Dim1"));
+    return asked.length === 1 ? [{ Sucesso: { Falso: [{ Cod: "4" }] } }] : ineJson([["Junho de 2026", 1700, 1400]]);
+  };
+  const quarters = await fetchIneWages(getJson, ["S3A202606", "S3A202609"]);
+  assert.deepEqual(asked, ["S3A202606,S3A202609", "S3A202606"]);
+  assert.equal(quarters.at(-1).q, "2026-Q2");
 });
 
 test("INE wages: 12-month average, year-on-year change and full-year averages", () => {
