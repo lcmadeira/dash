@@ -3,7 +3,8 @@
  * A DECO publica às quartas-feiras; a Lusa distribui a notícia e vários jornais republicam-na
  * com títulos do tipo "Cabaz alimentar desce 87 cêntimos para 255,86 euros".
  * Um valor só é aceite por consenso: pelo menos 2 fontes com o mesmo valor na mesma semana
- * e nenhum valor concorrente com a mesma frequência.
+ * e nenhum valor concorrente com a mesma frequência. Há semanas em que os títulos só trazem a
+ * variação: aí exigem-se ≥2 fontes com a mesma variação, somada à semana anterior conhecida.
  */
 
 const MIN_VALUE = 150;
@@ -52,6 +53,34 @@ export function deltaFromTitle(title) {
   return euros ? dir * Number(`${euros[1]}.${euros[2]}`) : null;
 }
 
+/**
+ * Variação em euros num título sem o valor do cabaz, ou null. O verbo tem de estar ligado a
+ * "cabaz alimentar", para não apanhar variações de outros cabazes (ex.: o de Natal).
+ */
+export function deltaOnlyFromTitle(title) {
+  if (valueFromTitle(title) !== null) return null;
+  const m = /cabaz alimentar(?:\s+(?!cabaz\b)[\p{L}-]+){0,3}?\s+(sobe|aumenta|cresce|agrava|desce|cai|recua|baixa|diminui)\s+(?:(\d{1,2}),(\d{2})\s*(?:euros|€)|(\d{1,2})\s*c[êe]ntimos)/iu
+    .exec(String(title || ""));
+  if (!m) return null;
+  const dir = /^(desce|cai|recua|baixa|diminui)$/i.test(m[1]) ? -1 : 1;
+  return dir * (m[4] ? Number(m[4]) / 100 : Number(`${m[2]}.${m[3]}`));
+}
+
+/** Junta vários feeds RSS num só, sem repetir títulos (uma notícia não conta duas vezes). */
+export function mergeFeeds(feeds) {
+  const items = new Map();
+  for (const xml of feeds) {
+    for (const m of String(xml).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
+      const title = tag(m[1], "title");
+      if (!items.has(title)) items.set(title, m[0]);
+    }
+  }
+  return `<rss><channel>${[...items.values()].join("")}</channel></rss>`;
+}
+
+const outlet = (title) => (/\s[-–]\s+([^-–]+)$/.exec(title)?.[1] || title).trim().toLowerCase();
+const stripOutlet = (title) => title.replace(/\s+[-–]\s+[^-–]+$/, "");
+
 function shiftDate(iso, days) {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -64,19 +93,28 @@ const same = (a, b) => Math.abs(a - b) < 0.005;
  * Lê as notícias e devolve leituras por semana (quarta-feira de publicação).
  * Um valor é aceite se (a) aparece em ≥2 fontes sem valor concorrente igualmente frequente, ou
  * (b) aparece numa fonte e bate certo com a semana anterior conhecida mais a variação anunciada.
- * A semana anterior em falta é calculada a partir da variação de uma leitura aceite.
+ * (c) sem valor aceite, ≥2 fontes anunciam a mesma variação, sem outra concorrente, e a semana
+ * anterior é conhecida. A semana anterior em falta é calculada a partir da variação de uma leitura aceite.
  * @param {string} xml RSS (Google News ou outro).
  * @param {Array<[string, number]>} known Valores já conhecidos [data, valor] (para validar variações).
  * @returns {Array<{date: string, value: number, sources: number, title: string, link: string, how: string}>}
  */
 export function parseCabazNews(xml, known = []) {
   const weeks = new Map();
+  const changes = new Map();
   for (const m of String(xml).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
     const title = tag(m[1], "title");
     const pub = Date.parse(tag(m[1], "pubDate"));
     const value = valueFromTitle(title);
-    if (value === null || !Number.isFinite(pub)) continue;
+    if (!Number.isFinite(pub)) continue;
     const week = publicationWednesday(pub);
+    if (value === null) {
+      const change = deltaOnlyFromTitle(title);
+      if (change === null) continue;
+      if (!changes.has(week)) changes.set(week, []);
+      changes.get(week).push({ delta: change, title, link: tag(m[1], "link") });
+      continue;
+    }
     if (!weeks.has(week)) weeks.set(week, new Map());
     const byValue = weeks.get(week);
     const entry = byValue.get(value) || { count: 0, title, link: tag(m[1], "link"), deltas: [] };
@@ -88,22 +126,35 @@ export function parseCabazNews(xml, known = []) {
   const values = new Map(known.map(([d, v]) => [d, v]));
   const result = [];
   const accept = (date, value, info) => { values.set(date, value); result.push({ date, value, ...info }); };
-  for (const date of [...weeks.keys()].sort()) {
+  const byValueRules = (date) => {
     const ranked = [...weeks.get(date).entries()].sort((a, b) => b[1].count - a[1].count);
     const [value, best] = ranked[0];
     const tie = ranked[1] && ranked[1][1].count === best.count;
     const delta = best.deltas.find((d) => best.deltas.every((x) => same(x, d))) ?? null;
     const prevDate = shiftDate(date, -7);
     const prev = values.get(prevDate);
-    const title = best.title.replace(/\s+[-–]\s+[^-–]+$/, "");
     let how = null;
     if (best.count >= 2 && !tie) how = `${best.count} fontes`;
     else if (!tie && delta !== null && prev !== undefined && same(prev + delta, value)) how = "variação confirma semana anterior";
-    if (!how) continue;
+    if (!how) return false;
     if (prev === undefined && delta !== null && best.count >= 2) {
       accept(prevDate, Number((value - delta).toFixed(2)), { sources: best.count, title: `Calculado pela variação de ${date}`, link: best.link, how: "derivado da variação" });
     }
-    accept(date, value, { sources: best.count, title, link: best.link, how });
+    accept(date, value, { sources: best.count, title: stripOutlet(best.title), link: best.link, how });
+    return true;
+  };
+  const byChangeRule = (date) => {
+    const list = changes.get(date);
+    const prev = values.get(shiftDate(date, -7));
+    if (!list || prev === undefined) return;
+    const { delta, title, link } = list[0];
+    const announced = [...list.map((c) => c.delta), ...[...(weeks.get(date)?.values() ?? [])].flatMap((e) => e.deltas)];
+    const sources = new Set(list.map((c) => outlet(c.title))).size;
+    if (sources < 2 || !announced.every((d) => same(d, delta))) return;
+    accept(date, Number((prev + delta).toFixed(2)), { sources, title: stripOutlet(title), link, how: `variação de ${sources} fontes sobre semana anterior` });
+  };
+  for (const date of [...new Set([...weeks.keys(), ...changes.keys()])].sort()) {
+    if (!weeks.has(date) || !byValueRules(date)) byChangeRule(date);
   }
   return result.sort((a, b) => a.date.localeCompare(b.date));
 }

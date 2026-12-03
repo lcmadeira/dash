@@ -6,17 +6,27 @@
  * (~/scripts/dash-update-dams.sh, cron diário às 10:20). Só reescreve o ficheiro quando muda.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { parseCabazNews, mergeCabazEntries } from "./lib/cabaz-news.mjs";
+import { parseCabazNews, mergeCabazEntries, mergeFeeds } from "./lib/cabaz-news.mjs";
 
-const FEED = "https://news.google.com/rss/search?q=%22cabaz+alimentar%22+DECO&hl=pt-PT&gl=PT&ceid=PT:pt";
+const search = (q) => `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=pt-PT&gl=PT&ceid=PT:pt`;
+// A segunda pesquisa apanha os títulos que não nomeiam a DECO.
+const FEEDS = [search('"cabaz alimentar" DECO'), search('"cabaz alimentar" when:14d')];
 const OUT = new URL("../data/cabaz.json", import.meta.url);
 
-const response = await fetch(FEED, {
-  headers: { "User-Agent": "Mozilla/5.0 (compatible; dash-data-updater/1.0)", Accept: "application/rss+xml" },
-  signal: AbortSignal.timeout(30000),
-});
-if (!response.ok) throw new Error(`Google News respondeu HTTP ${response.status}`);
-const xml = await response.text();
+async function fetchFeed(url) {
+  const response = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; dash-data-updater/1.0)", Accept: "application/rss+xml" },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error(`Google News respondeu HTTP ${response.status}`);
+  return response.text();
+}
+
+const results = await Promise.allSettled(FEEDS.map(fetchFeed));
+const feeds = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+if (!feeds.length) throw results[0].reason;
+for (const r of results) if (r.status === "rejected") console.warn(`Um dos feeds falhou: ${r.reason.message}`);
+const xml = mergeFeeds(feeds);
 
 let previous = { entries: [] };
 let previousText = "";
