@@ -509,7 +509,15 @@
 - ✅ Cache/estado stale preservados; fonte/limitações, horários regulados e atualização de períodos em 2027 documentados.
 - ✅ Testes cobrem parser OMIE, integridade de períodos, zona/fonte, validação de datas, janela de três horas e indexação de períodos de 15 minutos.
 
+### 08/12/2026 — Gateway: falhas dos fornecedores, datas e registos
+
+- ✅ Depois de uma falha, o Worker responde da cache da edge (cópia de reserva 5 min, erro 1 min) em vez de voltar a chamar os fornecedores em cada pedido (#74).
+- ✅ `/v1/electricity` só aceita datas de há 32 dias até amanhã; fora disso responde `400`.
+- ✅ Observabilidade do Worker ligada, com um aviso nos registos por cada falha de fornecedor.
+- ✅ Teste diário do painel publicado reparado (Ubuntu 24.04, checkout no job do browser e elemento dentro de `<details>`).
+- ⏳ Cripto: CoinGecko (429) e CoinPaprika (402) recusavam o gateway; se não recuperar, usar uma chave gratuita do CoinGecko como segredo do Worker.
+
 ---
 
-**Última atualização**: 30 de Novembro de 2026
+**Última atualização**: 8 de Dezembro de 2026
 **Mantido por**: LCMadeira
