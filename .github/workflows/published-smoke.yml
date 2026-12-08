@@ -23,9 +23,11 @@ jobs:
 
   browser-smoke:
     name: Verify dashboard runtime in Chromium
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 não instala o Chromium no ubuntu 26.04 (o atual ubuntu-latest).
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20

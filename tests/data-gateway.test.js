@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
-import { afterEach, test } from "node:test";
+import { afterEach, mock, test } from "node:test";
 import { readFile } from "node:fs/promises";
 import { handleRequest, icaoCountry, marketToday, parseCoinpaprikaTicker, parseDamsSiteCopy, parseOmieElectricity, parseReadsbAircraft, parseSnirhTable, parseYahooChart, parseYahooTtf } from "../worker/src/index.js";
 
 const originalFetch = globalThis.fetch;
 const originalCaches = globalThis.caches;
 
+// Os fixtures do OMIE têm datas fixas e o gateway só aceita o último mês.
+const freezeDate = () => mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-11-04T12:00:00Z") });
+
 afterEach(() => {
+  mock.timers.reset();
   globalThis.fetch = originalFetch;
   if (originalCaches === undefined) delete globalThis.caches;
   else globalThis.caches = originalCaches;
@@ -144,6 +148,7 @@ test("OMIE Portugal parser validates dated 15-minute periods and selects the Por
   assert.deepEqual(parsed.periods[45], { period: 46, priceMwh: 12.5 });
   assert.equal(parseOmieElectricity(fixture, "2026-11-03"), null);
 
+  freezeDate();
   let requested;
   globalThis.fetch = async url => {
     requested = new URL(String(url));
@@ -162,6 +167,7 @@ test("OMIE Portugal parser validates dated 15-minute periods and selects the Por
 });
 
 test("electricity gateway falls back to the Iberian OMIE file when the Portuguese one is missing", async () => {
+  freezeDate();
   const date = "2026-11-03";
   // Dia com separação de mercados: coluna 5 = PT, coluna 6 = ES.
   const rows = Array.from({ length: 96 }, (_, index) => `2026;11;03;${index + 1};${index + 10};999;`).join("\n");
@@ -185,17 +191,22 @@ test("electricity gateway falls back to the Iberian OMIE file when the Portugues
 });
 
 test("electricity gateway rejects arbitrary dates and malformed OMIE series", async () => {
+  freezeDate();
   let upstreamCalls = 0;
   globalThis.fetch = async () => { upstreamCalls++; return new Response("MARGINALPDBCPT;\n*"); };
   const invalidDate = await handleRequest(new Request("https://dash-data.test/v1/electricity?date=2026-02-30"));
   assert.equal(invalidDate.status, 400);
+  for (const date of ["1999-01-01", "2026-10-02", "2026-11-06"]) {
+    const outside = await handleRequest(new Request(`https://dash-data.test/v1/electricity?date=${date}`));
+    assert.equal(outside.status, 400, date);
+  }
   const invalidSeries = await handleRequest(new Request("https://dash-data.test/v1/electricity?date=2026-11-02"));
   assert.equal(invalidSeries.status, 502);
   assert.equal(upstreamCalls, 1);
 });
 
 test("electricity gateway reports a not-yet-published market day without an HTTP error", async () => {
-  const tomorrow = new Date(Date.now() + 36 * 3600 * 1000);
+  const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
   const date = marketToday(tomorrow);
   globalThis.fetch = async () => new Response("<html>Not found</html>", { status: 404 });
   const pending = await handleRequest(new Request(`https://dash-data.test/v1/electricity?date=${date}`));
@@ -206,8 +217,44 @@ test("electricity gateway reports a not-yet-published market day without an HTTP
   assert.deepEqual(payload.periods, []);
   assert.equal(payload._meta.state, "pending");
 
-  const past = await handleRequest(new Request("https://dash-data.test/v1/electricity?date=2026-01-05"));
+  const yesterday = marketToday(new Date(Date.now() - 36 * 3600 * 1000));
+  const past = await handleRequest(new Request(`https://dash-data.test/v1/electricity?date=${yesterday}`));
   assert.equal(past.status, 502);
+});
+
+test("after a failure the gateway answers from cache instead of asking the providers again", async () => {
+  const entries = installMemoryCache();
+  const request = () => new Request("https://dash-data.test/v1/crypto");
+  globalThis.fetch = async () => Response.json({ bitcoin: { eur: 61000 } });
+  await handleRequest(request());
+  entries.delete("https://dash-data.test/v1/crypto");
+
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("", { status: 429 }); };
+  const first = await handleRequest(request());
+  const afterFirst = calls;
+  const second = await handleRequest(request());
+  assert.equal(calls, afterFirst, "no new upstream requests");
+  for (const response of [first, second]) {
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("X-Dash-Cache"), "STALE");
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, s-maxage=300");
+    assert.equal((await response.json())._meta.state, "stale");
+  }
+});
+
+test("a failure with no stored copy is cached briefly, also for electricity", async () => {
+  for (const path of ["/v1/crypto", `/v1/electricity?date=${marketToday()}`]) {
+    installMemoryCache();
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; return new Response("", { status: 500 }); };
+    const first = await handleRequest(new Request(`https://dash-data.test${path}`));
+    const afterFirst = calls;
+    const second = await handleRequest(new Request(`https://dash-data.test${path}`));
+    assert.equal(calls, afterFirst, path);
+    assert.equal(second.status, 502);
+    assert.equal(first.headers.get("Cache-Control"), "public, max-age=0, s-maxage=60");
+  }
 });
 
 test("market day follows the Madrid calendar", () => {

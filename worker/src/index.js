@@ -36,6 +36,11 @@ const SNIRH_TABLE = "https://snirh.apambiente.pt/snirh/_dadossintese/albufeiras/
 /* Alguns fornecedores recusam pedidos sem User-Agent vindos de servidores. */
 const UPSTREAM_UA = "Mozilla/5.0 (compatible; dash-data-gateway/1.1)";
 const ELECTRICITY_PATH = "/v1/electricity";
+// A ferramenta MCP aceita 31 dias no calendário de Lisboa; o de Madrid pode já ir um dia à frente.
+const ELECTRICITY_PAST_DAYS = 32;
+// Depois de uma falha, quanto tempo se responde da cache sem voltar a pedir aos fornecedores.
+const STALE_RETRY_S = 300;
+const ERROR_RETRY_S = 60;
 
 // Tráfego aéreo: Portugal continental (mesma área que o card usava com o OpenSky).
 const AIR_BOX = { latMin: 36, latMax: 44, lonMin: -12, lonMax: -5 };
@@ -548,6 +553,27 @@ async function getStaleResponse(cache, key, route, headers, upstreamFailures) {
   }
 }
 
+/** Resposta guardada: uma cópia de reserva continua identificada como STALE. */
+function cacheHit(cached, headers) {
+  const out = new Headers(cached.headers);
+  headers.forEach((value, name) => out.set(name, value));
+  if (out.get("X-Dash-Cache") !== "STALE") out.set("X-Dash-Cache", "HIT");
+  return new Response(cached.body, { status: cached.status, headers: out });
+}
+
+/** Falha dos fornecedores: serve a cópia de reserva (ou o erro) e guarda-a por pouco tempo. */
+async function serveFailure(failure, route, { cache, cacheKey, staleKey, headers, ctx }) {
+  const { upstreamFailures } = failure;
+  console.warn("upstream failure", new URL(cacheKey.url).pathname, JSON.stringify(failure));
+  const stale = cache ? await getStaleResponse(cache, staleKey, route, headers, upstreamFailures) : null;
+  const response = stale || jsonResponse(failure, 502, headers);
+  if (cache) {
+    response.headers.set("Cache-Control", `public, max-age=0, s-maxage=${stale ? STALE_RETRY_S : ERROR_RETRY_S}`);
+    await putCached(cache, cacheKey, response, ctx);
+  }
+  return response;
+}
+
 /* Pontos de calor por satélite (NASA FIRMS, ficheiros públicos das últimas 24 h, sem chave).
    Os ficheiros não têm CORS: o gateway lê-os e filtra Portugal (continente, Madeira e Açores). */
 const FIRMS_FILES = [
@@ -780,6 +806,12 @@ export async function handleRequest(request, env = {}, ctx = {}) {
         || parsedDate.toISOString().slice(0, 10) !== electricityDate) {
       return jsonResponse({ error: "Data inválida" }, 400, headers);
     }
+    // Só o intervalo que o painel e o MCP usam: datas arbitrárias gerariam pedidos sem fim ao OMIE.
+    const first = marketToday(new Date(Date.now() - ELECTRICITY_PAST_DAYS * 86400000));
+    const last = marketToday(new Date(Date.now() + 86400000));
+    if (electricityDate < first || electricityDate > last) {
+      return jsonResponse({ error: "Data fora do intervalo disponível" }, 400, headers);
+    }
   }
 
   if (url.pathname === ELECTRICITY_PATH) return handleElectricity(url, electricityDate, headers, ctx);
@@ -796,12 +828,7 @@ async function serveRoute(url, route, headers, ctx) {
   const staleKey = staleCacheKey(cacheUrl);
   if (cache) {
     const cached = await getCached(cache, cacheKey);
-    if (cached) {
-      const responseHeaders = new Headers(cached.headers);
-      headers.forEach((value, key) => responseHeaders.set(key, value));
-      responseHeaders.set("X-Dash-Cache", "HIT");
-      return new Response(cached.body, { status: cached.status, headers: responseHeaders });
-    }
+    if (cached) return cacheHit(cached, headers);
   }
   // Rotas lentas ou de dados mensais: responder já com a cópia guardada (se recente) e atualizar em segundo plano.
   if (cache && route.swrMaxAge && typeof ctx.waitUntil === "function") {
@@ -833,11 +860,7 @@ async function getRevalidatingResponse(cache, staleKey, route, headers) {
 
 async function fetchAndStore(route, cache, cacheKey, staleKey, headers, ctx) {
   const result = await fetchFromUpstreams(route);
-  if (!result.payload) {
-    const stale = cache ? await getStaleResponse(cache, staleKey, route, headers, result.failure.upstreamFailures) : null;
-    if (stale) return stale;
-    return jsonResponse(result.failure, 502, headers);
-  }
+  if (!result.payload) return serveFailure(result.failure, route, { cache, cacheKey, staleKey, headers, ctx });
   const observedAt = route.news ? latestNewsTimestamp(result.payload.articles) : route.observedAt?.(result.payload) || undefined;
   const output = { ...result.payload, _meta: { source: result.source, state: result.state || "live", ...(observedAt ? { observedAt } : {}), checkedAt: Date.now() } };
   headers.set("Cache-Control", `public, max-age=30, s-maxage=${result.ttl || route.ttl}`);
@@ -869,14 +892,10 @@ async function handleElectricity(url, electricityDate, headers, ctx) {
   const staleKey = staleCacheKey(cacheUrl);
   if (cache) {
     const cached = await getCached(cache, cacheKey);
-    if (cached) {
-      const responseHeaders = new Headers(cached.headers);
-      headers.forEach((value, key) => responseHeaders.set(key, value));
-      responseHeaders.set("X-Dash-Cache", "HIT");
-      return new Response(cached.body, { status: cached.status, headers: responseHeaders });
-    }
+    if (cached) return cacheHit(cached, headers);
   }
 
+  const fail = failure => serveFailure(failure, ELECTRICITY_ROUTE, { cache, cacheKey, staleKey, headers, ctx });
   try {
     const accept = "text/plain, application/octet-stream";
     let source = OMIE_PT_SOURCE;
@@ -899,15 +918,11 @@ async function handleElectricity(url, electricityDate, headers, ctx) {
         if (cache) await putCached(cache, cacheKey, result, ctx);
         return result;
       }
-      const stale = cache ? await getStaleResponse(cache, staleKey, ELECTRICITY_ROUTE, headers) : null;
-      if (stale) return stale;
-      return jsonResponse({ error: "Fornecedor indisponível", upstreamStatus: response.status }, 502, headers);
+      return fail({ error: "Fornecedor indisponível", upstreamStatus: response.status });
     }
     const payload = parseOmieElectricity(await readBoundedBody(response, 100_000), electricityDate);
     if (!isValidElectricity(payload)) {
-      const stale = cache ? await getStaleResponse(cache, staleKey, ELECTRICITY_ROUTE, headers) : null;
-      if (stale) return stale;
-      return jsonResponse({ error: "Resposta inválida do fornecedor" }, 502, headers);
+      return fail({ error: "Resposta inválida do fornecedor" });
     }
     const output = { ...payload, _meta: { source, state: "live", checkedAt: Date.now() } };
     headers.set("Cache-Control", cacheControl);
@@ -921,9 +936,7 @@ async function handleElectricity(url, electricityDate, headers, ctx) {
     }
     return result;
   } catch {
-    const stale = cache ? await getStaleResponse(cache, staleKey, ELECTRICITY_ROUTE, headers) : null;
-    if (stale) return stale;
-    return jsonResponse({ error: "Não foi possível consultar o fornecedor" }, 502, headers);
+    return fail({ error: "Não foi possível consultar o fornecedor" });
   }
 }
 
