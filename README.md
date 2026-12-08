@@ -81,7 +81,7 @@ Depois abrir `http://localhost:8000` (a porta pode ser mudada com `PORT=8010 pyt
 
 ### Gateway de dados
 
-`worker/` contém um Cloudflare Worker (`dash-data-gateway`) com rotas fixas; **nunca aceita URLs fornecidos pelo chamador** (os feeds e símbolos estão em listas no código). Valida a origem (`DASH_ORIGIN` em `worker/wrangler.toml` e `localhost`), envia `User-Agent` próprio, valida o formato das respostas, aplica limites de tamanho por rota e guarda respostas na cache da edge. Cada rota tem uma lista de fornecedores tentados por ordem e, se todos falharem, serve a última cópia válida (`_meta.state: "stale"`, `X-Dash-Cache: STALE`, `Warning: 110`) durante um prazo adequado aos dados.
+`worker/` contém um Cloudflare Worker (`dash-data-gateway`) com rotas fixas; **nunca aceita URLs fornecidos pelo chamador** (os feeds e símbolos estão em listas no código). Valida a origem (`DASH_ORIGIN` em `worker/wrangler.toml` e `localhost`), envia `User-Agent` próprio, valida o formato das respostas, aplica limites de tamanho por rota e guarda respostas na cache da edge. Cada rota tem uma lista de fornecedores tentados por ordem e, se todos falharem, serve a última cópia válida (`_meta.state: "stale"`, `X-Dash-Cache: STALE`, `Warning: 110`) durante um prazo adequado aos dados. Depois de uma falha, a resposta fica na cache da edge (5 min a cópia de reserva, 1 min o erro) para não insistir nos fornecedores. Os registos do Worker ficam guardados (`[observability]` em `wrangler.toml`).
 
 Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA_API_BASE`). Rotas (lista também em `/v1/status`):
 
@@ -90,7 +90,7 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 | `/v1/air` | adsb.lol (aeronaves ADS-B em lat 36–44, lon −12 a −5, convertidas para vetores de estado ao estilo OpenSky; país pelo bloco ICAO). O adsb.fi recusa a Cloudflare (403) e o adsb.lol limita os IPs da Cloudflare (429), daí a cache de 3 min; a cópia de reserva (até 1 h) aparece marcada como atrasada | 3 min · 1 h |
 | `/v1/markets` | Yahoo Finance (query1 → query2): PSI 20 (`PSI20.LS`, com 3 meses de fechos), DAX, CAC 40, IBEX 35, FTSE 100, EURO STOXX 50 e 8 constituintes do PSI; fecho anterior = fecho diário anterior | 5 min · 4 dias |
 | `/v1/indicators` | Yahoo Finance (query1 → query2): VIX, ouro (GC=F), prata (SI=F), S&P 500, WTI (CL=F) e gás natural (NG=F) | 5 min · 4 dias |
-| `/v1/electricity?date=AAAA-MM-DD` | OMIE `MARGINALPDBCPT` (zona PT); dia ainda não publicado → `200 {published:false}` | 5 min · 1 dia |
+| `/v1/electricity?date=AAAA-MM-DD` | OMIE `MARGINALPDBCPT` (zona PT); dia ainda não publicado → `200 {published:false}`; só datas de há 32 dias até amanhã (calendário de Madrid), fora disso `400` | 5 min · 1 dia |
 | `/v1/news-pt` | RTP → Público → Google News | 5 min · 1 dia |
 | `/v1/news-world` | BBC World → Google News | 5 min · 1 dia |
 | `/v1/feed-icg`, `/v1/feed-gpf`, `/v1/feed-fa` | Crisis Group, Geopolitical Futures, BBC World (RSS) | 15 min · 2 dias |

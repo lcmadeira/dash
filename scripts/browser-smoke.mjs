@@ -13,7 +13,8 @@ try {
 
   const response = await page.goto(dashboardUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
   if (!response?.ok()) throw new Error(`Dashboard respondeu HTTP ${response?.status() ?? "sem resposta"}`);
-  await page.waitForSelector("#dataOverviewItems", { timeout: 15000 });
+  // Está dentro de um <details> fechado: existe mas não é visível.
+  await page.waitForSelector("#dataOverviewItems", { state: "attached", timeout: 15000 });
   await page.waitForFunction(() => {
     const items = document.getElementById("dataOverviewItems");
     return items && !items.textContent.includes("A recolher estado dos cards");
