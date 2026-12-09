@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import { readFile } from "node:fs/promises";
-import { handleRequest, icaoCountry, marketToday, parseCoinpaprikaTicker, parseDamsSiteCopy, parseOmieElectricity, parseReadsbAircraft, parseSnirhTable, parseYahooChart, parseYahooTtf } from "../worker/src/index.js";
+import { handleRequest, parseBinanceTickers, parseKrakenTicker, icaoCountry, marketToday, parseCoinpaprikaTicker, parseDamsSiteCopy, parseOmieElectricity, parseReadsbAircraft, parseSnirhTable, parseYahooChart, parseYahooTtf } from "../worker/src/index.js";
 
 const originalFetch = globalThis.fetch;
 const originalCaches = globalThis.caches;
@@ -494,6 +494,78 @@ test("indicators route returns the fixed VIX/metals/S&P/energy list", async () =
   assert.deepEqual([...new Set(requested)].length, 6);
 });
 
+const BINANCE_ROWS = [
+  { symbol: "BTCEUR", openPrice: "40000.00", lastPrice: "42000.00" },
+  { symbol: "ETHEUR", openPrice: "1500.00", lastPrice: "1470.00" },
+  { symbol: "SOLEUR", openPrice: "50.00", lastPrice: "55.00" },
+  { symbol: "ADAEUR", openPrice: "0.1200", lastPrice: "0.1260" },
+  { symbol: "XRPEUR", openPrice: "0.7400", lastPrice: "0.7500" },
+  { symbol: "BNBEUR", openPrice: "400.00", lastPrice: "420.00" },
+];
+const KRAKEN_RESULT = {
+  XXBTZEUR: { c: ["42000.0", "0.1"], o: "40000.0" }, XETHZEUR: { c: ["1470.0", "1"], o: "1500.0" }, SOLEUR: { c: ["55.0", "1"], o: "50.0" },
+  ADAEUR: { c: ["0.1260", "1"], o: "0.1200" }, XXRPZEUR: { c: ["0.7500", "1"], o: "0.7400" }, BNBEUR: { c: ["420.0", "1"], o: "400.0" },
+};
+
+test("Binance and Kraken tickers are converted to the CoinGecko shape", () => {
+  const binance = parseBinanceTickers(JSON.stringify(BINANCE_ROWS));
+  assert.equal(binance.bitcoin.eur, 42000);
+  assert.ok(Math.abs(binance.bitcoin.eur_24h_change - 5) < 1e-9);
+  assert.ok(Math.abs(binance.ethereum.eur_24h_change - -2) < 1e-9);
+  assert.deepEqual(Object.keys(binance).sort(), ["binancecoin", "bitcoin", "cardano", "ethereum", "ripple", "solana"]);
+  const kraken = parseKrakenTicker(JSON.stringify({ error: [], result: KRAKEN_RESULT }));
+  assert.equal(kraken.ripple.eur, 0.75);
+  assert.ok(Math.abs(kraken.solana.eur_24h_change - 10) < 1e-9);
+  assert.deepEqual(Object.keys(kraken).sort(), Object.keys(binance).sort());
+  // respostas que não servem
+  assert.equal(parseBinanceTickers("[]"), null);
+  assert.equal(parseBinanceTickers(JSON.stringify({ code: -1121, msg: "Invalid symbol." })), null);
+  assert.equal(parseBinanceTickers(JSON.stringify([{ symbol: "BTCEUR", openPrice: "1", lastPrice: "0" }])), null);
+  assert.equal(parseKrakenTicker(JSON.stringify({ error: ["EQuery:Unknown asset pair"], result: {} })), null);
+  assert.equal(parseKrakenTicker(JSON.stringify({ error: [], result: {} })), null);
+  // preço bom sem abertura: guarda o preço e deixa a variação em branco
+  assert.equal(parseBinanceTickers(JSON.stringify([{ symbol: "BTCEUR", lastPrice: "42000" }])).bitcoin.eur_24h_change, null);
+});
+
+test("crypto falls back to Binance with a single request when CoinGecko refuses", async () => {
+  installMemoryCache();
+  const seen = [];
+  globalThis.fetch = async url => {
+    seen.push(String(url));
+    if (/coingecko/.test(String(url))) return new Response("rate limited", { status: 429 });
+    assert.match(String(url), /^https:\/\/data-api\.binance\.vision\/api\/v3\/ticker\/24hr\?symbols=%5B%22BTCEUR%22.*BNBEUR.*&type=MINI$/);
+    return Response.json(BINANCE_ROWS);
+  };
+  const env = { DASH_ORIGIN: "https://lcmadeira.github.io" };
+  const response = await handleRequest(new Request("https://dash-data.test/v1/crypto", { headers: { Origin: env.DASH_ORIGIN } }), env, { waitUntil() {} });
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(payload.bitcoin.eur, 42000);
+  assert.match(payload._meta.source, /^Binance/);
+  assert.equal(payload._meta.state, "live");
+  assert.equal(seen.length, 2, "CoinGecko e um só pedido ao Binance");
+});
+
+test("crypto uses Kraken when CoinGecko and Binance fail, and CoinPaprika only after that", async () => {
+  installMemoryCache();
+  const seen = [];
+  globalThis.fetch = async url => {
+    seen.push(String(url));
+    if (/coingecko/.test(String(url))) return new Response("rate limited", { status: 429 });
+    if (/binance/.test(String(url))) return new Response("restricted location", { status: 451 });
+    assert.match(String(url), /^https:\/\/api\.kraken\.com\/0\/public\/Ticker\?pair=XBTEUR,ETHEUR,SOLEUR,ADAEUR,XRPEUR,BNBEUR$/);
+    return Response.json({ error: [], result: KRAKEN_RESULT });
+  };
+  const env = { DASH_ORIGIN: "https://lcmadeira.github.io" };
+  const response = await handleRequest(new Request("https://dash-data.test/v1/crypto", { headers: { Origin: env.DASH_ORIGIN } }), env, { waitUntil() {} });
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(payload.ethereum.eur, 1470);
+  assert.match(payload._meta.source, /^Kraken/);
+  assert.equal(seen.length, 3);
+  assert.ok(!seen.some(url => /coinpaprika/.test(url)), "o CoinPaprika (6 pedidos, limite mensal) só entra se as outras falharem");
+});
+
 test("crypto falls back to CoinPaprika in CoinGecko shape, cached for 30 minutes", async () => {
   installMemoryCache();
   const seen = [];
@@ -501,7 +573,7 @@ test("crypto falls back to CoinPaprika in CoinGecko shape, cached for 30 minutes
     "xrp-xrp": [0.92, 8], "bnb-binance-coin": [524, 3] };
   globalThis.fetch = async url => {
     seen.push(String(url));
-    if (/coingecko/.test(String(url))) return new Response("rate limited", { status: 429 });
+    if (/coingecko|binance\.vision|kraken/.test(String(url))) return new Response("rate limited", { status: 429 });
     assert.match(String(url), /api\.coinpaprika\.com\/v1\/tickers\/[a-z-]+\?quotes=EUR$/);
     const [price, change] = prices[String(url).match(/tickers\/([a-z-]+)/)[1]];
     return Response.json({ quotes: { EUR: { price, percent_change_24h: change } } });
@@ -516,7 +588,7 @@ test("crypto falls back to CoinPaprika in CoinGecko shape, cached for 30 minutes
   assert.match(payload._meta.source, /CoinPaprika/);
   assert.equal(payload._meta.state, "live");
   assert.match(response.headers.get("Cache-Control"), /s-maxage=1800/);
-  assert.equal(seen.length, 7);
+  assert.equal(seen.length, 9, "CoinGecko, Binance, Kraken e depois os 6 pedidos do CoinPaprika");
   assert.equal(parseCoinpaprikaTicker(JSON.stringify({ quotes: { EUR: { price: 0 } } })), null);
 });
 
@@ -524,7 +596,7 @@ test("CoinPaprika retries only the missing coins and keeps a partial answer for 
   installMemoryCache();
   const calls = {};
   globalThis.fetch = async url => {
-    if (/coingecko/.test(String(url))) return new Response("rate limited", { status: 429 });
+    if (/coingecko|binance\.vision|kraken/.test(String(url))) return new Response("rate limited", { status: 429 });
     const id = String(url).match(/tickers\/([a-z-]+)/)[1];
     calls[id] = (calls[id] || 0) + 1;
     if (id === "ada-cardano" && calls[id] === 1) return new Response("too many", { status: 429 }); // recovers on retry
