@@ -94,7 +94,7 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 | `/v1/news-pt` | RTP → Público → Google News | 5 min · 1 dia |
 | `/v1/news-world` | BBC World → Google News | 5 min · 1 dia |
 | `/v1/feed-icg`, `/v1/feed-gpf`, `/v1/feed-fa` | Crisis Group, Geopolitical Futures, BBC World (RSS) | 15 min · 2 dias |
-| `/v1/crypto` | CoinGecko → CoinPaprika (EUR, 24h) | 90 s (30 min se vier do CoinPaprika) · 1 dia |
+| `/v1/crypto` | CoinGecko → Binance → Kraken → CoinPaprika (EUR, 24h; o Kraken dá a variação desde as 00:00 UTC) | 90 s (30 min se vier do CoinPaprika) · 1 dia |
 | `/v1/ttf` | Yahoo Finance `TTF=F` (só EUR), com série diária de 3 meses | 15 min · 7 dias |
 | `/v1/agri` | Yahoo Finance: trigo, milho, soja, café, açúcar, algodão (`query1` → `query2`) | 15 min · 7 dias |
 | `/v1/euribor` | BCE, médias mensais 1M/3M/6M/12M (`FM.M.U2.EUR.RT.MM.*.HSTA`; o BCE demora 16–25 s) | 12 h · 45 dias (cópia até 3 dias + atualização em segundo plano) |
@@ -152,7 +152,7 @@ O painel combina fontes públicas sem chave:
 - **API Aberta** (`api.apiaberta.pt`, CORS para o site e `localhost`, 30 pedidos/min sem chave): combustíveis PT, catálogo sísmico do IPMA, taxas Banco de Portugal (BCE e crédito à habitação), Proteção Civil (ANEPC/fogos.pt e risco IPMA) e alertas da Carris Metropolitana; **MITECO/MINETUR** (combustíveis ES)
 - **BCE** (Euribor, via gateway), **Eurostat** (IHPC `PRC_HICP_MINR`, ECOICOP v2), **Tesouro dos EUA** (curva diária, spread 10Y−2Y), **INE** (habitação 0012234), **SNIRH/APA** (barragens), **DECO PROteste via Lusa** (cabaz)
 - **OMIE** (preços do mercado diário, zona portuguesa; ficheiros `MARGINALPDBCPT`)
-- **CoinGecko** e **CoinPaprika** (cripto), **Yahoo Finance** (mercados, TTF e agrícolas, via gateway). O **Stooq** deixou de responder em 2026 e foi retirado (23/11/2026).
+- **CoinGecko**, **Binance** (espelho público `data-api.binance.vision`), **Kraken** e **CoinPaprika** (cripto; as três últimas são reservas sem chave, e o CoinPaprika vem por último por precisar de 6 pedidos e ter limite mensal), **Yahoo Finance** (mercados, TTF e agrícolas, via gateway). O **Stooq** deixou de responder em 2026 e foi retirado (23/11/2026).
 - **Open-Meteo (Air Quality / CAMS + UV)** (qualidade do ar), **adsb.lol** (ODbL, tráfego aéreo ADS-B)
 - **USGS** (sismos, alternativa ao IPMA), **FRED** (spread, alternativa ao Tesouro)
 - Notícias e geopolítica: RTP, Público, BBC, Crisis Group, Geopolitical Futures e Google News RSS

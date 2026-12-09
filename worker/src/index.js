@@ -138,6 +138,47 @@ export function parseCoinpaprikaTicker(body) {
   return { eur, eur_24h_change: Number.isFinite(change) ? change : null };
 }
 
+/** Pares em euros do Binance (espelho público de dados de mercado, sem chave): um só pedido para as seis moedas. */
+const BINANCE_SYMBOLS = { bitcoin: "BTCEUR", ethereum: "ETHEUR", solana: "SOLEUR", cardano: "ADAEUR", ripple: "XRPEUR", binancecoin: "BNBEUR" };
+const BINANCE_URL = `https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(Object.values(BINANCE_SYMBOLS)))}&type=MINI`;
+
+/** Ticker 24 h do Binance → formato do CoinGecko simple/price ({eur, eur_24h_change}); a variação é a de 24 h correntes. */
+export function parseBinanceTickers(body) {
+  const rows = JSON.parse(body);
+  if (!Array.isArray(rows)) return null;
+  const bySymbol = new Map(rows.map(row => [row?.symbol, row]));
+  const payload = {};
+  for (const [id, symbol] of Object.entries(BINANCE_SYMBOLS)) {
+    const row = bySymbol.get(symbol);
+    const eur = Number(row?.lastPrice);
+    if (!(eur > 0)) continue;
+    const open = Number(row?.openPrice);
+    payload[id] = { eur, eur_24h_change: open > 0 ? (eur / open - 1) * 100 : null };
+  }
+  return Object.keys(payload).length ? payload : null;
+}
+
+/** Pares em euros do Kraken (API pública sem chave); a resposta usa chaves diferentes das do pedido (XXBTZEUR, XETHZEUR...). */
+const KRAKEN_PAIRS = { bitcoin: ["XXBTZEUR", "XBTEUR"], ethereum: ["XETHZEUR", "ETHEUR"], solana: ["SOLEUR"], cardano: ["ADAEUR"], ripple: ["XXRPZEUR", "XRPEUR"], binancecoin: ["BNBEUR"] };
+const KRAKEN_URL = `https://api.kraken.com/0/public/Ticker?pair=${["XBTEUR", "ETHEUR", "SOLEUR", "ADAEUR", "XRPEUR", "BNBEUR"].join(",")}`;
+
+/** Ticker do Kraken → formato do CoinGecko; o Kraken só dá a abertura das 00:00 UTC, por isso a variação é «desde as 00:00 UTC». */
+export function parseKrakenTicker(body) {
+  const json = JSON.parse(body);
+  if (Array.isArray(json?.error) && json.error.length) return null;
+  const result = json?.result;
+  if (!result || typeof result !== "object") return null;
+  const payload = {};
+  for (const [id, keys] of Object.entries(KRAKEN_PAIRS)) {
+    const row = result[keys.find(key => result[key])];
+    const eur = Number(row?.c?.[0]);
+    if (!(eur > 0)) continue;
+    const open = Number(row?.o);
+    payload[id] = { eur, eur_24h_change: open > 0 ? (eur / open - 1) * 100 : null };
+  }
+  return Object.keys(payload).length ? payload : null;
+}
+
 /** Moeda em falta numa resposta parcial: a cópia fica só 5 min, para voltar a tentar cedo. */
 const COINPAPRIKA_PARTIAL_TTL = 300;
 
@@ -649,6 +690,9 @@ function routeFor(url) {
     return { key: path, ttl: 90, staleTtl: day, maxBytes: 250_000, accept: "application/json", valid: p => COIN_IDS.some(id => Number.isFinite(p?.[id]?.eur) && p[id].eur > 0),
       upstreams: [
         { url: COINGECKO_URL, source: "CoinGecko", parse: body => JSON.parse(body) },
+        // Reservas sem chave nem limite mensal, um só pedido cada, antes do CoinPaprika (6 pedidos e limite mensal).
+        { url: BINANCE_URL, source: "Binance · EUR (variação 24h)", timeout: 5000, parse: parseBinanceTickers },
+        { url: KRAKEN_URL, source: "Kraken · EUR (variação desde as 00:00 UTC)", timeout: 5000, parse: parseKrakenTicker },
         // 6 pedidos por atualização: 30 min de cache mantém-no dentro do limite mensal gratuito.
         { source: "CoinPaprika · EUR (variação 24h)", run: fetchCoinpaprika, ttl: 1800 },
       ] };
