@@ -515,7 +515,7 @@
 - ✅ `/v1/electricity` só aceita datas de há 32 dias até amanhã; fora disso responde `400`.
 - ✅ Observabilidade do Worker ligada, com um aviso nos registos por cada falha de fornecedor.
 - ✅ Teste diário do painel publicado reparado (Ubuntu 24.04, checkout no job do browser e elemento dentro de `<details>`).
-- ✅ Cripto: CoinGecko (429) e CoinPaprika (402) recusavam o gateway; 09/12/2026 acrescentados o Binance (`data-api.binance.vision`, 1 pedido, variação 24 h corrente) e o Kraken (1 pedido, variação desde as 00:00 UTC) como reservas sem chave, antes do CoinPaprika. Por confirmar depois do deploy: que respondem a partir da Cloudflare (alguns serviços bloqueiam IPs de datacenter); se não, voltar à chave gratuita do CoinGecko como segredo do Worker.
+- ✅ Cripto: CoinGecko (429) e CoinPaprika (402) recusavam o gateway; 09/12/2026 acrescentados o Binance (`data-api.binance.vision`, 1 pedido, variação 24 h corrente) e o Kraken (1 pedido, variação desde as 00:00 UTC) como reservas sem chave, antes do CoinPaprika. Confirmado ao vivo a 09/12/2026 13:20 (Worker `ce78c909`): `/v1/crypto` serve `state: live` com a fonte **Kraken** (6 moedas; variação desde as 00:00 UTC). O Binance não chegou a ser a fonte usada (já devolvia 403 à Cloudflare a 20/11; o motivo de agora não foi confirmado nos registos do Worker). A chave gratuita do CoinGecko deixa de ser necessária.
 
 ---
 
