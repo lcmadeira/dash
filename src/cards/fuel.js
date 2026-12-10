@@ -1,4 +1,4 @@
-/* global PFX, lsGet, lsSet, fetchJsonFirstOk, fetchWithCORS, $, skeletonTable, er, notifyNonCriticalError, renderFuelModal, window */
+/* global PFX, lsGet, lsSet, getStaleCache, fetchJsonFirstOk, fetchWithCORS, $, skeletonTable, er, notifyNonCriticalError, renderFuelModal, window */
 (() => {
 /* ── Combustíveis — PT (API Aberta) + ES (MITECO/MINETUR) ── */
 const FUEL_SLUGS=[
@@ -13,6 +13,8 @@ const FUEL_SLUGS=[
 // Dois servidores do ministério com o mesmo serviço; o segundo é a reserva (o antigo deu 503 a 03/12/2026).
 const FUEL_ES_URLS=["https://energia.serviciosmin.gob.es","https://sedeaplicaciones.minetur.gob.es"]
   .map(host=>`${host}/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`);
+// Idade máxima dos preços ES guardados que ainda se mostram quando o ministério não responde.
+const FUEL_ES_STALE_MAX_MS=72*60*60*1000;
 const FUEL_PREFS_KEY = "fuel_prefs_v1";
 /* Separador Évora: postos do município, por combustível (API Aberta, dados DGEG). */
 const FUEL_EVORA_URL = "https://api.apiaberta.pt/v1/fuel/stations?municipality=Evora&limit=100"; // máximo aceite pela API
@@ -210,7 +212,21 @@ async function fetchFuelES(){
       return es;
     }catch(e){lastErr=e;}
   }
-  throw lastErr;
+  throw new Error(describeFuelESError(lastErr));
+}
+/** Troca erros de rede ("Failed to fetch", timeout, HTTP 5xx) por uma frase que se perceba. */
+function describeFuelESError(e){
+  const msg=String(e?.message||"");
+  if(msg.startsWith("ES:")) return msg;
+  const http=msg.match(/HTTP (5\d\d)/);
+  return http ? `ministério em baixo (HTTP ${http[1]})` : "servidores do ministério sem resposta";
+}
+/** Última leitura ES guardada, mesmo fora do TTL, desde que a observação não passe o limite. */
+function getFuelESFallback(){
+  const saved=getStaleCache("fuel_es");
+  if(!saved?.d?.items) return null;
+  const ts=Number.isFinite(saved.d.ts) ? saved.d.ts : Number(saved.ts);
+  return Date.now()-ts<=FUEL_ES_STALE_MAX_MS ? { es: saved.d, ts } : null;
 }
 async function renderFuel(force=false){
   syncFuelView();
@@ -235,7 +251,7 @@ async function renderFuel(force=false){
     const ptBy={};pt.forEach(f=>ptBy[f.fuel_slug]=f);
 
     // ES (agregado; evita encher localStorage) — falha sem quebrar o card
-    let esErr=null;
+    let esErr=null, esSaved=null;
     let es=force?null:lsGet("fuel_es");
     try{
       if(!es){
@@ -246,16 +262,23 @@ async function renderFuel(force=false){
           observedAt: es.ts,
         });
       }
-    }catch(e){es=null;esErr=e;}
+    }catch(e){
+      esSaved=getFuelESFallback();
+      es=esSaved?.es||null;
+      esErr=e;
+    }
     const esBy=es?.items||{};
 
     const ptDate=pt?.[0]?.date||"";
     const ptUpd=pt?.[0]?.updated_at?new Date(pt[0].updated_at).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}):"";
     const esDate=es?.fecha||"";
     const esTs=Number.isFinite(es?.ts)?es.ts:null;
-    const esLbl=esErr
-      ? `indisponível (${(esErr?.message||"erro").slice(0,44)})`
-      : (esTs ? new Date(esTs).toLocaleString("pt-PT",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}) : (esDate||"—"));
+    const fmtWhen=ts=>new Date(ts).toLocaleString("pt-PT",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+    const esLbl=esSaved
+      ? `${fmtWhen(esSaved.ts)} · dados guardados (ministério sem resposta)`
+      : esErr
+        ? `indisponível (${(esErr?.message||"erro").slice(0,44)})`
+        : (esTs ? fmtWhen(esTs) : (esDate||"—"));
 
     const baseSlugs = prefs.showColored ? FUEL_SLUGS : FUEL_SLUGS.filter(s => s.slug !== "diesel_colored");
     const items=baseSlugs.map(s=>({ ...s, pt: ptBy[s.slug]||null, es: esBy[s.slug]||null }));

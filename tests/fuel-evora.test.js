@@ -34,6 +34,7 @@ async function loadFuel({ fetchJson, fetchRaw, store = new Map() } = {}) {
     renderFuelModal() {},
     lsGet: k => { const raw = store.get(`dash_${k}`); return raw ? JSON.parse(raw).d : null; },
     lsSet: (k, d) => store.set(`dash_${k}`, JSON.stringify({ d, ts: Date.now() })),
+    getStaleCache: k => { const raw = store.get(`dash_${k}`); return raw ? JSON.parse(raw) : null; },
     fetchJsonFirstOk: fetchJson || (async () => { throw new Error("offline"); }),
     fetchWithCORS: fetchRaw || (async () => { throw new Error("offline"); }),
   });
@@ -163,4 +164,37 @@ test("Spanish prices fall back to the second ministry server", async () => {
   const es = await context.fetchFuelES();
   assert.equal(es.items.diesel.avg, 1.5);
   assert.deepEqual(requested, ["energia.serviciosmin.gob.es", "sedeaplicaciones.minetur.gob.es"]);
+});
+
+const savedES = ageHours => {
+  const ts = Date.now() - ageHours * 60 * 60 * 1000;
+  const es = { fecha: "", ts, items: { diesel: { avg: 1.567, min: 1.4, max: 1.8, n: 10 } } };
+  return new Map([["dash_fuel_es", JSON.stringify({ d: es, ts })]]);
+};
+const ptOnly = async () => ({ data: [{ fuel_slug: "diesel", avg_price_eur: 2.05 }] });
+const failedFetch = async () => { throw new TypeError("Failed to fetch"); };
+
+test("Spanish prices show the saved reading when the ministry is down", async () => {
+  const { context, body } = await loadFuel({ fetchJson: ptOnly, fetchRaw: failedFetch, store: savedES(20) });
+  const realLsGet = context.lsGet;
+  context.lsGet = k => (k === "fuel_es" ? null : realLsGet(k)); // fora do TTL de 12 h
+  // ↺ (force) salta a cache fresca mas não pode perder a reserva.
+  for (const force of [false, true]) {
+    body.innerHTML = "";
+    await context.renderFuel(force);
+    assert.match(body.innerHTML, /1,567/);
+    assert.match(body.innerHTML, /dados guardados \(ministério sem resposta\)/);
+  }
+});
+
+test("Spanish prices older than 72 h are not shown, with a readable error", async () => {
+  const { context, body } = await loadFuel({ fetchJson: ptOnly, fetchRaw: failedFetch, store: savedES(73) });
+  await context.renderFuel(true);
+  assert.doesNotMatch(body.innerHTML, /1,567|dados guardados/);
+  assert.match(body.innerHTML, /indisponível \(servidores do ministério sem resposta\)/);
+});
+
+test("Spanish fetch errors are described in plain Portuguese", async () => {
+  const { context } = await loadFuel({ fetchRaw: async () => { throw new Error("HTTP 503"); } });
+  await assert.rejects(context.fetchFuelES(), /ministério em baixo \(HTTP 503\)/);
 });
