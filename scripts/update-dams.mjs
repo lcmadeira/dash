@@ -6,10 +6,12 @@
  * que faz commit e push de data/dams.json quando o boletim muda.
  * Usa o mesmo leitor da tabela que o gateway (worker/src/index.js).
  * Só reescreve o ficheiro quando os dados mudam (sem carimbos de hora variáveis).
+ * Não contacta o SNIRH enquanto o boletim guardado for o do mês anterior.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { parseSnirhTable } from "../worker/src/index.js";
 import { getBuffer } from "./lib/http-json.mjs";
+import { upToDateMessage } from "./lib/dams-period.mjs";
 
 const PAGE = "https://snirh.apambiente.pt/index.php?idMain=1&idItem=1.3";
 const TABLE = "https://snirh.apambiente.pt/snirh/_dadossintese/albufeiras/tabelas/tabelageral.php";
@@ -17,6 +19,16 @@ const OUT = new URL("../data/dams.json", import.meta.url);
 /* O SNIRH tem cortes intermitentes (ECONNRESET, ligação sem resposta): 3 tentativas espaçadas. */
 async function getLatin1(url) {
   return new TextDecoder("latin1").decode(await getBuffer(url, { timeoutMs: 60000, accept: "text/html" }));
+}
+
+let previous = "";
+try { previous = await readFile(OUT, "utf8"); } catch { /* primeiro ficheiro */ }
+let savedPeriod;
+try { savedPeriod = JSON.parse(previous).period; } catch { /* ficheiro em falta ou inválido */ }
+const upToDate = upToDateMessage(savedPeriod);
+if (upToDate) {
+  console.log(upToDate);
+  process.exit(0);
 }
 
 const page = await getLatin1(PAGE);
@@ -37,8 +49,6 @@ const output = {
   },
 };
 const text = `${JSON.stringify(output, null, 2)}\n`;
-let previous = "";
-try { previous = await readFile(OUT, "utf8"); } catch { /* primeiro ficheiro */ }
 if (previous === text) {
   console.log(`Sem alterações (${parsed.period}, total ${parsed.totalVal}%).`);
 } else {
