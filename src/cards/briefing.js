@@ -202,7 +202,8 @@
     if (holidays) observations.push(holidays);
 
     const fuel = window.lsGet?.("fuel");
-    const fuelEs = window.lsGet?.("fuel_es");
+    // Com o ministério em baixo, o card usa a última leitura guardada (até 72 h): aqui também.
+    const fuelEs = window.lsGet?.("fuel_es") || window.getFuelESFallback?.()?.es;
     const fuelCache = window.getCacheMeta?.("fuel");
     const gas95 = Array.isArray(fuel) ? fuel.find(item => item?.fuel_slug === "gasoline_95") : null;
     const fuelObserved = Date.parse(gas95?.updated_at || "");

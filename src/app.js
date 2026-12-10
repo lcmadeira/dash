@@ -3005,7 +3005,8 @@ function renderFuelModal(){
 
   const prefs = getFuelPrefs();
   const pt = lsGet('fuel');
-  const es = lsGet('fuel_es');
+  const esFresh = lsGet('fuel_es');
+  const es = esFresh || window.getFuelESFallback?.()?.es || null;
   const ptMeta = getCacheMeta('fuel');
   const esMeta = getCacheMeta('fuel_es');
 
@@ -3062,7 +3063,7 @@ function renderFuelModal(){
     </div>
     <div style="font-family:var(--mono);font-size:.74rem;color:var(--t2);line-height:1.7;margin-bottom:10px">
       <div><span style="color:var(--t3)">PT</span> · API Aberta · data ${ptDate} · atualizado ${window.nfr(ptUpd)} · cache ${window.nfr(ptAge)}</div>
-      <div><span style="color:var(--t3)">ES</span> · MITECO/MINETUR · ${window.nfr(esWhen)} · cache ${window.nfr(esAge)}</div>
+      <div><span style="color:var(--t3)">ES</span> · MITECO/MINETUR · ${window.nfr(esWhen)} · cache ${window.nfr(esAge)}${!esFresh && es ? " · dados guardados" : ""}</div>
     </div>
     <table class="tbl" aria-label="Detalhe de postos usados no cálculo">
       <thead><tr>

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
 
-async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor, now, city = "Lisboa", fuelLitres = "", notificationApi, previousVisit, observationHistory, offline = false, storedPreferences, fuelEvora = null, summarizeFuelEvora }) {
+async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor, now, city = "Lisboa", fuelLitres = "", notificationApi, previousVisit, observationHistory, offline = false, storedPreferences, fuelEvora = null, summarizeFuelEvora, fuelEsSaved }) {
   const root = { innerHTML: "", dataset: {}, addEventListener() {} };
   const changes = { innerHTML: "", dataset: {}, addEventListener() {} };
   const historyView = { innerHTML: "" };
@@ -52,6 +52,7 @@ async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor,
     fmtAgeShort: age => `${Math.round(age / 3600000)}h`,
     getCabazBriefingData: () => basket,
     summarizeFuelEvora,
+    getFuelESFallback: () => (fuelEsSaved ? { es: fuelEsSaved, ts: fuelEsSaved.ts } : null),
     localStorage: { getItem: key => store.get(key) || null, setItem: (key, value) => store.set(key, value) },
     addNotification: (...args) => notices.push(args),
     window: {},
@@ -368,4 +369,15 @@ test("fuel tool switches between diesel/gasoline and national/Évora prices for 
   result.costFood.value = "400";
   result.costIncome.handler();
   assert.match(result.costOutput.textContent, /Alimentação 400,00\s€ · Combustível 201,80\s€ = 601,80\s€ · 30,1%/);
+});
+
+test("Portugal briefing compares with the saved Spanish prices when there is no fresh reading", async () => {
+  const now = Date.parse("2026-12-10T11:00:00Z");
+  const result = await loadBriefing({
+    now,
+    fuel: [{ fuel_slug: "gasoline_95", avg_price_eur: 1.72, updated_at: new Date(now - 7200000).toISOString() }],
+    fuelEs: null,
+    fuelEsSaved: { ts: now - 20 * 3600000, items: { gasoline_95: { avg: 1.61 } } },
+  });
+  assert.ok(result.html.includes("Espanha: gasolina −0,110 €"));
 });
