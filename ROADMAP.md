@@ -385,7 +385,7 @@
 - [ ] Push em background: desenhar e operar agendamento, subscrições e gestão de chaves VAPID; as notificações atuais dependem da página aberta.
 - [ ] Briefing editorial: gerar destaques interpretativos apenas quando existirem observações comparáveis, atuais e com fonte identificada. A vista atual limita-se a resumir valores observados e comparações simples.
 - [ ] Imobiliário: automatizar também transações e regiões NUTS III (outros indicadores INE); hoje são referência do 3.º trimestre de 2025.
-- [ ] Atualizadores de `data/`: dependem do cron do portátil (fontes que recusam servidores). Avaliar correr também no homeserver para não depender de o portátil estar ligado.
+- [x] Atualizadores de `data/`: correm no portátil e também no homeserver, para não depender de o portátil estar ligado. ✅ (10/12/2026)
 - [ ] Cripto e GDELT recusam pedidos da Cloudflare (o browser lê o CoinGecko diretamente e a geopolítica usa os feeds RSS); procurar alternativas se deixarem de funcionar no browser.
 - [ ] Modo claro/escuro (ver 3.1).
 - A separação de JavaScript em ES Modules continua opcional; ver secção **7. Melhorias Técnicas**.
