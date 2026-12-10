@@ -127,7 +127,7 @@ Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demas
 
 - Cada atualizador só reescreve o ficheiro quando os dados mudam e uma falha não impede os outros.
 - **Cabaz:** um valor semanal só é aceite se ≥2 jornais derem o mesmo valor sem empate, ou se a variação anunciada num título bater certo, ao cêntimo, com a semana anterior conhecida, ou, quando os títulos não trazem o valor, se ≥2 jornais anunciarem a mesma variação sobre a semana anterior conhecida; uma semana em falta pode ser calculada pela variação da seguinte; saltos > 15 € são rejeitados.
-- **Execução:** cron diário no portátil do mantenedor (`20 10 * * * ~/scripts/dash-update-dams.sh`), que usa uma cópia própria do repositório em `~/.local/share/dash-dams-repo`, corre `node scripts/update-data.mjs` e faz commit/push de `data/` para a `main` só quando há alterações (registo em `~/.local/state/dash-update-dams.log`). Para acrescentar uma fonte nova basta juntá-la à lista em `scripts/update-data.mjs`.
+- **Execução:** cron diário em duas máquinas do mantenedor, com o mesmo script `~/scripts/dash-update-dams.sh`: no portátil às 10:20 e às 21:30, e no homeserver às 11:00 (desde 10/12/2026; costuma estar desligado ao fim de semana). O script usa uma cópia própria do repositório em `~/.local/share/dash-dams-repo`, corre `node scripts/update-data.mjs` e faz commit/push de `data/` para a `main` só quando há alterações (registo em `~/.local/state/dash-update-dams.log`). Para acrescentar uma fonte nova basta juntá-la à lista em `scripts/update-data.mjs`.
 - Manualmente: `node scripts/update-data.mjs` (ou um dos scripts individuais) e fazer commit dos ficheiros de `data/` alterados.
 
 ### Cache e consola do browser

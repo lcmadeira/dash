@@ -2,8 +2,8 @@
 /*
  * Atualiza data/cabaz.json com o valor semanal do cabaz alimentar (DECO PROteste),
  * lido por consenso dos títulos de notícias no Google News (ver scripts/lib/cabaz-news.mjs).
- * O Google News recusa pedidos da Cloudflare, por isso corre no portátil do utilizador
- * (~/scripts/dash-update-dams.sh, cron diário às 10:20). Só reescreve o ficheiro quando muda.
+ * O Google News recusa pedidos da Cloudflare, por isso corre nas máquinas do utilizador
+ * (~/scripts/dash-update-dams.sh, horários no README). Só reescreve o ficheiro quando muda.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { parseCabazNews, mergeCabazEntries, mergeFeeds } from "./lib/cabaz-news.mjs";

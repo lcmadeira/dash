@@ -2,8 +2,8 @@
 /*
  * Corre todas as atualizações de dados estáticos do painel (data/*.json), uma a uma.
  * Uma falha numa fonte não impede as outras; o código de saída só é 1 se todas falharem.
- * Chamado pelo cron do portátil (~/scripts/dash-update-dams.sh); para acrescentar uma
- * fonte nova basta juntá-la à lista abaixo, sem mexer no cron.
+ * Chamado por cron (~/scripts/dash-update-dams.sh; máquinas e horários no README);
+ * para acrescentar uma fonte nova basta juntá-la à lista abaixo, sem mexer no cron.
  * As fontes (SNIRH, INE) têm cortes intermitentes: o que falhar é tentado outra vez
  * passados DASH_UPDATE_RETRY_MIN minutos (10 por omissão; 0 desliga), na mesma execução.
  */
