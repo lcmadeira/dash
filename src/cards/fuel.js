@@ -560,4 +560,5 @@ function setFuelEvoraSort(col){
   window.renderFuel = renderFuel;
   window.parseESFechaToTs = parseESFechaToTs;
   window.fetchFuelES = fetchFuelES;
+  window.getFuelESFallback = getFuelESFallback;
 })();
