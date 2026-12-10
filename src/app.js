@@ -3740,6 +3740,24 @@ const CABAZ_ANUAL=[
   {y:2026, v:254.18, label:"2026", note:"Média parcial Jan-Set · última série média disponível"},
 ];
 
+/* De 2026 em diante a média vem dos registos semanais; o valor fixo acima só serve de reserva. */
+const CABAZ_PRIMEIRO_ANO_CALCULADO=2026;
+const CABAZ_MESES=["jan.","fev.","mar.","abr.","mai.","jun.","jul.","ago.","set.","out.","nov.","dez."];
+
+/** Médias anuais: as consolidadas, mais as calculadas a partir de `hist` (anos com pelo menos 4 registos). */
+function cabazYearlyRows(annual, hist, currentYear){
+  const rows=new Map(annual.map(a=>[a.y,a]));
+  for(let y=CABAZ_PRIMEIRO_ANO_CALCULADO;y<=currentYear;y++){
+    const byDate=new Map(hist.filter(e=>String(e[0]).startsWith(`${y}-`)).map(e=>[e[0],Number(e[1])]));
+    if(byDate.size<4) continue;
+    const dates=[...byDate.keys()].sort();
+    const month=d=>CABAZ_MESES[Number(d.slice(5,7))-1];
+    const v=[...byDate.values()].reduce((a,b)=>a+b,0)/byDate.size;
+    rows.set(y,{y, v, label:String(y), note:`Média de ${byDate.size} registos · ${month(dates[0])}–${month(dates[dates.length-1])}`});
+  }
+  return [...rows.values()].sort((a,b)=>a.y-b.y);
+}
+
 /* Histórico semanal (format: [data_iso, valor_eur, nota_opcional])
    Fonte: DECO PROteste comunicados · Lusa · Renascença · ECO · RTP · Agroportal
    Pontos chave reconstituídos de artigos publicados (2022-2026) */
@@ -4031,10 +4049,11 @@ function renderCabaz(){
       Média anual do cabaz
     </div>
     ${(()=>{
-      const maxV=Math.max(...CABAZ_ANUAL.map(x=>x.v));
-      return CABAZ_ANUAL.map(a=>{
+      const anos=cabazYearlyRows(CABAZ_ANUAL,hist,new Date().getFullYear());
+      const maxV=Math.max(...anos.map(x=>x.v));
+      return anos.map(a=>{
         const bw=(a.v/maxV*100).toFixed(1);
-        const col=a.y===CABAZ_ANUAL[CABAZ_ANUAL.length-1].y?"var(--accent)":"var(--data-muted)";
+        const col=a.y===anos[anos.length-1].y?"var(--accent)":"var(--data-muted)";
         return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
           <div style="font-family:var(--mono);font-size:.74rem;color:var(--t2);min-width:32px">${window.nfr(a.y)}</div>
           <div style="flex:1;background:var(--b);border-radius:3px;height:7px">
