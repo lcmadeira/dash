@@ -36,10 +36,24 @@ export function publicationWednesday(date) {
 export function valueFromTitle(title) {
   const t = String(title || "");
   if (!/cabaz (alimentar|de bens essenciais)/i.test(t)) return null;
+  const direct = directValueFromTitle(t);
+  if (direct !== null) return direct;
   if (!/deco/i.test(t) && !/^cabaz alimentar (sobe|desce|volta|aumenta|baixa|recua|cai)/i.test(t)) return null;
   const matches = [...t.matchAll(/(\d{3}),(\d{2})\s*(?:euros|€)/gi)].map((m) => Number(`${m[1]}.${m[2]}`));
   const values = matches.filter((v) => v >= MIN_VALUE && v <= MAX_VALUE);
   return values.length ? values[values.length - 1] : null;
+}
+
+/**
+ * Valor dito logo a seguir a "cabaz alimentar … sobe para", mesmo sem nomear a DECO e a meio do
+ * título ("Cabaz de Natal recua, mas cabaz alimentar essencial sobe para 255,84 euros").
+ * Os cabazes regionais (Madeira, Açores) são outros e ficam de fora.
+ */
+function directValueFromTitle(title) {
+  if (/\b(Madeira|Açores)\b/i.test(stripOutlet(title))) return null;
+  const m = /cabaz alimentar(?:\s+(?!cabaz\b)[\p{L}-]+){0,3}?\s+(?:sobe|desce|volta|aumenta|baixa|recua|cai)\s+para\s+(?:os\s+)?(\d{3}),(\d{2})\s*(?:euros|€)/iu.exec(title);
+  const value = m ? Number(`${m[1]}.${m[2]}`) : NaN;
+  return value >= MIN_VALUE && value <= MAX_VALUE ? value : null;
 }
 
 /** Variação semanal anunciada no título, em euros (negativa se desce), ou null. */

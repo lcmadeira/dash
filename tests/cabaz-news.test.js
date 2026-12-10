@@ -97,3 +97,14 @@ test("committed cabaz snapshot is valid for the dashboard card", async () => {
     previous = date;
   }
 });
+
+test("reads the value when the headline starts with the Christmas basket and omits DECO", () => {
+  const title = "Cabaz de Natal recua, mas cabaz alimentar essencial sobe para 255,84 euros";
+  assert.equal(valueFromTitle(`${title} - Record`), 255.84);
+  // O nome do jornal não conta como região.
+  assert.equal(valueFromTitle(`${title} - JM Madeira`), 255.84);
+  assert.equal(valueFromTitle("Cabaz alimentar na Madeira sobe para 270,12 euros - JM Madeira"), null);
+  const item = t => `<item><title>${t}</title><link>https://x.test/</link><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate></item>`;
+  const found = parseCabazNews(`<rss>${item(`${title} - Record`)}${item(`${title} - JM Madeira`)}</rss>`, [["2026-12-02", 253.44]]);
+  assert.deepEqual(found.map(f => [f.date, f.value, f.sources]), [["2026-12-09", 255.84, 2]]);
+});
