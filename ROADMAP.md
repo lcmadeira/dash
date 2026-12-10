@@ -517,7 +517,15 @@
 - ✅ Teste diário do painel publicado reparado (Ubuntu 24.04, checkout no job do browser e elemento dentro de `<details>`).
 - ✅ Cripto: CoinGecko (429) e CoinPaprika (402) recusavam o gateway; 09/12/2026 acrescentados o Binance (`data-api.binance.vision`, 1 pedido, variação 24 h corrente) e o Kraken (1 pedido, variação desde as 00:00 UTC) como reservas sem chave, antes do CoinPaprika. Confirmado ao vivo a 09/12/2026 13:20 (Worker `ce78c909`): `/v1/crypto` serve `state: live` com a fonte **Kraken** (6 moedas; variação desde as 00:00 UTC). O Binance não chegou a ser a fonte usada (já devolvia 403 à Cloudflare a 20/11; o motivo de agora não foi confirmado nos registos do Worker). A chave gratuita do CoinGecko deixa de ser necessária.
 
+### 10/12/2026 — Combustíveis de Espanha, cabaz e atualizadores de dados
+
+- ✅ Com os dois servidores do MITECO em baixo, o card, o detalhe e o "Resumo do dia" usam a última leitura guardada (até 72 h), com uma mensagem legível quando não há nenhuma (#78, #79).
+- ✅ Cabaz: o valor de 09/12 (255,84 €) saiu num título sem "DECO", que o leitor ignorava; passa a ler "cabaz alimentar … sobe para NNN,NN euros" (#80).
+- ✅ Cabaz: a média de 2026 é calculada dos registos semanais em vez de um valor fixo de janeiro a setembro (#82).
+- ✅ Barragens: o SNIRH só é contactado quando pode haver boletim novo (#81).
+- ✅ Atualizadores de `data/` no portátil (10:20 e 21:30) e no homeserver (11:00) (#83). O SNIRH falha a partir dos dois: confirmar no início de janeiro de 2027 que o boletim de dezembro entrou.
+
 ---
 
-**Última atualização**: 8 de Dezembro de 2026
+**Última atualização**: 10 de Dezembro de 2026
 **Mantido por**: LCMadeira
