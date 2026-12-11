@@ -1,9 +1,9 @@
 {
   "period": {
-    "from": "2025-10",
-    "to": "2026-09"
+    "from": "2025-11",
+    "to": "2026-10"
   },
-  "totalEur": 80779433621,
+  "totalEur": 81914293228,
   "destinos": [
     {
       "code": "ES",
@@ -13,17 +13,17 @@
     {
       "code": "DE",
       "n": "Alemanha",
-      "v": 12.1
+      "v": 12
     },
     {
       "code": "FR",
       "n": "França",
-      "v": 11.9
+      "v": 11.7
     },
     {
       "code": "US",
       "n": "EUA",
-      "v": 5.2
+      "v": 5.3
     },
     {
       "code": "IT",
@@ -33,12 +33,12 @@
     {
       "code": "XU",
       "n": "Reino Unido",
-      "v": 4.2
+      "v": 4.1
     },
     {
       "code": "NL",
       "n": "Países Baixos",
-      "v": 3.4
+      "v": 3.5
     },
     {
       "code": "BE",
@@ -50,17 +50,17 @@
     {
       "code": "2",
       "n": "Fornecimentos industriais",
-      "v": 31.7
+      "v": 31.6
     },
     {
       "code": "6",
       "n": "Bens de consumo",
-      "v": 17.2
+      "v": 16.9
     },
     {
       "code": "5",
       "n": "Material de transporte",
-      "v": 16.4
+      "v": 16.3
     },
     {
       "code": "4",
@@ -70,12 +70,12 @@
     {
       "code": "1",
       "n": "Alimentares e bebidas",
-      "v": 12.2
+      "v": 12.1
     },
     {
       "code": "3",
       "n": "Combustíveis",
-      "v": 6.3
+      "v": 7
     },
     {
       "code": "7",
@@ -86,6 +86,6 @@
   "_meta": {
     "source": "INE · exportações de bens por destino e tipo de bens (indicador 0001400), últimos 12 meses",
     "state": "live",
-    "observedAt": "2026-09-15"
+    "observedAt": "2026-10-15"
   }
 }
