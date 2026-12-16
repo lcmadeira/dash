@@ -1,29 +1,31 @@
 # Portugal hoje
 
-Dashboard pessoal (single-page) focado em Portugal, mercados e contexto global — funciona sem backend próprio e usa um gateway serverless para um conjunto limitado de fontes. Mantém cache local (`localStorage`) com TTL por tipo; envelopes inválidos ou com datas futuras são ignorados.
+«Portugal hoje» é uma só página com os números do dia a dia em Portugal, a economia, os mercados e o contexto global, útil a quem a visita, com fonte e data em cada dado e partilhável card a card. É um dashboard single-page que funciona sem backend próprio e usa um gateway serverless para um conjunto limitado de fontes. Mantém cache local (`localStorage`) com TTL por tipo; envelopes inválidos ou com datas futuras são ignorados.
 
 ## O que inclui
 
 - **Quatro secções com título**: *Portugal · dia a dia*, *Economia*, *Mercados* e *Mundo*. Cada card pertence a uma secção (`CARD_SECTIONS` em `src/app.js`); a ordem definida pelo utilizador nas definições é mantida dentro de cada secção.
 - **Grelha em mosaico sem buracos** (`src/layout.js`): cada secção tem a sua grelha; no desktop são 6 colunas (card normal = 1/3, card largo `.s2` = 1/2, `.s3`/`.s4` = largura total), 2 colunas em tablet e 1 em telemóvel, sem overflow horizontal.
 - **Sistema visual comum**: uma fonte (Inter, algarismos tabulares), tamanho mínimo ~11 px, cartões neutros e cor com significado (acento azul para dados/interação, verde/vermelho para subida/descida, âmbar para avisos; níveis oficiais IPMA para avisos e risco de incêndio). Os tokens estão no `:root` de `styles.css` e as regras comuns no bloco "Sistema visual v2" no fim do ficheiro.
+- **Cards do dia a dia e da economia** (além dos descritos abaixo): **Euromilhões e Totoloto** (chave, jackpot e prémios dos sorteios da Santa Casa); **Calendário fiscal** (prazos de 2027 do IRS, IMI e IUC, escritos à mão a partir do Portal das Finanças e da lei); **Mar e marés** (ondas, temperatura da água e marés da costa da cidade escolhida; é um modelo, não serve para navegar); **Emprego e PIB** (desemprego mensal e PIB trimestral, Portugal e UE, do Eurostat); **Certificados de Aforro e do Tesouro** (taxa do mês da Série F e taxas fixas da «série 5»).
+- **Partilhar um card** (`src/share.js`): os cards de dados têm um botão que gera no browser uma imagem 4:5 (1080×1350) com o card, a data e o link `…/dash/#card-<id>`, sem enviar nada a um servidor. No telemóvel abre o menu de partilha; no computador copia ou descarrega. Ficam de fora os cards de texto de terceiros, os mapas e os widgets externos (lista `SHAREABLE`). Um link não tem pré-visualização própria por card, porque o site é estático. As classes e os ids da partilha **não podem conter «share»**: os bloqueadores (listas Fanboy, usadas pelo Brave) escondem-nos.
 - **Skeleton Screens & Shimmer**: Carregamento visual fluido com animações GPU-accelerated (60fps).
 - **Personalização Instantânea**: Painel de settings (toggle cards, drag & drop dentro de cada secção, localização IPMA, tickers, **preferências de conforto visual e pesquisa em tempo-real**) aplicado em tempo-real **sem recarregar a página**.
 - **Notificações** (centro + badge + persistência) — com limitações conhecidas de CORS. O alerta de preço da gasolina 95 é opcional, desligado por omissão, só considera observações até 72h e guarda apenas limite/estado/data do último aviso neste browser. Notificações do sistema pedem permissão após clique e só são avaliadas com o dashboard aberto; push com a página fechada requer Worker agendado e chaves VAPID configuradas.
 - **Estado e idade dos dados por card**: badges compactos (ponto de cor + texto curto como "há 15m", "Referência", "Erro"); o texto completo, com fonte e data observada, fica no tooltip e no `aria-label`. Quando a fonte fornece uma data reconhecível, o tooltip distingue-a da gravação em cache. Envelopes inválidos ou com timestamps futuros não são apresentados como válidos.
-- **Resumo de saúde dos dados**: numa linha recolhível por baixo de "Portugal hoje", agrega os cards disponíveis, a carregar e que precisam de atenção; permite saltar diretamente para cards com dados antigos, parciais, de referência ou erro. Quando os metadados existem, mostra também fonte e hora da observação. Para IPMA, combustíveis, câmbio, IHPC e Euribor, limites de idade da observação são avaliados separadamente da idade da cache local. O resumo regista a hora da última verificação e quantos cards reportam erro ou dados antigos; ausência de alertas não equivale a monitorização histórica da fonte.
+- **Resumo de saúde dos dados**: numa linha recolhível por baixo do "Resumo do dia", agrega os cards disponíveis, a carregar e que precisam de atenção; permite saltar diretamente para cards com dados antigos, parciais, de referência ou erro. Quando os metadados existem, mostra também fonte e hora da observação. Para IPMA, combustíveis, câmbio, IHPC e Euribor, limites de idade da observação são avaliados separadamente da idade da cache local. O resumo regista a hora da última verificação e quantos cards reportam erro ou dados antigos; ausência de alertas não equivale a monitorização histórica da fonte.
 - **Histórico local da saúde dos dados**: guarda até 30 resumos diários das visitas deste browser e mostra os últimos sete dias observados. Não faz sondagens em background, não sincroniza dispositivos e não mede disponibilidade contínua dos fornecedores.
-- **Portugal hoje**: mostra primeiro os indicadores; estimativas, alertas e histórico local ficam num bloco recolhido. Síntese personalizável de observações recentes da previsão IPMA, gasolina 95 (com comparação PT/ES quando ambas as fontes são recentes), histórico do cabaz e, quando as fontes live estão disponíveis, IHPC Eurostat e Euribor BCE — sempre com data/fonte e sem tratar cache antiga como dado atual. As preferências ficam neste browser. Inclui uma estimativa opcional de custo mensal de gasolina baseada nos litros indicados na página; não persiste o consumo.
+- **Resumo do dia**: mostra primeiro os indicadores; estimativas, alertas e histórico local ficam num bloco recolhido. Síntese personalizável de observações recentes da previsão IPMA, do mar (observação com menos de 6 h, da costa da cidade escolhida), do próximo feriado, do próximo prazo fiscal (só a 45 dias ou menos), da gasolina 95 (com comparação PT/ES quando ambas as fontes são recentes), histórico do cabaz e, quando as fontes live estão disponíveis, IHPC Eurostat e Euribor BCE — sempre com data/fonte e sem tratar cache antiga como dado atual. As preferências ficam neste browser. Inclui uma estimativa opcional de custo mensal de gasolina baseada nos litros indicados na página; não persiste o consumo.
 - **Alterações desde a visita anterior**: compara indicadores recentes com o último snapshot observado neste browser. Só compara observações atuais; o primeiro acesso cria a referência, guardada ao sair da página.
 - **Alterações relevantes**: filtra diferenças pequenas com limites próprios por indicador (2 °C/20 pp na meteorologia, €0,01/L no combustível, €1 no cabaz, 0,1 pp no IHPC e 0,05 pp na Euribor); a comparação não é uma recomendação nem usa dados antigos como atuais.
-- **Tendência local de Portugal**: guarda até 90 dias de observações diárias recentes de meteorologia, combustível, cabaz, IHPC e Euribor neste browser; mostra a diferença desde a observação local anterior e mantém fonte/data nos cartões. O histórico começa a acumular após a atualização e não sincroniza entre dispositivos.
+- **Tendência local do resumo**: guarda até 90 dias de observações diárias recentes de meteorologia, combustível, cabaz, IHPC e Euribor neste browser; mostra a diferença desde a observação local anterior e mantém fonte/data nos cartões. O histórico começa a acumular após a atualização e não sincroniza entre dispositivos.
 - **Custos do agregado**: estimativa opcional baseada apenas nas compras e eletricidade introduzidas e no combustível calculado pelos litros mensais e por um preço recente. Mostra que percentagem estes custos representam do rendimento líquido indicado; não é um orçamento completo e não guarda os valores.
 - **Contexto PSI 20**: distingue fim de semana/feriado, fora do horário normal e falta de cotação durante sessão; valores de referência permanecem ocultos. Quando há preços, o card indica a hora em que a consulta foi recebida (não a hora exata do negócio).
 - **Eletricidade em Portugal**: preços do mercado diário OMIE na zona portuguesa, obtidos do ficheiro oficial `MARGINALPDBCPT`; períodos de 15 minutos são agregados em médias horárias e a janela mais barata é calculada sobre períodos consecutivos. O preço OMIE é grossista e não representa a fatura doméstica. O simulador opcional usa consumo e preços do contrato introduzidos pelo utilizador, guardados apenas neste browser, e identifica os encargos que exclui. A tendência é local e começa a acumular depois da atualização.
 - **Pedidos de card sem duplicação simultânea**: PSI, cripto e geopolítica partilham a mesma operação quando carregamentos automáticos, lazy loading ou refresh coincidem.
 - **Proveniência da cache**: gravações podem guardar fonte, estado (`live`, `partial`, `stale`, `static`, `fallback`) e hora observada. IPMA, combustíveis, câmbio, IHPC, Euribor, taxas BdP, notícias, qualidade do ar, Fear & Greed, spread 10Y−2Y (Tesouro dos EUA), sismos, TTF, agrícolas, barragens, cabaz, habitação e Proteção Civil registam metadados de origem; o tooltip distingue cache recente de observação recente e envelopes antigos continuam compatíveis.
 - **Validade de referências estáticas**: EMMI, IHPC de referência, habitação, agricultura, spread 10Y−2Y e TTF têm fonte/período e limite de revisão em `STATIC_REFERENCE_POLICY` (usados só quando as fontes em direto falham); o resumo assinala referências que ultrapassam esse prazo.
-- **Exportação** (PNG/PDF/CSV/JSON) — base implementada; PNG/PDF pode falhar em conteúdo em iframes (ex.: widgets TradingView).
+- **Exportação** (PNG/PDF/CSV/JSON): PNG e PDF usam `html2canvas-pro` (o `html2canvas` 1.4.1 não lia `color-mix()`); o conteúdo em iframes (ex.: widgets TradingView) continua a não ser capturado.
 - **Acessibilidade Profissional (WCAG AA)**: Contraste verificado, `aria-*` landmarks, foco visível por teclado e modais com focus trap.
 - **UI Consistente**: Padronização de tabelas, footers, badges de estado, micro-interações e **scroll interno com headers sticky** em cards longos.
 - **Gráficos históricos (7/30/90 dias)** em alguns módulos (ex.: eletricidade, TTF, PSI20, câmbio, gás PT e spread 10Y−2Y).
@@ -41,7 +43,7 @@ Dashboard pessoal (single-page) focado em Portugal, mercados e contexto global �
 ## Stack / dependências
 
 - **Single-page** em `index.html`, estilos em `styles.css` e JavaScript da aplicação em `src/` (sem bundler / sem build step)
-- **Chart.js** via CDN
+- **Chart.js** via CDN; `html2canvas-pro` (versão fixa com SRI) e `jsPDF` carregados só ao exportar ou partilhar
 - **TradingView widgets** (ticker tape, advanced chart, heatmap)
 - **Estratégia Anti-CORS**: fontes com CORS são pedidas diretamente; as restantes passam pelo gateway próprio (`worker/`) ou por `data/*.json` gerados fora do browser; os proxies públicos ficam como último recurso, com fallback automático; todos os cards passam pelos helpers partilhados, com no máximo dois pedidos simultâneos por proxy. Pedidos cancelados param a cadeia e falhas `401`/`403`, `408`, `429`, `5xx` e de rede ativam backoff partilhado durante a sessão da tab.
 - Sem build step / sem bundler
@@ -99,6 +101,7 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 | `/v1/agri` | Yahoo Finance: trigo, milho, soja, café, açúcar, algodão (`query1` → `query2`) | 15 min · 7 dias |
 | `/v1/euribor` | BCE, médias mensais 1M/3M/6M/12M (`FM.M.U2.EUR.RT.MM.*.HSTA`; o BCE demora 16–25 s) | 12 h · 45 dias (cópia até 3 dias + atualização em segundo plano) |
 | `/v1/dams` | SNIRH `tabelageral.php` → `data/dams.json` do site | 6 h · 45 dias (cópia até 3 dias + atualização em segundo plano) |
+| `/v1/hotspots` | NASA FIRMS, VIIRS das últimas 24 h (CSV públicos, filtrados ao contorno de Portugal); usado pela Proteção Civil | 30 min · 6 h |
 | `POST /mcp` | Servidor MCP (`worker/src/mcp.js`): Streamable HTTP sem estado, só leitura, sem autenticação; as ferramentas chamam por dentro `/v1/electricity` (datas de há 31 dias até amanhã) e `/v1/euribor`, e lêem os `data/*.json` do site. Pedido até 64 KB; `GET` → 405; a regra de `Origin` aplica-se | a das rotas usadas · JSON do site 1 h |
 | `GET /mcp/server-card` | *Server card* MCP (SEP-2127), CORS `*` (metadado público, antes da verificação de origem) | 1 h |
 
@@ -160,6 +163,7 @@ O painel combina fontes públicas sem chave:
 - **CoinGecko**, **Binance** (espelho público `data-api.binance.vision`), **Kraken** e **CoinPaprika** (cripto; as três últimas são reservas sem chave, e o CoinPaprika vem por último por precisar de 6 pedidos e ter limite mensal), **Yahoo Finance** (mercados, TTF e agrícolas, via gateway). O **Stooq** deixou de responder em 2026 e foi retirado (23/11/2026).
 - **Open-Meteo (Air Quality / CAMS + UV)** (qualidade do ar), **adsb.lol** (ODbL, tráfego aéreo ADS-B)
 - **USGS** (sismos, alternativa ao IPMA), **FRED** (spread, alternativa ao Tesouro)
+- **Santa Casa** (Euromilhões e Totoloto), **IGCP** (Certificados), **Eurostat** (desemprego `une_rt_m`, PIB `namq_10_gdp`), **Open-Meteo Marine** (ondas e marés), **NASA FIRMS** (pontos de calor), **Portal das Finanças** e Diário da República (prazos fiscais, escritos à mão)
 - Notícias e geopolítica: RTP, Público, BBC, Crisis Group, Geopolitical Futures e Google News RSS
 
 Notas:
@@ -180,6 +184,16 @@ Dados fora do gateway e de `data/` continuam dependentes dos fornecedores e, em 
 - O envelope local mantém `{d, ts}` e aceita `meta` opcional com `source`, `state`, `observedAt` e `reason`; `ts` continua a indicar quando o browser guardou a resposta, não quando o fornecedor observou o dado.
 - Certas funcionalidades (ex.: notificações periódicas) estão condicionadas por CORS — ver `ROADMAP.md`.
 
+- Os códigos do tempo seguem a tabela oficial do IPMA (`weather-type-classe.json`; fixture e teste em `tests/`).
+
+## Manutenção anual
+
+| O quê | Onde | Antes de |
+|---|---|---|
+| Calendário escolar 2027/28 | `SCHOOL_YEARS` em `src/cards/holidays.js` | julho de 2027 |
+| Prazos fiscais de 2028 | `TAX_DEADLINES` em `src/cards/tax-calendar.js` | dezembro de 2027 |
+| Reuniões Fed e BCE de 2028 | `src/widgets/economic-calendar.js` e `cal` em `STATIC_REFERENCE_POLICY` | dezembro de 2027 |
+
 ## Roadmap
 
 Ver `ROADMAP.md`.
@@ -190,11 +204,11 @@ Pipeline GitHub Actions (`.github/workflows/ci.yml`) executado em push e PR:
 
 | Job | Descrição | Falha se... |
 |---|---|---|
-| `lint-js` | ESLint no JavaScript inline do `index.html` e nos ficheiros listados em `package.json` | Erros de sintaxe ou `no-undef` |
+| `lint-js` | ESLint no JavaScript inline do `index.html` e nos ficheiros listados em `package.json` (todos os de `src/cards/`, garantido por um teste), testes Node e verificação do `?v=` | Erros de lint, testes falhados ou `?v=` por atualizar |
 | `lint-py` | Ruff e testes unitários Python do servidor de desenvolvimento | Erros de lint ou regressões no proxy |
 | `validate-html` | html-validate na estrutura HTML | Erros estruturais ou acessibilidade |
 | `secret-scan` | Regex por API keys hardcoded em `index.html`, `dev_server.py`, `src/` e `tests/` | Encontrar secrets em código ativo |
-| `cdn-health` | curl nos CDNs críticos (Chart.js, html2canvas, jspdf, Google Fonts) | HTTP != 200 |
+| `cdn-health` | curl nos CDNs críticos (Chart.js, html2canvas-pro, jspdf, Google Fonts) | HTTP != 200 |
 | `file-size` | Tamanho do `index.html` | Warning se > 700KB |
 
 Um workflow separado, agendado diariamente e executável manualmente, verifica a página publicada e os treze recursos locais críticos (incluindo o card de eletricidade), e corre um smoke test Chromium sem depender dos fornecedores de dados externos. Para repetir a verificação HTTP noutro endereço: `DASHBOARD_URL=https://exemplo.test/ npm run check:published`.
@@ -219,7 +233,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 - `src/config.js` — configuração, referências estáticas (`STATIC_REFERENCE_POLICY`), IDs IPMA oficiais
 - `src/cache.js`, `src/fetch.js`, `src/ui.js` — helpers partilhados (cache com TTL e proveniência, pedidos com fallback e `dataApiUrl`, badges e vistas), documentados com JSDoc
 - `src/share.js` — botão «Partilhar» nos cards de dados (imagem 4:5 gerada com html2canvas-pro; lista `SHAREABLE`)
-- `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: juntar as datas de 2028 antes de dezembro de 2027; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
+- `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: ver «Manutenção anual»; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
 - `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, gerados por `scripts/update-data.mjs` (não editar à mão, exceto para corrigir)
 - `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `bump-asset-versions.py`, verificações da publicação e do gateway, smoke test em browser
 - `worker/` — gateway Cloudflare (rotas, validação, cache na edge, contingência stale); `worker/wrangler.toml` com `DASH_ORIGIN`

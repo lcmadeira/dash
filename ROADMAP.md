@@ -98,7 +98,8 @@
 #### 3.4 Exportar Dados → ⚠️ **Base implementada** (16/03/2026)
 
 - [x] Modal de seleção com 4 formatos (PNG, PDF, CSV, JSON)
-- [ ] Export PNG/PDF fiável (limitado por iframes TradingView)
+- [x] Export PNG/PDF dos cards com `color-mix()` (`html2canvas-pro`) ✅ (16/12/2026)
+- [ ] Export PNG/PDF do conteúdo em iframes (widgets TradingView)
 - [ ] Relatório semanal/mensal
 
 ---
@@ -119,7 +120,7 @@
       rotas de precisão (V2) para evitar terra. Tooltips com detalhes de navios. ✅ (24/03/2026)
 - [x] **Dados de barragens (níveis de água)** — SNIRH com parser automático via `src/cards/dams.js`; sem cache real verificável, o card não apresenta números aproximados. ✅ (02/11/2026) · *20/11/2026: o SNIRH passou a mapa e recusa servidores; dados do boletim mensal (`tabelageral.php`) em `data/dams.json`, gerado no portátil.*
 - [ ] Índice UV e pólen *(UV coberto pelo card Qualidade do Ar)*
-- [x] Tráfego aéreo em tempo real (OpenSky API — CORS proxy) ✅ (24/03/2026)
+- [x] Tráfego aéreo em tempo real ✅ (24/03/2026) · *desde novembro de 2026 pela adsb.lol, via gateway (`/v1/air`); o OpenSky não responde a partir da Cloudflare.*
 - [ ] Tráfego rodoviário em tempo real (Google Maps API — requer chave paga)
 
 #### 5.2 Automação de dados estáticos
@@ -200,7 +201,7 @@
 
 ## 🔧 7. Melhorias Técnicas
 
-### Prioridade: **Média** 🟡 *(lógica principal em `src/app.js`, ~3 900 linhas após extrações e remoção de código morto)*
+### Prioridade: **Média** 🟡 *(lógica principal em `src/app.js`, ~4 200 linhas após extrações e remoção de código morto)*
 
 > ℹ️ O markup está em `index.html`; a lógica principal está em `src/app.js` e os helpers/cards em `src/`. A modularização incremental começou em v1.2.0.
 
@@ -386,7 +387,10 @@
 - [ ] Briefing editorial: gerar destaques interpretativos apenas quando existirem observações comparáveis, atuais e com fonte identificada. A vista atual limita-se a resumir valores observados e comparações simples.
 - [ ] Imobiliário: automatizar também transações e regiões NUTS III (outros indicadores INE); hoje são referência do 3.º trimestre de 2025.
 - [x] Atualizadores de `data/`: correm no portátil e também no homeserver, para não depender de o portátil estar ligado. ✅ (10/12/2026)
-- [ ] Cripto e GDELT recusam pedidos da Cloudflare (o browser lê o CoinGecko diretamente e a geopolítica usa os feeds RSS); procurar alternativas se deixarem de funcionar no browser.
+- [ ] Tráfego aéreo: a adsb.lol responde 429 aos IPs partilhados da Cloudflare, e o card fica por vezes atrasado ou indisponível; sem alternativa gratuita que aceite a Cloudflare (mantido assim, 16/12/2026).
+- [ ] Telemóvel: rever os cards novos e a janela de partilha em largura de telemóvel, e experimentar o menu de partilha num aparelho.
+- [ ] Manutenção anual: calendário escolar 2027/28 (antes de julho de 2027), prazos fiscais e reuniões Fed/BCE de 2028 (antes de dezembro de 2027); ver o README.
+- [ ] Início de janeiro de 2027: confirmar que o boletim de dezembro das barragens entrou.
 - [ ] Modo claro/escuro (ver 3.1).
 - A separação de JavaScript em ES Modules continua opcional; ver secção **7. Melhorias Técnicas**.
 
@@ -525,7 +529,15 @@
 - ✅ Barragens: o SNIRH só é contactado quando pode haver boletim novo (#81).
 - ✅ Atualizadores de `data/` no portátil (10:20 e 21:30) e no homeserver (11:00) (#83). O SNIRH falha a partir dos dois: confirmar no início de janeiro de 2027 que o boletim de dezembro entrou.
 
+### 16/12/2026 — Cards novos, resumo e partilha
+
+- ✅ Cards Euromilhões e Totoloto (#85), Emprego e PIB (#86), Mar e marés (#87), Calendário fiscal (#88) e Certificados do Tesouro no card do Aforro (#89).
+- ✅ Curva do Tesouro dos EUA passou a ser lida fora do browser (`data/treasury.json`), porque o CSV deixou de ter CORS (#90).
+- ✅ «Resumo do dia» com o Mar e o próximo prazo fiscal; ESLint em todos os cards (#91).
+- ✅ Partilhar um card como imagem; captura com `html2canvas-pro` (#92, #94, #95: o Brave escondia o botão pela classe `share-btn`).
+- ✅ Códigos do tempo do IPMA corrigidos: o 9 (chuva ou aguaceiros) aparecia como «Neve» (#93).
+
 ---
 
-**Última atualização**: 10 de Dezembro de 2026
+**Última atualização**: 16 de Dezembro de 2026
 **Mantido por**: LCMadeira
