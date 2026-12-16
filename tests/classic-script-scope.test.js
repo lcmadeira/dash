@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
 import "./nf-context.js";
@@ -2018,4 +2018,11 @@ test("nearestLocation picks the closest city in the list", async () => {
   assert.equal(nearest(41.2, -8.6).loc.id, "porto");
   assert.equal(nearest(37.1, -8.2).loc.id, "faro");
   assert.equal(nearest(32.65, -16.9).loc.id, "funchal");
+});
+
+test("every card script is covered by ESLint (package.json lint list and eslint.config.js)", async () => {
+  const lint = JSON.parse(await readFile("package.json", "utf8")).scripts.lint.split(/\s+/);
+  const config = await readFile("eslint.config.js", "utf8");
+  const cards = (await readdir("src/cards")).filter(name => name.endsWith(".js")).map(name => `src/cards/${name}`);
+  assert.deepEqual(cards.filter(card => !lint.includes(card) || !config.includes(`"${card}"`)), []);
 });
