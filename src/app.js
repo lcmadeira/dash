@@ -3317,17 +3317,34 @@ async function executeExport() {
   }
 }
 
+/* Ajusta a cópia que o html2canvas fotografa (exportação e partilha; usado também por src/share.js). */
+window.prepareCaptureClone = function (doc, clone) {
+  // A animação de entrada recomeçaria na cópia e apanhava o card ainda transparente.
+  clone.style.animation = 'none';
+  clone.style.opacity = '1';
+  // A biblioteca desenha o conteúdo dos <details> fechados e numera os <summary>.
+  clone.querySelectorAll('details:not([open]) > :not(summary)').forEach(el => el.remove());
+  clone.querySelectorAll('summary').forEach(el => { el.style.display = 'block'; });
+  // O canvas não desenha algarismos tabulares: sem isto fica um espaço a seguir ao «1».
+  const style = doc.createElement('style');
+  style.textContent = '*{font-variant-numeric:normal!important;font-feature-settings:normal!important}';
+  doc.head.appendChild(style);
+};
+
 /* Captura de cada card (html2canvas), com o fundo do tema. */
 async function captureExportCards(cards, scale) {
   if (!window.html2canvas) {
     updateProgress(5, 'A carregar a biblioteca de imagem…');
-    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadScript(window.CAPTURE_LIBRARY_URL, window.CAPTURE_LIBRARY_SRI);
   }
   const bg = window.getComputedStyle(document.body).backgroundColor || '#0C0E13';
   const shots = [];
   for (let i = 0; i < cards.length; i++) {
     updateProgress(10 + (i / cards.length) * 70, `A capturar ${cards[i].name}…`);
-    shots.push({ card: cards[i], canvas: await html2canvas(cards[i].element, { backgroundColor: bg, scale, logging: false }) });
+    shots.push({ card: cards[i], canvas: await html2canvas(cards[i].element, {
+      backgroundColor: bg, scale, logging: false,
+      onclone: window.prepareCaptureClone,
+    }) });
   }
   return { shots, bg };
 }
@@ -3487,10 +3504,15 @@ function updateProgress(percent, status) {
   if (statusLabel) statusLabel.textContent = status;
 }
 
-function loadScript(url) {
+/* html2canvas-pro: o html2canvas 1.4.1 não lê color-mix(), usado nos cards. Partilhado com src/share.js. */
+window.CAPTURE_LIBRARY_URL = 'https://cdn.jsdelivr.net/npm/html2canvas-pro@2.6.6/dist/html2canvas-pro.min.js';
+window.CAPTURE_LIBRARY_SRI = 'sha384-6qZO6lryREJ+dPJtvG/S58G/8Jm3fc7nfePtV+qTf0t/8rQ5w2BoZQKibkUPIDki';
+
+function loadScript(url, integrity) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = url;
+    if (integrity) { script.integrity = integrity; script.crossOrigin = 'anonymous'; }
     script.onload = resolve;
     script.onerror = reject;
     document.head.appendChild(script);
