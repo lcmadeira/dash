@@ -1,4 +1,4 @@
-/* global AbortSignal, DOMParser, $, fetchJsonFirstOk, fetchTextFirstOk, lsGet, lsSet, notifyNonCriticalError, skeletonNews, window */
+/* global AbortSignal, DOMParser, $, fetchJsonFirstOk, fetchTextFirstOk, lsGet, lsSet, notifyNonCriticalError, skeletonNews, window, er, notificationSettings, notifications, addNotification */
 /* Google News RSS cards (moved out of index.html) */
 (function () {
   function parseRSS(xml) {

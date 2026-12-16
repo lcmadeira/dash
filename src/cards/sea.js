@@ -126,9 +126,11 @@
     }
     render(el, data, cityId);
     window.refreshCardStatusFromCache?.("sea", CK);
+    window.renderPortugalBriefing?.();
   }
 
   window.loadSea = loadSea;
+  window.seaPlaceFor = cityId => coastFor(cityId)[0];
   window.tideExtremes = tideExtremes;
   window.seaSummary = seaSummary;
   window.SEA_CITY_COAST = CITY_COAST;

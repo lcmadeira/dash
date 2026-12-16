@@ -1,3 +1,4 @@
+/* global $, ld, fetchJsonFirstOk, notificationSettings, notifications, addNotification */
 /* Sismos card (moved out of index.html) */
 (function () {
   const IPMA_SEISMIC_URL = "https://api.apiaberta.pt/v1/ipma/seismic?min_magnitude=0.5&limit=500";
