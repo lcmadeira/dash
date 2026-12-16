@@ -126,6 +126,7 @@ Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demas
 | `data/exports.json` | `scripts/update-exports.mjs` + `scripts/lib/ine-exports.mjs` | INE, indicador 0001400 (exportações de bens por destino e grupo CGCE; quota nos últimos 12 meses). O INE demora até 15 s a aceitar a ligação e responde 429 a pedidos seguidos, por isso usa `scripts/lib/http-json.mjs` (90 s, 3 tentativas espaçadas) | mensal |
 | `data/aforro.json` | `scripts/update-aforro.mjs` + `scripts/lib/igcp-aforro.mjs` | IGCP, notícia mensal com a taxa dos Certificados de Aforro (Série F); e a ficha técnica dos Certificados do Tesouro «série 5» (taxas fixas, campo `ct`) | mensal |
 | `data/lottery.json` | `scripts/update-lottery.mjs` + `scripts/lib/santacasa-results.mjs` | Santa Casa, páginas de resultados do Euromilhões e do Totoloto (só HTML, sem CORS). Os sorteios são à noite, por isso o resultado aparece na corrida da manhã seguinte | após cada sorteio |
+| `data/treasury.json` | `scripts/update-treasury.mjs` + `scripts/lib/treasury-curve.mjs` | US Treasury, curva diária (o CSV deixou de ter CORS) | dias úteis |
 | `data/salarios.json` | `scripts/update-wages.mjs` + `scripts/lib/ine-wages.mjs` | INE, remuneração bruta mensal média por trabalhador | trimestral |
 
 - Cada atualizador só reescreve o ficheiro quando os dados mudam e uma falha não impede os outros.
@@ -218,7 +219,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 - `src/config.js` — configuração, referências estáticas (`STATIC_REFERENCE_POLICY`), IDs IPMA oficiais
 - `src/cache.js`, `src/fetch.js`, `src/ui.js` — helpers partilhados (cache com TTL e proveniência, pedidos com fallback e `dataApiUrl`, badges e vistas), documentados com JSDoc
 - `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: juntar as datas de 2028 antes de dezembro de 2027; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
-- `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, gerados por `scripts/update-data.mjs` (não editar à mão, exceto para corrigir)
+- `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, gerados por `scripts/update-data.mjs` (não editar à mão, exceto para corrigir)
 - `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `bump-asset-versions.py`, verificações da publicação e do gateway, smoke test em browser
 - `worker/` — gateway Cloudflare (rotas, validação, cache na edge, contingência stale); `worker/wrangler.toml` com `DASH_ORIGIN`
 - `dev_server.py` — servidor de desenvolvimento com proxy CORS local

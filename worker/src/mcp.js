@@ -17,6 +17,7 @@ export const DATASETS = {
   dams: "Armazenamento das barragens por bacia hidrográfica (SNIRH/APA, mensal, %).",
   cabaz: "Cabaz alimentar DECO PROteste (EUR, semanal).",
   aforro: "Taxa dos Certificados de Aforro Série F (IGCP, mensal, %).",
+  treasury: "Spread 10Y−2Y da curva do Tesouro dos EUA (pontos percentuais), últimos 90 dias de mercado.",
   lottery: "Último sorteio do Euromilhões e do Totoloto (Santa Casa).",
   salarios: "Salário médio bruto mensal (INE, trimestral, EUR).",
   imob: "Valor mediano da habitação por m² (INE, trimestral, EUR).",

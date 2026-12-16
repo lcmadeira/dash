@@ -9,6 +9,7 @@
     cabaz: { file: "data/cabaz.json", title: "Cabaz alimentar DECO PROteste", description: "Valor semanal do cabaz alimentar DECO PROteste (EUR), lido das notícias da Lusa; uma entrada por semana." },
     aforro: { file: "data/aforro.json", title: "Certificados de Aforro (IGCP)", description: "Taxa de juro bruta mensal dos Certificados de Aforro Série F para novas subscrições (%), com histórico recente, e taxas fixas por ano dos Certificados do Tesouro série 5 (campo ct)." },
     lottery: { file: "data/lottery.json", title: "Euromilhões e Totoloto (Santa Casa)", description: "Último sorteio de cada jogo: chave, data, previsão do próximo 1.º prémio e tabela de prémios (EUR)." },
+    treasury: { file: "data/treasury.json", title: "Curva do Tesouro dos EUA (10Y−2Y)", description: "Spread 10Y−2Y da curva do Tesouro dos EUA (pontos percentuais), últimos 90 dias de mercado." },
     salarios: { file: "data/salarios.json", title: "Salário médio (INE)", description: "Remuneração bruta mensal média por trabalhador em Portugal (INE, série 0011130), trimestral desde 2017, com médias anuais e variação homóloga." },
     imob: { file: "data/imob.json", title: "Habitação (INE)", description: "Valor mediano por m2 das vendas de alojamentos familiares nos últimos 12 meses (INE), total, novos e existentes, trimestral." },
     exports: { file: "data/exports.json", title: "Exportações de bens (INE)", description: "Exportações portuguesas de bens nos últimos 12 meses por destino e por grupo de produtos (EUR)." },

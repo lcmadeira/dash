@@ -88,6 +88,28 @@
         }
       }
     },
+    "/data/treasury.json": {
+      "get": {
+        "operationId": "get_treasury",
+        "summary": "Curva do Tesouro dos EUA (10Y−2Y)",
+        "description": "Spread 10Y−2Y da curva do Tesouro dos EUA (pontos percentuais), últimos 90 dias de mercado. Diário.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/data/aforro.json": {
       "get": {
         "operationId": "get_aforro",
