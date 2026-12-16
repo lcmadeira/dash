@@ -166,6 +166,7 @@ async function loadWeather(force=false){
     loadWeather(true);
     window.loadCivilProtection?.();
     window.loadHolidays?.();
+    window.loadSea?.();
   };
   window.activeWarnings = activeWarnings;
   window.sunTimes = sunTimes;

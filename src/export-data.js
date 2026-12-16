@@ -161,6 +161,15 @@
       return rows;
     },
 
+    sea(ctx) {
+      const d = ctx.read("sea_v1")?.d;
+      const c = d?.json?.current;
+      if (!c) return [];
+      return [["wave_height", "altura das ondas", "m"], ["wave_period", "período das ondas", "s"], ["sea_surface_temperature", "temperatura da água", "°C"]]
+        .filter(([k]) => num(c[k]) !== null)
+        .map(([k, label, unit]) => ({ indicator: `Mar (${d.place}) · ${label}`, value: num(c[k]), unit, source: "Open-Meteo Marine", observedAt: c.time }));
+    },
+
     smn(ctx) {
       const rows = [{ indicator: "Salário mínimo 2026 (14 meses)", value: 920, unit: "€/mês", source: "Decreto-Lei n.º 139/2025", observedAt: "2026-01-01" }];
       const w = ctx.read("salarios_v1")?.d;
