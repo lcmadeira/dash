@@ -7,10 +7,12 @@
   const BRIEFING_PREF_KEY = (window.PFX || "dash_v15_") + "briefing_preferences_v1";
   const LAST_VISIT_KEY = (window.PFX || "dash_v15_") + "briefing_last_visit_v1";
   const OBSERVATION_HISTORY_KEY = (window.PFX || "dash_v15_") + "briefing_observation_history_v1";
-  const BRIEFING_GROUPS = ["weather", "holidays", "fuel", "basket", "inflation", "euribor"];
+  const BRIEFING_GROUPS = ["weather", "sea", "holidays", "tax", "fuel", "basket", "inflation", "euribor"];
+  const MAX_SEA_AGE_HOURS = 6;
+  const TAX_NOTICE_DAYS = 45;
   /* Grupos que existiam quando as preferências eram guardadas como lista de visíveis. */
   const LEGACY_GROUPS = ["weather", "fuel", "basket", "inflation", "euribor"];
-  const GROUP_LABELS = { weather: "Meteorologia", holidays: "Feriados", fuel: "Combustível", basket: "Cabaz alimentar", inflation: "Inflação", euribor: "Euribor" };
+  const GROUP_LABELS = { weather: "Meteorologia", sea: "Mar", tax: "Prazo fiscal", holidays: "Feriados", fuel: "Combustível", basket: "Cabaz alimentar", inflation: "Inflação", euribor: "Euribor" };
   const OBSERVATION_HISTORY_DAYS = 90;
   /* Histórico local: os grupos do resumo mais séries só de histórico (gasóleo nacional e mais barato em Évora). */
   const HISTORY_ONLY = { diesel: "Gasóleo · média nacional", dieselEvora: "Gasóleo · mais barato em Évora" };
@@ -198,8 +200,14 @@
       observations.push({ group: "weather", title: "Meteorologia", value: "Previsão desatualizada", detail: `Cache local há ${window.fmtAgeShort?.(weatherCache.age) || "mais de 36h"}`, href: "#card-weather", stale: true });
     }
 
+    const sea = seaObservation(cityId, now);
+    if (sea) observations.push(sea);
+
     const holidays = holidaysObservation(cityId, now);
     if (holidays) observations.push(holidays);
+
+    const tax = taxObservation(now);
+    if (tax) observations.push(tax);
 
     const fuel = window.lsGet?.("fuel");
     // Com o ministério em baixo, o card usa a última leitura guardada (até 72 h): aqui também.
@@ -458,6 +466,44 @@
       const first = local[0];
       return `⚠ Aviso ${levels[first.awarenessLevelID] || ""} · ${first.awarenessTypeName || "IPMA"}${local.length > 1 ? ` (+${local.length - 1})` : ""}`;
     } catch { return ""; }
+  }
+
+  /** Mar na costa da cidade escolhida (cache do card Mar e marés), só com observação recente. */
+  function seaObservation(cityId, now) {
+    try {
+      const cached = window.lsGet?.("sea_v1");
+      if (!cached || typeof window.seaSummary !== "function" || cached.place !== window.seaPlaceFor?.(cityId)) return null;
+      const s = window.seaSummary(cached.json, now);
+      const wave = Number(s?.current?.wave_height), water = Number(s?.current?.sea_surface_temperature);
+      if (!s || !Number.isFinite(wave) || !(now - s.observedAt <= MAX_SEA_AGE_HOURS * 3600000) || now < s.observedAt - 3600000) return null;
+      const tide = s.tides?.[0];
+      const comma = value => value.toFixed(1).replace(".", ",");
+      return {
+        group: "sea",
+        title: "Mar",
+        value: `Ondas ${comma(wave)} m${Number.isFinite(water) ? ` · água ${comma(water)} °C` : ""}`,
+        extra: tide ? `${tide.type === "preia-mar" ? "Preia-mar" : "Baixa-mar"} às ${tide.time.slice(11)}` : "",
+        detail: `Costa de ${cached.place} · Open-Meteo · ${formatDateTime(s.observedAt)}`,
+        href: "#card-sea",
+      };
+    } catch { return null; }
+  }
+
+  /** Próximo prazo do calendário fiscal, só quando está perto ou já a decorrer. */
+  function taxObservation(now) {
+    try {
+      const list = window.upcomingDeadlines?.(ymdLocal(new Date(now))) || [];
+      const d = list.find(item => item.open || item.days <= TAX_NOTICE_DAYS);
+      if (!d) return null;
+      const when = d.days === 0 ? "termina hoje" : d.days === 1 ? "termina amanhã" : `faltam ${d.days} dias`;
+      return {
+        group: "tax",
+        title: "Prazo fiscal",
+        value: `${d.title} · ${when}`,
+        detail: `${formatDate(d.date)} · Portal das Finanças`,
+        href: "#card-tax",
+      };
+    } catch { return null; }
   }
 
   /** Próximo feriado e dias úteis, com a mesma lógica do card de feriados. */

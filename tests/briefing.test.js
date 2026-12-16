@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
+import "./nf-context.js";
 
-async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor, now, city = "Lisboa", fuelLitres = "", notificationApi, previousVisit, observationHistory, offline = false, storedPreferences, fuelEvora = null, summarizeFuelEvora, fuelEsSaved }) {
+async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor, now, city = "Lisboa", fuelLitres = "", notificationApi, previousVisit, observationHistory, offline = false, storedPreferences, seaCache = null, withSeaAndTax = false, cityId = null, fuelEvora = null, summarizeFuelEvora, fuelEsSaved }) {
   const root = { innerHTML: "", dataset: {}, addEventListener() {} };
   const changes = { innerHTML: "", dataset: {}, addEventListener() {} };
   const historyView = { innerHTML: "" };
@@ -22,7 +23,7 @@ async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor,
   const toggle = { dataset: {}, addEventListener(event, handler) { this.handler = handler; }, setAttribute(name, value) { this[name] = value; } };
   const desktopToggle = { dataset: {}, addEventListener(event, handler) { this.handler = handler; }, setAttribute(name, value) { this[name] = value; } };
   const status = { textContent: "" };
-  const preferences = Object.fromEntries(["Weather", "Holidays", "Fuel", "Basket", "Inflation", "Euribor"].map(name => [
+  const preferences = Object.fromEntries(["Weather", "Sea", "Holidays", "Tax", "Fuel", "Basket", "Inflation", "Euribor"].map(name => [
     "briefingPref" + name, { checked: true, dataset: {}, addEventListener(event, handler) { this.handler = handler; } },
   ]));
   const toolButtons = Object.fromEntries(["fuel_diesel", "fuel_gasoline_95", "ref_national", "ref_evora"].map(id => ["toolFuel_" + id, {
@@ -44,9 +45,9 @@ async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor,
   const context = vm.createContext({
     Date, Intl, Number, String, Math, Array, Notification: notificationApi,
     document: { getElementById: id => elements[id] || null },
-    CFG: { IPMA_CITY_ID: 1060300 },
+    CFG: { IPMA_CITY_ID: cityId || 1060300 },
     IPMA_CITIES: { 1060300: city },
-    lsGet: key => key.startsWith("ipma_") ? weather : key === "fuel" ? fuel : key === "fuel_es" ? fuelEs : key === "fuel_evora" ? fuelEvora :
+    lsGet: key => key.startsWith("ipma_") ? weather : key === "fuel" ? fuel : key === "fuel_es" ? fuelEs : key === "fuel_evora" ? fuelEvora : key === "sea_v1" ? seaCache :
       key === "inflation_eurostat_v2" ? inflation : key === "euribor_live_v1" ? euribor : null,
     getCacheMeta: () => null,
     fmtAgeShort: age => `${Math.round(age / 3600000)}h`,
@@ -60,6 +61,10 @@ async function loadBriefing({ weather, fuel, fuelEs, basket, inflation, euribor,
     addEventListener: (event, handler) => { if (event === "pagehide") pagehideHandler = handler; },
   });
   context.window = context;
+  if (withSeaAndTax) {
+    vm.runInContext(await readFile("src/cards/sea.js", "utf8"), context);
+    vm.runInContext(await readFile("src/cards/tax-calendar.js", "utf8"), context);
+  }
   vm.runInContext(await readFile("src/cards/briefing.js", "utf8"), context);
   context.renderPortugalBriefing(now);
   return { toolButtons, toolPrice, alertLabel, html: root.innerHTML, root, changes: changes.innerHTML, history: historyView.innerHTML, updated: updated.textContent, impact: impact.textContent, impactEl: impact, input, costIncome, costFood, costElectricity, costOutput, threshold, toggle, desktopToggle, preferences, status, store, notices, pagehideHandler };
@@ -380,4 +385,22 @@ test("Portugal briefing compares with the saved Spanish prices when there is no 
     fuelEsSaved: { ts: now - 20 * 3600000, items: { gasoline_95: { avg: 1.61 } } },
   });
   assert.ok(result.html.includes("Espanha: gasolina −0,110 €"));
+});
+
+test("briefing: sea only when recent and from the chosen city's coast", async () => {
+  const json = JSON.parse(await readFile("tests/fixtures/open-meteo-marine.json", "utf8"));
+  const run = (now, place) => loadBriefing({ now: Date.parse(now), withSeaAndTax: true, seaCache: { place, json } });
+  const fresh = await run("2026-12-16T15:00:00Z", "Figueira da Foz");
+  assert.match(fresh.html, /Ondas 2,6 m · água 16,6 °C/);
+  assert.match(fresh.html, /(Preia|Baixa)-mar às \d\d:\d\d/);
+  assert.doesNotMatch((await run("2026-12-17T15:00:00Z", "Figueira da Foz")).html, /Ondas/);
+  assert.doesNotMatch((await run("2026-12-16T15:00:00Z", "Sines")).html, /Ondas/);
+});
+
+test("briefing: tax deadline only within 45 days or while its window is open", async () => {
+  const run = async day => (await loadBriefing({ now: Date.parse(`${day}T12:00:00Z`), withSeaAndTax: true })).html;
+  assert.doesNotMatch(await run("2026-12-16"), /Prazo fiscal/);
+  assert.match(await run("2027-01-20"), /Faturas de 2026 no e-Fatura · faltam 39 dias/);
+  assert.match(await run("2027-06-30"), /Entregar a declaração de IRS · termina hoje/);
+  assert.doesNotMatch(await run("2027-12-05"), /Prazo fiscal/);
 });

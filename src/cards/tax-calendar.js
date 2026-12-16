@@ -59,6 +59,7 @@
     render(el, new Date().toLocaleDateString("sv-SE"));
     // Só valores fixos: o selo vem de STATIC_REFERENCE_POLICY (config.js).
     window.refreshCardStatusFromCache?.("tax", null);
+    window.renderPortugalBriefing?.();
   }
 
   window.loadTaxCalendar = loadTaxCalendar;
