@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
 import "./nf-context.js";
+import { parseTreasuryCurve } from "../scripts/lib/treasury-curve.mjs";
 
 async function loadScript(path, extra = {}) {
   const context = vm.createContext({ console: { log() {}, warn() {}, info() {} }, localStorage: { getItem: () => null }, ...extra });
@@ -12,7 +13,6 @@ async function loadScript(path, extra = {}) {
 }
 
 test("US Treasury daily curve yields the 10Y-2Y spread in chronological order", async () => {
-  const { parseTreasuryCurve } = await loadScript("src/cards/recession.js");
   const csv = await readFile(new URL("./fixtures/us-treasury-curve.csv", import.meta.url), "utf8");
   const rows = parseTreasuryCurve(csv);
   assert.ok(rows.length >= 4);
