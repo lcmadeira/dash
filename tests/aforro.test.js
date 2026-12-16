@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
 import "./nf-context.js";
-import { aforroNewsLinks, aforroMonthFromUrl, aforroRateFromHtml } from "../scripts/lib/igcp-aforro.mjs";
+import { aforroNewsLinks, aforroMonthFromUrl, aforroRateFromHtml, ctSeries5RatesFromHtml } from "../scripts/lib/igcp-aforro.mjs";
 
 const plain = v => JSON.parse(JSON.stringify(v));
 
@@ -43,4 +43,18 @@ test("aforro summary: net of IRS, real rate, change and cap", async () => {
   assert.equal(below.change, 0.064);
   assert.equal(below.real, null);
   assert.equal(context.aforroSummary({}), null);
+});
+
+test("Certificados do Tesouro série 5: ten yearly rates from the IGCP sheet, or nothing", async () => {
+  const rates = ctSeries5RatesFromHtml(await readFile("tests/fixtures/igcp-ct-serie5.html", "utf8"));
+  assert.deepEqual(rates, [2.35, 2.45, 2.45, 2.65, 2.65, 2.75, 2.75, 2.85, 2.85, 3.35]);
+  assert.equal(ctSeries5RatesFromHtml("<p>1.º ano - 2,35 %</p>"), null);
+  const context = vm.createContext({ Date, Math, JSON, String, Number, Object, Array, console });
+  context.window = context;
+  vm.runInContext(await readFile("src/cards/aforro.js", "utf8"), context);
+  const latest = { month: "2026-12", rate: 2.5 };
+  const s = plain(context.aforroSummary({ latest, ct: { series: "5", rates } }));
+  assert.equal(s.ct.average, 2.71);
+  assert.equal(s.ct.netAverage, 1.95);
+  assert.equal(context.aforroSummary({ latest }).ct, null);
 });

@@ -92,7 +92,7 @@
       "get": {
         "operationId": "get_aforro",
         "summary": "Certificados de Aforro (IGCP)",
-        "description": "Taxa de juro bruta dos Certificados de Aforro Série F para novas subscrições (%), com histórico recente. Mensal.",
+        "description": "Taxa de juro bruta dos Certificados de Aforro Série F para novas subscrições (%), com histórico recente, e taxas fixas por ano dos Certificados do Tesouro série 5 (campo ct). Mensal.",
         "tags": [
           "dados"
         ],

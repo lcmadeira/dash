@@ -1,5 +1,5 @@
 /* global document, window, console, localStorage */
-/* Certificados de Aforro · Série F: taxa bruta mensal publicada pelo IGCP.
+/* Certificados de Aforro (Série F, taxa mensal) e do Tesouro (série 5, taxas fixas), do IGCP.
    Dados em data/aforro.json (scripts/update-aforro.mjs, cron do portátil: o IGCP não permite CORS).
    Compara com a Euribor 3M e a inflação que o painel já tem em cache. */
 (() => {
@@ -32,7 +32,23 @@
       inflation,
       euribor3m,
       history: history.slice().reverse(),
+      ct: ctSummary(data.ct),
     };
+  }
+
+  /** Certificados do Tesouro: taxas fixas por ano e média bruta e líquida dos dez anos. */
+  function ctSummary(ct) {
+    const rates = ct?.rates;
+    if (!Array.isArray(rates) || !rates.length || !rates.every(Number.isFinite)) return null;
+    const average = Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 100) / 100;
+    return { series: ct.series, rates, url: ct.url || "", average, netAverage: Math.round(average * (1 - IRS) * 100) / 100 };
+  }
+
+  function ctBlock(ct) {
+    if (!ct) return "";
+    return `<div class="afr-sec">Certificados do Tesouro · série ${esc(ct.series)} · taxa fixa por ano</div>
+      <ol class="afr-ct">${ct.rates.map((r, i) => `<li><small>${i + 1}.º</small><b>${window.nf(r, 2)}%</b></li>`).join("")}</ol>
+      <div class="afr-note">Média dos ${ct.rates.length} anos: ${window.nf(ct.average, 2)}% brutos (${window.nf(ct.netAverage, 2)}% líquidos). Mínimo de 1000 €, resgate só após 1 ano, sem capitalização de juros.</div>`;
   }
 
   /** Último valor guardado, mesmo expirado (só para comparação; o card não depende dele). */
@@ -75,7 +91,8 @@
       <div class="afr-rows">${rows}</div>
       ${s.history.length > 1 ? `<div class="afr-sec">Últimos ${s.history.length} meses</div><div class="afr-bars">${bars}</div>` : ""}
       <div class="afr-note">Juros pagos de 3 em 3 meses; a taxa de cada trimestre é a do mês em que começa. Ao longo dos anos acresce um prémio de permanência (ver a ficha do IGCP).</div>
-      <div class="src">✦ <a href="${esc(s.url || "https://www.igcp.pt/pt/noticias")}" target="_blank" rel="noopener noreferrer">IGCP · taxa de ${esc(monthLabel(s.month, true))}</a> · Série F · Euribor e inflação dos cards do painel</div>`;
+      ${ctBlock(s.ct)}
+      <div class="src">✦ <a href="${esc(s.url || "https://www.igcp.pt/pt/noticias")}" target="_blank" rel="noopener noreferrer">IGCP · taxa de ${esc(monthLabel(s.month, true))}</a> · Série F${s.ct ? ` · <a href="${esc(s.ct.url)}" target="_blank" rel="noopener noreferrer">ficha dos Certificados do Tesouro</a>` : ""} · Euribor e inflação dos cards do painel</div>`;
   }
 
   async function loadAforro(force = false) {

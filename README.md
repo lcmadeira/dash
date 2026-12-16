@@ -124,7 +124,7 @@ Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demas
 | `data/cabaz.json` | `scripts/update-cabaz.mjs` + `scripts/lib/cabaz-news.mjs` | notícias Lusa sobre o boletim DECO PROteste (Google News RSS) | semanal (quartas) |
 | `data/imob.json` | `scripts/update-imob.mjs` + `scripts/lib/ine-imob.mjs` | INE, indicador 0012234 (mediana das vendas por m², últimos 12 meses) | trimestral |
 | `data/exports.json` | `scripts/update-exports.mjs` + `scripts/lib/ine-exports.mjs` | INE, indicador 0001400 (exportações de bens por destino e grupo CGCE; quota nos últimos 12 meses). O INE demora até 15 s a aceitar a ligação e responde 429 a pedidos seguidos, por isso usa `scripts/lib/http-json.mjs` (90 s, 3 tentativas espaçadas) | mensal |
-| `data/aforro.json` | `scripts/update-aforro.mjs` + `scripts/lib/igcp-aforro.mjs` | IGCP, notícia mensal com a taxa dos Certificados de Aforro (Série F) | mensal |
+| `data/aforro.json` | `scripts/update-aforro.mjs` + `scripts/lib/igcp-aforro.mjs` | IGCP, notícia mensal com a taxa dos Certificados de Aforro (Série F); e a ficha técnica dos Certificados do Tesouro «série 5» (taxas fixas, campo `ct`) | mensal |
 | `data/lottery.json` | `scripts/update-lottery.mjs` + `scripts/lib/santacasa-results.mjs` | Santa Casa, páginas de resultados do Euromilhões e do Totoloto (só HTML, sem CORS). Os sorteios são à noite, por isso o resultado aparece na corrida da manhã seguinte | após cada sorteio |
 | `data/salarios.json` | `scripts/update-wages.mjs` + `scripts/lib/ine-wages.mjs` | INE, remuneração bruta mensal média por trabalhador | trimestral |
 

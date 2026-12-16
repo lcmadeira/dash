@@ -1101,7 +1101,7 @@ const DEFAULT_CONFIG = {
     { id: 'anpc',       name: 'Proteção Civil',            desc: 'Ocorrências ANEPC e risco de incêndio · API Aberta', visible: true, icon: '🚒' },
     { id: 'dams',       name: 'Barragens',                 desc: 'Armazenamento bacias · SNIRH/APA',           visible: true, icon: '💧' },
     { id: 'euribor',    name: 'Euribor',                   desc: 'BCE · médias mensais · spread bancário PT',        visible: true, icon: '📐' },
-    { id: 'aforro',     name: 'Certificados de Aforro',    desc: 'Taxa da Série F · IGCP',                     visible: true, icon: '🐷' },
+    { id: 'aforro',     name: 'Certificados de Aforro',    desc: 'Aforro e Tesouro · IGCP',                     visible: true, icon: '🐷' },
     { id: 'imob',       name: 'Imobiliário',               desc: 'Habitação Portugal · INE',                   visible: true, icon: '🏠' },
     { id: 'fng',        name: 'Fear & Greed',              desc: 'Sentimento cripto · Alternative.me',          visible: true, icon: '😰' },
     { id: 'rec',        name: 'Recessão EUA',              desc: 'US 10Y-2Y Spread · Tesouro dos EUA',          visible: true, icon: '📉' },

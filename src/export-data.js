@@ -138,7 +138,8 @@
       const c = ctx.read("aforro_v1");
       const latest = c?.d?.latest;
       if (!latest || num(latest.rate) === null) return [];
-      return [{ indicator: `Certificados de Aforro Série F · taxa bruta (${latest.month})`, value: num(latest.rate), unit: "%", source: "IGCP", observedAt: `${latest.month}-01` }];
+      const ct = c.d.ct?.rates?.length ? [{ indicator: `Certificados do Tesouro série ${c.d.ct.series} · taxas fixas do 1.º ao ${c.d.ct.rates.length}.º ano`, value: c.d.ct.rates.join(" / "), unit: "%", source: "IGCP", observedAt: `${latest.month}-01` }] : [];
+      return [...ct, { indicator: `Certificados de Aforro Série F · taxa bruta (${latest.month})`, value: num(latest.rate), unit: "%", source: "IGCP", observedAt: `${latest.month}-01` }];
     },
 
     lottery(ctx) {

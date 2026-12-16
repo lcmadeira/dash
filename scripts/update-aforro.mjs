@@ -7,7 +7,7 @@
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { getBuffer } from "./lib/http-json.mjs";
-import { aforroNewsLinks, aforroMonthFromUrl, aforroRateFromHtml } from "./lib/igcp-aforro.mjs";
+import { aforroNewsLinks, aforroMonthFromUrl, aforroRateFromHtml, ctSeries5RatesFromHtml } from "./lib/igcp-aforro.mjs";
 
 const BASE = "https://www.igcp.pt";
 const OUT = new URL("../data/aforro.json", import.meta.url);
@@ -33,10 +33,22 @@ for (const link of links) {
 
 const history = [...known.values()].sort((a, b) => b.month.localeCompare(a.month)).slice(0, 24);
 if (!history.length) throw new Error("Nenhuma taxa da Série F lida");
+// Certificados do Tesouro à venda: taxas fixas, que o IGCP pode alterar. Se a ficha falhar, fica a última leitura.
+const CT_URL = `${BASE}/pt/ficha-tecnica-certificados-do-tesouro-serie-5-0`;
+let ct = previous?.ct || null;
+try {
+  const rates = ctSeries5RatesFromHtml(await get(CT_URL));
+  if (rates) ct = { series: "5", rates, url: CT_URL };
+  else console.log("AVISO: taxas dos Certificados do Tesouro não encontradas na ficha.");
+} catch (e) {
+  console.log(`AVISO: Certificados do Tesouro: ${e.message}`);
+}
+
 const output = {
   series: "F",
   latest: history[0],
   history,
+  ...(ct ? { ct } : {}),
   _meta: { source: "IGCP · Certificados de Aforro Série F", state: "live", observedAt: Date.parse(`${history[0].month}-01T00:00:00Z`) },
 };
 const text = `${JSON.stringify(output, null, 2)}\n`;
