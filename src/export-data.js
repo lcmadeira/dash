@@ -141,6 +141,17 @@
       return [{ indicator: `Certificados de Aforro Série F · taxa bruta (${latest.month})`, value: num(latest.rate), unit: "%", source: "IGCP", observedAt: `${latest.month}-01` }];
     },
 
+    lottery(ctx) {
+      const d = ctx.read("lottery_v1")?.d;
+      return [["euromilhoes", "Euromilhões"], ["totoloto", "Totoloto"]].flatMap(([id, name]) => {
+        const r = d?.[id];
+        if (!r?.numbers?.length) return [];
+        const rows = [{ indicator: `${name} ${r.draw} · chave`, value: `${r.numbers.join(" ")} + ${(r.extras || []).join(" ")}`, unit: "", source: "Santa Casa", observedAt: r.date }];
+        if (num(r.jackpot) !== null) rows.push({ indicator: `${name} · próximo 1.º prémio (previsão)`, value: num(r.jackpot), unit: "€", source: "Santa Casa", observedAt: r.date });
+        return rows;
+      });
+    },
+
     smn(ctx) {
       const rows = [{ indicator: "Salário mínimo 2026 (14 meses)", value: 920, unit: "€/mês", source: "Decreto-Lei n.º 139/2025", observedAt: "2026-01-01" }];
       const w = ctx.read("salarios_v1")?.d;

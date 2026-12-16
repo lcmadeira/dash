@@ -1,0 +1,180 @@
+{
+  "euromilhoes": {
+    "draw": "100/2026",
+    "date": "2026-12-15",
+    "weekday": "terça-feira",
+    "numbers": [
+      11,
+      19,
+      25,
+      43,
+      50
+    ],
+    "extras": [
+      2,
+      6
+    ],
+    "jackpot": 28000000,
+    "prizes": [
+      {
+        "tier": "1.º Prémio",
+        "match": "5 Números + 2 Estrelas",
+        "winnersPT": 0,
+        "winners": 0,
+        "amount": null
+      },
+      {
+        "tier": "2.º Prémio",
+        "match": "5 Números + 1 Estrela",
+        "winnersPT": 0,
+        "winners": 0,
+        "amount": null
+      },
+      {
+        "tier": "3.º Prémio",
+        "match": "5 Números + 0 Estrelas",
+        "winnersPT": 0,
+        "winners": 5,
+        "amount": 117031.86
+      },
+      {
+        "tier": "4.º Prémio",
+        "match": "4 Números + 2 Estrelas",
+        "winnersPT": 3,
+        "winners": 23,
+        "amount": 1501.21
+      },
+      {
+        "tier": "5.º Prémio",
+        "match": "4 Números + 1 Estrela",
+        "winnersPT": 41,
+        "winners": 505,
+        "amount": 125.94
+      },
+      {
+        "tier": "6.º Prémio",
+        "match": "3 Números + 2 Estrelas",
+        "winnersPT": 104,
+        "winners": 1226,
+        "amount": 54.84
+      },
+      {
+        "tier": "7.º Prémio",
+        "match": "4 Números + 0 Estrelas",
+        "winnersPT": 80,
+        "winners": 997,
+        "amount": 47.39
+      },
+      {
+        "tier": "8.º Prémio",
+        "match": "2 Números + 2 Estrelas",
+        "winnersPT": 1691,
+        "winners": 19050,
+        "amount": 12.4
+      },
+      {
+        "tier": "9.º Prémio",
+        "match": "3 Números + 1 Estrela",
+        "winnersPT": 2035,
+        "winners": 22803,
+        "amount": 11.55
+      },
+      {
+        "tier": "10.º Prémio",
+        "match": "3 Números + 0 Estrelas",
+        "winnersPT": 4411,
+        "winners": 49987,
+        "amount": 9.81
+      },
+      {
+        "tier": "11.º Prémio",
+        "match": "1 Número + 2 Estrelas",
+        "winnersPT": 9663,
+        "winners": 102330,
+        "amount": 5.8
+      },
+      {
+        "tier": "12.º Prémio",
+        "match": "2 Números + 1 Estrela",
+        "winnersPT": 29867,
+        "winners": 344538,
+        "amount": 5.43
+      },
+      {
+        "tier": "13.º Prémio",
+        "match": "2 Números + 0 Estrelas",
+        "winnersPT": 66415,
+        "winners": 745164,
+        "amount": 4.04
+      }
+    ],
+    "url": "https://www.jogossantacasa.pt/web/SCCartazResult/euroMilhoes"
+  },
+  "totoloto": {
+    "draw": "099/2026",
+    "date": "2026-12-12",
+    "weekday": "sábado",
+    "numbers": [
+      13,
+      18,
+      21,
+      34,
+      35
+    ],
+    "extras": [
+      7
+    ],
+    "jackpot": 1800000,
+    "prizes": [
+      {
+        "tier": "1.º Prémio",
+        "match": "5 Números + Nº da Sorte",
+        "winnersPT": null,
+        "winners": 0,
+        "amount": null
+      },
+      {
+        "tier": "2.º Prémio",
+        "match": "5 Números",
+        "winnersPT": null,
+        "winners": 0,
+        "amount": null
+      },
+      {
+        "tier": "3.º Prémio",
+        "match": "4 Números",
+        "winnersPT": null,
+        "winners": 119,
+        "amount": 429.76
+      },
+      {
+        "tier": "4.º Prémio",
+        "match": "3 Números",
+        "winnersPT": null,
+        "winners": 5995,
+        "amount": 4.73
+      },
+      {
+        "tier": "5.º Prémio",
+        "match": "2 Números",
+        "winnersPT": null,
+        "winners": 81950,
+        "amount": 2.08
+      },
+      {
+        "tier": "Nº da Sorte",
+        "match": "Nº da Sorte",
+        "winnersPT": null,
+        "winners": 156414,
+        "amount": null,
+        "note": "Reembolso do valor da aposta de Totoloto"
+      }
+    ],
+    "url": "https://www.jogossantacasa.pt/web/SCCartazResult/totolotoNew"
+  },
+  "_meta": {
+    "source": "Santa Casa · Jogos Santa Casa",
+    "state": "live",
+    "observedAt": 1797364800000
+  }
+}

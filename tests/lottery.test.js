@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import vm from "node:vm";
+import "./nf-context.js";
+import { parseDraw, parseEuro, parseJackpot, parsePrizes, parseResult } from "../scripts/lib/santacasa-results.mjs";
+
+const plain = v => JSON.parse(JSON.stringify(v));
+const fixture = name => readFile(`tests/fixtures/santacasa-${name}.html`, "utf8");
+
+test("Santa Casa: Euromilhões draw, key, jackpot and prizes", async () => {
+  const r = parseResult(await fixture("euromilhoes"));
+  assert.deepEqual([r.draw, r.date, r.weekday], ["100/2026", "2026-12-15", "terça-feira"]);
+  assert.deepEqual(r.numbers, [11, 19, 25, 43, 50]);
+  assert.deepEqual(r.extras, [2, 6]);
+  assert.equal(r.jackpot, 28000000);
+  assert.equal(r.prizes.length, 13);
+  assert.deepEqual(r.prizes[0], { tier: "1.º Prémio", match: "5 Números + 2 Estrelas", winnersPT: 0, winners: 0, amount: null });
+  assert.deepEqual(r.prizes[3], { tier: "4.º Prémio", match: "4 Números + 2 Estrelas", winnersPT: 3, winners: 23, amount: 1501.21 });
+  assert.equal(r.prizes.at(-1).winners, 745164);
+});
+
+test("Santa Casa: Totoloto has one winners column and a refund tier", async () => {
+  const html = await fixture("totoloto");
+  assert.deepEqual(parseDraw(html).extras, [7]);
+  assert.equal(parseDraw(html).date, "2026-12-12");
+  assert.equal(parseJackpot(html), 1800000);
+  const prizes = parsePrizes(html);
+  assert.equal(prizes.length, 6);
+  assert.deepEqual(prizes[2], { tier: "3.º Prémio", match: "4 Números", winnersPT: null, winners: 119, amount: 429.76 });
+  assert.equal(prizes.at(-1).note, "Reembolso do valor da aposta de Totoloto");
+});
+
+test("Santa Casa: page without a result gives null, not a wrong key", () => {
+  assert.equal(parseResult("<html><body>Manutenção</body></html>"), null);
+  assert.deepEqual(parsePrizes(""), []);
+  assert.equal(parseJackpot(""), null);
+  assert.equal(parseEuro("(1)"), null);
+});
+
+test("lottery card keeps the games that have a result and escapes the data", async () => {
+  const context = vm.createContext({ Date, Math, JSON, String, Number, Object, Array, console });
+  context.window = context;
+  const body = { innerHTML: "" };
+  context.document = { getElementById: () => body };
+  context.localStorage = { getItem: () => null };
+  const data = { euromilhoes: { ...parseResult(await fixture("euromilhoes")), draw: "<img>" } };
+  context.lsGet = () => data;
+  vm.runInContext(await readFile("src/cards/lottery.js", "utf8"), context);
+  assert.deepEqual(plain(context.lotterySummary(data)).map(g => g.id), ["euromilhoes"]);
+  assert.equal(context.lotterySummary({}), null);
+  await context.loadLottery();
+  assert.match(body.innerHTML, /28\s000\s000 €/);
+  assert.ok(body.innerHTML.includes("&lt;img&gt;"));
+  assert.ok(!body.innerHTML.includes("Totoloto</h3>"));
+});
