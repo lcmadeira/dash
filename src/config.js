@@ -140,20 +140,39 @@ const IPMA_CITIES = {
   1182300: "Viseu",  2310300: "Funchal",  3420300: "Ponta Delgada"
 };
 
-/* ── IPMA — mapeamento meteorológico (id → [emoji, descrição]) ── */
+/* ── IPMA — mapeamento meteorológico (id → [emoji, descrição]) ──
+   Códigos oficiais: https://api.ipma.pt/open-data/weather-type-classe.json */
 const IPMA_WX = {
-  1:  ["☀️",  "Céu limpo"],   2:  ["🌤️",  "Pouco nublado"],
-  3:  ["⛅",   "Parcialmente nublado"], 4:  ["🌥️",  "Nublado"],
-  5:  ["☁️",   "Muito nublado"], 6:  ["🌧️",  "Aguaceiros"],
-  7:  ["🌧️",  "Chuva"],        8:  ["⛈️",   "Trovoada"],
-  9:  ["❄️",   "Neve"],        10: ["🌫️",  "Nevoeiro"],
-  11: ["🌦️",  "Aguaceiros fracos"],   12: ["🌦️",  "Aguaceiros moderados"],
-  13: ["🌧️",  "Aguaceiros fortes"],   14: ["⛈️",   "Trovoada com chuva"],
-  15: ["🌬️",  "Vento forte"],  16: ["🌡️",  "Calor intenso"],
-  17: ["❄️",   "Granizo"],     18: ["🌩️",   "Trovoada"],
-  19: ["🌨️",   "Aguaceiros de neve"], 22: ["🌦️",  "Chuva fraca"],
-  23: ["🌧️",  "Chuva e trovoada"],    25: ["🌧️",  "Chuva e vento forte"],
-  26: ["🌬️",  "Neblina"],     28: ["☁️",   "Céu encoberto"]
+  1: ["☀️", "Céu limpo"],
+  2: ["🌤️", "Pouco nublado"],
+  3: ["⛅", "Parcialmente nublado"],
+  4: ["☁️", "Muito nublado"],
+  5: ["🌥️", "Nuvens altas"],
+  6: ["🌧️", "Aguaceiros"],
+  7: ["🌦️", "Aguaceiros fracos"],
+  8: ["🌧️", "Aguaceiros fortes"],
+  9: ["🌧️", "Chuva ou aguaceiros"],
+  10: ["🌦️", "Chuva fraca ou chuvisco"],
+  11: ["🌧️", "Chuva forte"],
+  12: ["🌧️", "Períodos de chuva"],
+  13: ["🌦️", "Períodos de chuva fraca"],
+  14: ["🌧️", "Períodos de chuva forte"],
+  15: ["🌦️", "Chuvisco"],
+  16: ["🌫️", "Neblina"],
+  17: ["🌫️", "Nevoeiro ou nuvens baixas"],
+  18: ["❄️", "Neve"],
+  19: ["🌩️", "Trovoada"],
+  20: ["⛈️", "Aguaceiros e trovoada possível"],
+  21: ["🌨️", "Granizo"],
+  22: ["🥶", "Geada"],
+  23: ["⛈️", "Chuva e trovoada possível"],
+  24: ["🌥️", "Nuvens convectivas"],
+  25: ["🌥️", "Períodos de muito nublado"],
+  26: ["🌫️", "Nevoeiro"],
+  27: ["☁️", "Céu nublado"],
+  28: ["🌨️", "Aguaceiros de neve"],
+  29: ["🌨️", "Chuva e neve"],
+  30: ["🌨️", "Chuva e neve"],
 };
 
 /* ── PSI20 · constituintes (actualizar fallbacks mensalmente) ── */
