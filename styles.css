@@ -3772,6 +3772,17 @@ html.masonry .grid > *{grid-row-start:auto}
 .sea-tide { display: flex; flex-direction: column; font-size: .72rem; color: var(--t2); }
 .sea-tide b { font-family: var(--mono); font-size: .9rem; color: var(--text); }
 .sea-tide small { color: var(--t3); }
+.tax-next { display: flex; gap: 10px; padding: 8px 10px; border-radius: var(--rs); background: var(--surface); margin-bottom: 8px; }
+.tax-next b a { color: var(--text); font-size: .9rem; }
+.tax-when { font-size: .8rem; color: var(--amber); margin: 2px 0; }
+.tax-next small, .tax-list small { display: block; font-size: .72rem; color: var(--t3); }
+.tax-tag { align-self: flex-start; font-size: .66rem; font-weight: 700; color: var(--t2); border: 1px solid var(--b2); border-radius: 4px; padding: 1px 5px; }
+.tax-list { list-style: none; margin: 0; padding: 0; }
+.tax-list li { display: flex; gap: 8px; padding: 5px 0; border-top: 1px solid var(--b2); font-size: .78rem; }
+.tax-list li div { flex: 1; }
+.tax-list a { color: var(--text); }
+.tax-list time { font-family: var(--mono); font-size: .72rem; color: var(--t2); text-align: right; max-width: 40%; }
+.tax-note { font-size: .8rem; color: var(--t2); }
 .lot-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: start; }
 .lot-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; }
 .lot-head h3 { font-size: .9rem; margin: 0; }

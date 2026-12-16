@@ -111,7 +111,7 @@ test("static economic fallback references declare a review period", async () => 
   const context = createBrowserContext();
   vm.runInContext(await readFile("src/config.js", "utf8"), context);
   const policy = context.STATIC_REFERENCE_POLICY;
-  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "transp"]);
+  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
   for (const entry of Object.values(policy)) {
     assert.ok(Number.isFinite(Date.parse(entry.observedAt)));
     assert.ok(Number.isFinite(entry.maxAgeDays) && entry.maxAgeDays > 0);

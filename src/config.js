@@ -27,6 +27,7 @@ const STATIC_REFERENCE_POLICY = {
   /* Calendário: datas fixas Fed/BCE até 16-12-2027 (src/widgets/economic-calendar.js), revistas a 27-11-2026; fica "antiga" a 16-12-2027. observedAt nunca no futuro (dá "data inválida"). */
   cal: { source: "datas oficiais Fed, BCE e INE", observedAt: "2026-11-27", maxAgeDays: 384 },
   transp: { source: "Tarifas de 2026", observedAt: "2026-01-01", maxAgeDays: 395 },
+  tax: { source: "Portal das Finanças · prazos de 2027", observedAt: "2026-12-16", maxAgeDays: 400 },
   press: { source: "RSF 2026 · EIU", observedAt: "2026-05-01", maxAgeDays: 400 },
 };
 

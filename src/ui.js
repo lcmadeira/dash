@@ -12,6 +12,7 @@
     euribor: "Euribor",
     aforro: "Certificados de Aforro",
     lottery: "Euromilhões e Totoloto",
+    tax: "Calendário fiscal",
     sea: "Mar e marés",
     jobs: "Emprego e PIB",
     imob: "Imobiliário",
@@ -341,7 +342,7 @@
   // Cada vista mostra uma secção do painel (ver CARD_SECTIONS em app.js).
   const DASHBOARD_PROFILES = {
     all: null,
-    portugal: new Set(["sea", "weather", "hol", "airquality", "fuel", "elec", "gas-pt", "cabaz", "transp", "dams", "anpc", "seis", "air", "news-pt", "lottery"]),
+    portugal: new Set(["tax", "sea", "weather", "hol", "airquality", "fuel", "elec", "gas-pt", "cabaz", "transp", "dams", "anpc", "seis", "air", "news-pt", "lottery"]),
     economy: new Set(["jobs", "euribor", "aforro", "inf", "imob", "smn", "exp", "div", "co2", "cal"]),
     markets: new Set(["psi20", "fx", "crypto", "oil", "gas-eu", "agri", "mstats", "fng", "rec", "finance", "heatmap"]),
     world: new Set(["news-world", "conflicts", "geo", "press", "ormuz"]),
@@ -544,6 +545,7 @@
       euribor: "euribor_live_v1",
       aforro: "aforro_v1",
       lottery: "lottery_v1",
+      tax: null,
       sea: "sea_v1",
       jobs: "jobsgdp_v1",
       imob: "imob_ine_v1",

@@ -170,6 +170,11 @@
         .map(([k, label, unit]) => ({ indicator: `Mar (${d.place}) · ${label}`, value: num(c[k]), unit, source: "Open-Meteo Marine", observedAt: c.time }));
     },
 
+    tax() {
+      const today = new Date().toLocaleDateString("sv-SE");
+      return (window.upcomingDeadlines?.(today) || []).map(d => ({ indicator: `Prazo fiscal · ${d.title}`, value: d.date, unit: "", source: "Portal das Finanças", observedAt: "2026-12-16" }));
+    },
+
     smn(ctx) {
       const rows = [{ indicator: "Salário mínimo 2026 (14 meses)", value: 920, unit: "€/mês", source: "Decreto-Lei n.º 139/2025", observedAt: "2026-01-01" }];
       const w = ctx.read("salarios_v1")?.d;
