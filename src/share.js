@@ -119,24 +119,29 @@
 
   function addButtons() {
     SHAREABLE.forEach(id => {
-      const card = document.querySelector(`.card[data-card-id="${id}"]`);
-      const header = card?.querySelector(".ch");
-      if (!header || header.querySelector(".share-btn")) return;
-      let right = header.querySelector(".ch-r");
-      if (!right) {
-        right = document.createElement("div");
-        right.className = "ch-r";
-        header.appendChild(right);
-      }
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "rbtn ico share-btn";
-      button.title = "Partilhar como imagem";
-      button.setAttribute("aria-label", `Partilhar ${cardName(card)} como imagem`);
-      button.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
-      button.addEventListener("click", () => shareCard(card, button));
-      right.appendChild(button);
+      // Um card com problema não pode deixar os seguintes sem botão.
+      try { addButton(id); } catch (error) { console.error(`Sem botão de partilha em ${id}:`, error); }
     });
+  }
+
+  function addButton(id) {
+    const card = document.querySelector(`.card[data-card-id="${id}"]`);
+    const header = card?.querySelector(".ch");
+    if (!header || header.querySelector(".share-btn")) return;
+    let right = header.querySelector(".ch-r");
+    if (!right) {
+      right = document.createElement("div");
+      right.className = "ch-r";
+      header.appendChild(right);
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rbtn ico share-btn";
+    button.title = "Partilhar como imagem";
+    button.setAttribute("aria-label", `Partilhar ${cardName(card)} como imagem`);
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+    button.addEventListener("click", () => shareCard(card, button));
+    right.appendChild(button);
   }
 
   /** Quem chega pelo link de um card vai lá ter, depois de os cards carregarem e a página assentar. */
@@ -157,6 +162,7 @@
   }
 
   window.cardShare = { SHAREABLE, fitCard, shareUrl, addButtons };
-  if (document.readyState === "complete") init();
-  else window.addEventListener("load", init);
+  // Sem esperar pelo "load": um iframe ou widget que o browser bloqueie atrasa-o indefinidamente.
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

@@ -6,7 +6,7 @@ import vm from "node:vm";
 async function load() {
   const context = vm.createContext({ Math, Date, JSON, String, Object, Array, console });
   context.window = context;
-  context.document = { readyState: "loading" };
+  context.document = { readyState: "loading", addEventListener: () => {} };
   context.addEventListener = () => {};
   vm.runInContext(await readFile("src/share.js", "utf8"), context);
   return context.cardShare;
@@ -31,4 +31,17 @@ test("share: only listed data cards, all present in the page; links keep the anc
   assert.equal(shareUrl("card-fuel"), "https://lcmadeira.github.io/dash/#card-fuel");
   assert.equal(shareUrl(""), "https://lcmadeira.github.io/dash/");
   assert.match(html, /id="shareDialog"/);
+});
+
+test("share buttons do not wait for the window load event", async () => {
+  const asked = [];
+  const events = [];
+  const context = vm.createContext({ Math, String, console });
+  context.window = context;
+  context.setTimeout = () => {};
+  context.addEventListener = event => events.push(event);
+  context.document = { readyState: "interactive", querySelector: s => { asked.push(s); return null; }, getElementById: () => null };
+  vm.runInContext(await readFile("src/share.js", "utf8"), context);
+  assert.equal(asked.length, context.cardShare.SHAREABLE.length);
+  assert.ok(!events.includes("load"));
 });
