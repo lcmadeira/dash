@@ -66,6 +66,28 @@
         }
       }
     },
+    "/data/lottery.json": {
+      "get": {
+        "operationId": "get_lottery",
+        "summary": "Euromilhões e Totoloto (Santa Casa)",
+        "description": "Último sorteio de cada jogo: chave, data, previsão do próximo 1.º prémio e tabela de prémios (EUR). Atualizado na manhã seguinte ao sorteio.",
+        "tags": [
+          "dados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conjunto de dados em JSON; `_meta` indica a fonte oficial (`source`), o estado (`state`) e a data de observação (`observedAt`, epoch em ms ou período).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/data/aforro.json": {
       "get": {
         "operationId": "get_aforro",
