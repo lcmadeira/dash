@@ -3748,6 +3748,17 @@ html.masonry .grid > *{grid-row-start:auto}
 .ev-list-scroll { max-height: 360px; overflow-y: auto; margin-top: 8px; padding-right: 4px; overscroll-behavior: contain; }
 
 /* Certificados de Aforro (27-11-2026) */
+.jg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.jg-box h3 { font-size: .8rem; margin: 0 0 4px; color: var(--t2); }
+.jg-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.jg-hero b { font-size: 1.9rem; line-height: 1; color: var(--text); }
+.jg-hero span, .jg-sub { font-size: .74rem; color: var(--t2); }
+.jg-sub { margin-top: 4px; min-height: 1em; }
+.jg-bars { display: flex; align-items: flex-end; gap: 3px; height: 48px; margin-top: 8px; }
+.jg-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.jg-bar span { width: 100%; background: color-mix(in srgb, var(--blue) 70%, transparent); border-radius: 2px 2px 0 0; }
+.jg-bar.neg span { background: color-mix(in srgb, var(--amber) 75%, transparent); }
+.jg-axis { display: flex; justify-content: space-between; font-size: .66rem; color: var(--t3); }
 .lot-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: start; }
 .lot-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; }
 .lot-head h3 { font-size: .9rem; margin: 0; }
