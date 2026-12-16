@@ -42,7 +42,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261216-2"/>
+<link rel="stylesheet" href="styles.css?v=20261216-3"/>
 <!-- [html-validate-disable require-sri] -->
 <link rel="manifest" href="./manifest.webmanifest"/>
 <!-- [html-validate-enable require-sri] -->
@@ -707,6 +707,15 @@
     </div>
     <div id="jobs-body"></div>
   </div>
+  <!-- Mar e marés -->
+  <div class="card s2" id="card-sea">
+    <div class="ch">
+      <div class="ch-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg></div>
+      <span class="ch-lbl">Mar e marés</span>
+      <div class="ch-r"><button type="button" class="rbtn ico" onclick="refreshCard('sea','sea_v1',this,loadSea,true)" title="Atualizar" aria-label="Atualizar"><span class="refresh-glyph" aria-hidden="true">↺</span></button></div>
+    </div>
+    <div id="sea-body"></div>
+  </div>
   <!-- Euromilhões e Totoloto -->
   <div class="card s2" id="card-lottery">
     <div class="ch">
@@ -1104,9 +1113,9 @@
 </div><!-- /wrap -->
 <script src="src/config.js?v=20261203-2"></script>
  <script src="src/core.js?v=20261123-30"></script>
- <script src="src/cache.js?v=20261216-2"></script>
+ <script src="src/cache.js?v=20261216-3"></script>
  <script src="src/fetch.js?v=20261123-26"></script>
-<script src="src/ui.js?v=20261216-2" integrity="sha384-fOrmynxKofGxNNBlTW6to5dxaALhmXx+WI9DRSJwna5pLk9e9t3UUVrmA3awV3/e"></script>
+<script src="src/ui.js?v=20261216-3" integrity="sha384-ZvBs8aGuR+0/Q9oz5cNsO4Gtr5Y30CD7CEp9Yi3WbouXJ9KLDdFwW+KuDHZORdfC"></script>
  <script src="src/market-calendar.js?v=20261029-1" integrity="sha384-yJK/LAbvZnS13+ZHroHFKhfOWo+fXm1uM4Y+gmS76BpgPoDtZ/3nnhvsgIgnlBk3"></script>
  <script src="src/cards/briefing.js?v=20261210-2" integrity="sha384-mfrRzIAzbo2OrdVcfeREoqGZCJdTELrkyoXZITH4WcRk4GIlwbVO10FDC6mxc560"></script>
  <script src="src/offline.js?v=20261029-2" integrity="sha384-xNxRTbPSnEkNtZ0nSqscdT5Ia0+/d6RqzHXkt4ZjcJTGqMhlUOtZye07+aYT/v71"></script>
@@ -1116,7 +1125,7 @@
  <script src="src/cards/civil-protection.js?v=20261127-32" integrity="sha384-QmOTVKJY8sTbVOuYIdkV836INX7AcVcVmXpiC6FoiOFnldJ2w7Qghc8jxer1x1H1"></script>
  <script src="src/cards/dams.js?v=20261123-22"></script>
  <script src="src/cards/fuel.js?v=20261210-2"></script>
- <script src="src/cards/weather.js?v=20261127-30"></script>
+ <script src="src/cards/weather.js?v=20261216-3"></script>
  <script src="src/cards/holidays.js?v=20261127-30"></script>
  <script src="src/cards/air-quality.js?v=20261127-30"></script>
  <script src="src/cards/market-stats.js?v=20261123-26"></script>
@@ -1133,7 +1142,8 @@
  <script src="src/cards/press.js?v=20261123-22"></script>
  <script src="src/cards/aforro.js?v=20261127-31" integrity="sha384-1EoU8ZyxnWpcpDHNPextm1kJ3PcDMkq7DEW5xoTxdoNcDjjv0UZLmu0Ou7g/PMW9"></script>
  <script src="src/cards/lottery.js?v=20261216-1"></script>
- <script src="src/cards/jobs-gdp.js?v=20261216-2"></script>
+ <script src="src/cards/jobs-gdp.js?v=20261216-3"></script>
+ <script src="src/cards/sea.js?v=20261216-3"></script>
  <script src="src/cards/smn.js?v=20261127-33"></script>
  <script src="src/cards/inflation.js?v=20261123-22"></script>
  <script src="src/cards/euribor.js?v=20261123-22"></script>
@@ -1143,10 +1153,10 @@
  <script src="src/cards/geopolitics.js?v=20261126-4"></script>
  <script src="src/cards/gas-markets.js?v=20261123-26"></script>
  <script src="src/widgets/economic-calendar.js?v=20261127-31"></script>
- <script src="src/export-data.js?v=20261216-2" integrity="sha384-Xmo5m7LAZi5Ti/wq8+zyk1/SXVcRlTm2kcFsk/H43Ieq4pezwI0+BmX9sphIFBRS"></script>
+ <script src="src/export-data.js?v=20261216-3" integrity="sha384-e91GBSDF01DOLruhyvLD+SHPFAX2I9bdBEUiBoAJfvQDodD7ZP53fgA1GSBm8YjT"></script>
  <!-- Atualizar a versão para invalidar caches após alterações nestes scripts clássicos. -->
  <script src="src/widgets/market-clock.js?v=20261013-5"></script>
-<script src="src/app.js?v=20261216-2"></script>
+<script src="src/app.js?v=20261216-3"></script>
 <script src="src/layout.js?v=20261127-20" integrity="sha384-MvHLZ8K+C4rjxBSa0DVwZtlMW6IeZtgM/9mAt9RDxH45tatrzhbW05YrBeih11AY"></script>
 <script src="src/webmcp.js?v=20261216-1" integrity="sha384-HXyTqDhGF/FA1HpfNZ+WiJMdnZhEKz/V4JSriIVx1kKMdD9qGGHS4xgeAOHBpvps"></script>
 <!-- Cloudflare Web Analytics (sem cookies) -->

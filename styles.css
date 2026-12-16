@@ -3759,6 +3759,19 @@ html.masonry .grid > *{grid-row-start:auto}
 .jg-bar span { width: 100%; background: color-mix(in srgb, var(--blue) 70%, transparent); border-radius: 2px 2px 0 0; }
 .jg-bar.neg span { background: color-mix(in srgb, var(--amber) 75%, transparent); }
 .jg-axis { display: flex; justify-content: space-between; font-size: .66rem; color: var(--t3); }
+.sea-place { font-size: .76rem; color: var(--t2); margin-bottom: 6px; }
+.sea-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.sea-grid div { display: flex; flex-direction: column; padding: 6px 8px; border-radius: var(--rs); background: var(--surface); }
+.sea-grid span, .sea-grid small { font-size: .7rem; color: var(--t3); }
+.sea-grid b { font-family: var(--mono); font-size: 1.05rem; color: var(--text); }
+.sea-sec { font-size: .74rem; font-weight: 700; color: var(--t2); margin: 10px 0 5px; }
+.sea-bars { display: flex; align-items: flex-end; gap: 2px; height: 36px; }
+.sea-bars span { flex: 1; background: color-mix(in srgb, var(--blue) 65%, transparent); border-radius: 2px 2px 0 0; }
+.sea-chart { display: block; width: 100%; height: 46px; margin-bottom: 6px; }
+.sea-tides { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.sea-tide { display: flex; flex-direction: column; font-size: .72rem; color: var(--t2); }
+.sea-tide b { font-family: var(--mono); font-size: .9rem; color: var(--text); }
+.sea-tide small { color: var(--t3); }
 .lot-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: start; }
 .lot-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; }
 .lot-head h3 { font-size: .9rem; margin: 0; }

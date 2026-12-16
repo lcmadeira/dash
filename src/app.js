@@ -1,4 +1,4 @@
-/* global CFG,REF_DATE,IPMA_CITIES,CACHE_TTL,lsGet,fmtAgeShort,getCacheMeta,refreshAllCardStatuses,applyStickyScrollCards,$,loadElec,loadNews,loadSeis,loadCivilProtection,loadDams,loadAndRenderCalendar,loadHolidays,loadAirQuality,loadWeather,getFuelPrefs,syncFuelDeltaBtn,renderFuel,FUEL_SLUGS,tickMarkets,loadMarketStats,loadImob,loadFng,loadAgri,renderExp,renderDiv,loadRec,loadAir,loadOrmuz,loadCO2,loadTransp,loadPress,loadSMN,loadAforro,loadLottery,loadJobsGdp,initInflation,renderInflation,initEuribor,loadFX,loadCrypto,loadPSI20,loadGeo,loadTTF,loadGasPT */
+/* global CFG,REF_DATE,IPMA_CITIES,CACHE_TTL,lsGet,fmtAgeShort,getCacheMeta,refreshAllCardStatuses,applyStickyScrollCards,$,loadElec,loadNews,loadSeis,loadCivilProtection,loadDams,loadAndRenderCalendar,loadHolidays,loadAirQuality,loadWeather,getFuelPrefs,syncFuelDeltaBtn,renderFuel,FUEL_SLUGS,tickMarkets,loadMarketStats,loadImob,loadFng,loadAgri,renderExp,renderDiv,loadRec,loadAir,loadOrmuz,loadCO2,loadTransp,loadPress,loadSMN,loadAforro,loadLottery,loadSea,loadJobsGdp,initInflation,renderInflation,initEuribor,loadFX,loadCrypto,loadPSI20,loadGeo,loadTTF,loadGasPT */
 /* Globais chamados a partir do index.html (onclick) ou de outros scripts clássicos: */
 /* exported
    addToHistory, clearAllNotifications, dismissNotification, executeExport,
@@ -417,6 +417,7 @@ setTimeout(()=>loadCO2(),         4600);
 setTimeout(()=>loadSMN(),         5000);
 setTimeout(()=>loadAforro(),      5200);
 setTimeout(()=>loadLottery(),     5700);
+setTimeout(()=>loadSea(), 5900);
 setTimeout(()=>loadJobsGdp(), 5800);
 setTimeout(()=>initInflation(),   5500);
 setTimeout(()=>loadImob(),        5300);
@@ -1112,6 +1113,7 @@ const DEFAULT_CONFIG = {
     { id: 'smn',        name: 'Salário Mínimo e Médio',    desc: 'SMN, salário médio INE e UE · PT',          visible: true, icon: '💼' },
     { id: 'transp',     name: 'Transportes PT',            desc: 'Tarifas de referência · horários CP',       visible: true, icon: '🚆' },
     { id: 'lottery',    name: 'Euromilhões e Totoloto',    desc: 'Último sorteio · Santa Casa',               visible: true, icon: '🎱' },
+    { id: 'sea', name: 'Mar e marés', desc: 'Ondulação, água e marés · Open-Meteo', visible: true, icon: '🌊' },
     { id: 'jobs', name: 'Emprego e PIB', desc: 'Desemprego e crescimento, PT e UE · Eurostat', visible: true, icon: '📈' },
     { id: 'finance',    name: 'Gráfico de Mercados',       desc: 'TradingView · gráfico avançado',     visible: true, icon: '📈' },
     { id: 'psi20',      name: 'Bolsa de Lisboa',           desc: 'PSI 20 e constituintes · Yahoo Finance',       visible: true, icon: '💹' },
@@ -1934,6 +1936,7 @@ function autoIdentifyCards() {
     { text: 'Salário Mínimo',         id: 'smn' },
     { text: 'Transportes',            id: 'transp' },
     { text: 'Euromilhões',            id: 'lottery' },
+    { text: 'Marés', id: 'sea' },
     { text: 'Emprego', id: 'jobs' },
     { text: 'Mercados Financeiros',   id: 'finance' },
     { text: 'PSI 20',                 id: 'psi20' },
@@ -2379,6 +2382,7 @@ function applyConfigSideEffects(prevConfig, nextConfig) {
       if (isCardVisible('weather')) loadWeather(true);
       if (isCardVisible('hol')) loadHolidays();
       if (isCardVisible('airquality')) loadAirQuality(true);
+      if (isCardVisible('sea')) window.loadSea?.();
     }
 
     const prevTickers = Array.isArray(prevConfig?.tickers) ? prevConfig.tickers : [];
@@ -2466,7 +2470,7 @@ function resetSettings() {
 /** Secção do painel onde cada card aparece; a ordem dentro da secção segue a configuração do utilizador. */
 const CARD_SECTIONS = {
   weather: 'portugal', hol: 'portugal', airquality: 'portugal', fuel: 'portugal', elec: 'portugal', 'gas-pt': 'portugal',
-  cabaz: 'portugal', transp: 'portugal', dams: 'portugal', anpc: 'portugal', seis: 'portugal', air: 'portugal', 'news-pt': 'portugal', lottery: 'portugal', jobs: 'economia',
+  cabaz: 'portugal', transp: 'portugal', dams: 'portugal', anpc: 'portugal', seis: 'portugal', air: 'portugal', 'news-pt': 'portugal', lottery: 'portugal', sea: 'portugal', jobs: 'economia',
   euribor: 'economia', aforro: 'economia', inf: 'economia', imob: 'economia', smn: 'economia', exp: 'economia', div: 'economia',
   co2: 'economia', cal: 'economia',
   psi20: 'mercados', fx: 'mercados', crypto: 'mercados', oil: 'mercados', 'gas-eu': 'mercados', agri: 'mercados',
