@@ -73,8 +73,8 @@
   const notice = (message, kind = "info") => window.showNotice?.("Partilhar", message, kind);
 
   function openPreview(blob, card) {
-    const dialog = document.getElementById("shareDialog");
-    const img = document.getElementById("shareImage");
+    const dialog = document.getElementById("cardImgDialog");
+    const img = document.getElementById("cardImgPreview");
     if (!dialog || !img) return;
     const filename = `portugal-hoje-${card.dataset.cardId}-${new Date().toLocaleDateString("sv-SE")}.png`;
     const file = typeof File === "function" ? new File([blob], filename, { type: "image/png" }) : null;
@@ -82,8 +82,8 @@
     if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
     img.src = URL.createObjectURL(blob);
     img.alt = `Pré-visualização: ${current.title}`;
-    document.getElementById("shareSend").hidden = !(file && navigator.canShare?.({ files: [file] }));
-    document.getElementById("shareCopy").hidden = !(navigator.clipboard?.write && typeof ClipboardItem === "function");
+    document.getElementById("cardImgSend").hidden = !(file && navigator.canShare?.({ files: [file] }));
+    document.getElementById("cardImgCopy").hidden = !(navigator.clipboard?.write && typeof ClipboardItem === "function");
     dialog.showModal();
   }
 
@@ -127,7 +127,7 @@
   function addButton(id) {
     const card = document.querySelector(`.card[data-card-id="${id}"]`);
     const header = card?.querySelector(".ch");
-    if (!header || header.querySelector(".share-btn")) return;
+    if (!header || header.querySelector(".cardimg-btn")) return;
     let right = header.querySelector(".ch-r");
     if (!right) {
       right = document.createElement("div");
@@ -136,7 +136,7 @@
     }
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "rbtn ico share-btn";
+    button.className = "rbtn ico cardimg-btn";
     button.title = "Partilhar como imagem";
     button.setAttribute("aria-label", `Partilhar ${cardName(card)} como imagem`);
     button.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -154,10 +154,10 @@
 
   function init() {
     addButtons();
-    document.getElementById("shareSend")?.addEventListener("click", send);
-    document.getElementById("shareCopy")?.addEventListener("click", copy);
-    document.getElementById("shareSave")?.addEventListener("click", () => downloadBlob(current.blob, current.filename));
-    document.getElementById("shareClose")?.addEventListener("click", () => document.getElementById("shareDialog").close());
+    document.getElementById("cardImgSend")?.addEventListener("click", send);
+    document.getElementById("cardImgCopy")?.addEventListener("click", copy);
+    document.getElementById("cardImgSave")?.addEventListener("click", () => downloadBlob(current.blob, current.filename));
+    document.getElementById("cardImgClose")?.addEventListener("click", () => document.getElementById("cardImgDialog").close());
     window.setTimeout(scrollToSharedCard, 2500);
   }
 
