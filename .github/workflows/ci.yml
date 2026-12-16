@@ -98,10 +98,10 @@ jobs:
           echo "Chart.js 4.4.1 → HTTP $STATUS"
           if [ "$STATUS" != "200" ]; then exit 1; fi
 
-      - name: Check html2canvas CDN
+      - name: Check html2canvas-pro CDN
         run: |
-          STATUS=$(curl -sI -o /dev/null -w "%{http_code}" "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js")
-          echo "html2canvas 1.4.1 → HTTP $STATUS"
+          STATUS=$(curl -sI -o /dev/null -w "%{http_code}" "https://cdn.jsdelivr.net/npm/html2canvas-pro@2.6.6/dist/html2canvas-pro.min.js")
+          echo "html2canvas-pro 2.6.6 → HTTP $STATUS"
           if [ "$STATUS" != "200" ]; then exit 1; fi
 
       - name: Check jspdf CDN
