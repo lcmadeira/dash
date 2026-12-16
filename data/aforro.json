@@ -32,6 +32,22 @@
       "url": "https://www.igcp.pt/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-agosto-de-2026"
     }
   ],
+  "ct": {
+    "series": "5",
+    "rates": [
+      2.35,
+      2.45,
+      2.45,
+      2.65,
+      2.65,
+      2.75,
+      2.75,
+      2.85,
+      2.85,
+      3.35
+    ],
+    "url": "https://www.igcp.pt/pt/ficha-tecnica-certificados-do-tesouro-serie-5-0"
+  },
   "_meta": {
     "source": "IGCP · Certificados de Aforro Série F",
     "state": "live",

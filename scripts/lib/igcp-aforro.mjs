@@ -25,3 +25,17 @@ export function aforroRateFromHtml(html) {
   const rate = Number(m[1].replace(",", "."));
   return Number.isFinite(rate) && rate >= 0 && rate <= 10 ? rate : null;
 }
+
+/**
+ * Taxas fixas anuais dos Certificados do Tesouro «série 5» (ficha técnica do IGCP), do 1.º ao 10.º ano.
+ * Devolve null se a página não trouxer os dez anos seguidos.
+ */
+export function ctSeries5RatesFromHtml(html) {
+  const text = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&ordm;/g, "º");
+  const rates = [];
+  for (const m of text.matchAll(/(\d{1,2})\s*\.\s*º\s*ano\s*[-–]\s*(\d+(?:,\d+)?)\s*%/g)) {
+    if (Number(m[1]) === rates.length + 1) rates.push(Number(m[2].replace(",", ".")));
+    if (rates.length === 10) return rates;
+  }
+  return null;
+}
