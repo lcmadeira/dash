@@ -152,6 +152,15 @@
       });
     },
 
+    jobs(ctx) {
+      const c = ctx.read("jobsgdp_v1")?.d;
+      const rows = [];
+      if (num(c?.jobs?.value) !== null) rows.push({ indicator: `Taxa de desemprego (${c.jobs.time})`, value: c.jobs.value, unit: "%", source: "Eurostat", observedAt: c.jobs.time });
+      if (num(c?.qoq?.value) !== null) rows.push({ indicator: `PIB em volume, variação em cadeia (${c.qoq.time})`, value: c.qoq.value, unit: "%", source: "Eurostat", observedAt: c.qoq.time });
+      if (num(c?.yoy?.value) !== null) rows.push({ indicator: `PIB em volume, variação homóloga (${c.yoy.time})`, value: c.yoy.value, unit: "%", source: "Eurostat", observedAt: c.yoy.time });
+      return rows;
+    },
+
     smn(ctx) {
       const rows = [{ indicator: "Salário mínimo 2026 (14 meses)", value: 920, unit: "€/mês", source: "Decreto-Lei n.º 139/2025", observedAt: "2026-01-01" }];
       const w = ctx.read("salarios_v1")?.d;

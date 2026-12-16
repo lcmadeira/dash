@@ -26,6 +26,7 @@
     div_eurostat: 24 * 60 * 60 * 1000, // 24h (dívida pública anual, Eurostat)
     exp_ine: 24 * 60 * 60 * 1000, // 24h (exportações, data/exports.json mensal)
     aforro_: 12 * 60 * 60 * 1000, // 12h (Certificados de Aforro, data/aforro.json mensal)
+    jobsgdp_: 24 * 60 * 60 * 1000, // 24h (Emprego e PIB, Eurostat)
     lottery_: 6 * 60 * 60 * 1000, // 6h (Euromilhões e Totoloto, data/lottery.json)
     salarios_: 12 * 60 * 60 * 1000, // 12h (salário médio INE, data/salarios.json trimestral)
     ormuz_: 24 * 60 * 60 * 1000, // 24h (Estreito de Ormuz, IMF PortWatch semanal)
