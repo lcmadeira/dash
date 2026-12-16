@@ -2556,7 +2556,7 @@ button:disabled{cursor:not-allowed}
 .wx-ico{font-size:3.5rem;line-height:1}
 .wx-temp{font-size:3rem;font-weight:700;line-height:1;letter-spacing:-1px}
 .wx-unit{font-size:1.3rem;font-weight:300;color:var(--t2)}
-.wx-desc{font-size:.85rem;color:#C4CDE0;margin-top:2px;text-transform:capitalize}
+.wx-desc{font-size:.85rem;color:#C4CDE0;margin-top:2px}
 .wx-loc{font-family:var(--mono);font-size:.74rem;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-top:5px}
 .wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .wx-s{background:var(--surface);border:1px solid var(--b);border-radius:var(--rs);padding:8px 10px}
