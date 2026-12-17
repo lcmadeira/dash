@@ -391,7 +391,7 @@
 
 ### Próximas melhorias
 
-
+- [ ] Card da Euribor: a «Tendência: Descida» é contada desde outubro de 2023, apesar de os últimos meses estarem a subir; rever o texto.
 - [ ] Cotações PSI: selecionar uma fonte estável e confirmar por escrito a licença de exibição pública antes de ativar preços dinâmicos.
 - [ ] Push em background: desenhar e operar agendamento, subscrições e gestão de chaves VAPID; as notificações atuais dependem da página aberta.
 - [ ] Briefing editorial: gerar destaques interpretativos apenas quando existirem observações comparáveis, atuais e com fonte identificada. A vista atual limita-se a resumir valores observados e comparações simples.
