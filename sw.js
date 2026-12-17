@@ -22,8 +22,11 @@ self.addEventListener("fetch", event => {
   if (url.origin !== APP_BASE.origin || !url.pathname.startsWith(APP_BASE.pathname) || url.pathname.includes("/proxy")) return;
 
   if (request.mode === "navigate") {
+    /* Só o painel fica guardado para uso offline; as páginas por tema seguem pela rede. */
+    const isDashboard = url.pathname === APP_BASE.pathname || url.pathname === `${APP_BASE.pathname}index.html`;
+    if (!isDashboard) return;
     event.respondWith(fetch(request).then(async response => {
-      if (response.ok) await caches.open(CACHE_NAME).then(cache => cache.put(APP_BASE.href, response.clone()));
+      if (response.ok && isDashboard) await caches.open(CACHE_NAME).then(cache => cache.put(APP_BASE.href, response.clone()));
       return response;
     }).catch(async () => (await caches.match(APP_BASE.href)) || Response.error()));
     return;
