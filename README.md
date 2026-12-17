@@ -32,7 +32,7 @@
 - **Acessibilidade Profissional (WCAG AA)**: Contraste verificado, `aria-*` landmarks, foco visível por teclado e modais com focus trap.
 - **UI Consistente**: Padronização de tabelas, footers, badges de estado, micro-interações e **scroll interno com headers sticky** em cards longos.
 - **Gráficos históricos (7/30/90 dias)** em alguns módulos (ex.: eletricidade, TTF, PSI20, câmbio, gás PT e spread 10Y−2Y).
-- **Monitorização em tempo-real**: Tráfego aéreo em direto sobre Portugal continental (ADS-B de adsb.lol pelo gateway `/v1/air`, atualizado no máximo de 3 em 3 min) com mapa interactivo em Canvas/TopoJSON; sem dados em direto o card diz-o, sem estatísticas antigas.
+- **Monitorização em tempo-real**: Tráfego aéreo em direto sobre Portugal continental (ADS-B de adsb.lol pelo gateway `/v1/air`, atualizado no máximo de 3 em 3 min, com retransmissão pelo homeserver durante o dia) com mapa interactivo em Canvas/TopoJSON; sem dados em direto o card diz-o, sem estatísticas antigas.
 - **Combustíveis PT vs ES**: Comparação de preços entre Portugal e Espanha, com detalhe de postos, timestamps e preferências de combustível. Os preços de Espanha vêm do ministério espanhol (MITECO/MINETUR, dois servidores); quando nenhum responde, o card, o detalhe e o resumo "Portugal hoje" usam a última leitura guardada neste browser, até 72 h, assinalada no card e no detalhe.
 - **Estreito de Ormuz**: trânsitos diários de navios do [IMF PortWatch](https://portwatch.imf.org/) (estimativas por AIS, publicadas semanalmente), com comparação com o ano anterior, gráfico de 12 meses e distribuição por tipo; sem resposta, mostra a última cópia guardada, assinalada.
 - **Barragens**: armazenamento das 12 bacias do boletim mensal SNIRH/APA, com média histórica do mês e total ponderado pela capacidade (`data/dams.json`, ver "Dados atualizados fora do browser"); sem fonte nem cache verificável, o card mostra indisponibilidade em vez de percentagens aproximadas.
@@ -92,7 +92,8 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 
 | Rota | Fonte(s), por ordem | Cache · cópia de reserva |
 |---|---|---|
-| `/v1/air` | adsb.lol (aeronaves ADS-B em lat 36–44, lon −12 a −5, convertidas para vetores de estado ao estilo OpenSky; país pelo bloco ICAO). O adsb.fi recusa a Cloudflare (403) e o adsb.lol limita os IPs da Cloudflare (429), daí a cache de 3 min; a cópia de reserva (até 1 h) aparece marcada como atrasada | 3 min · 1 h |
+| `/v1/air` | adsb.lol (aeronaves ADS-B em lat 36–44, lon −12 a −5, convertidas para vetores de estado ao estilo OpenSky; país pelo bloco ICAO). O adsb.fi recusa a Cloudflare (403) e o adsb.lol limita os IPs da Cloudflare (429), daí a cache de 3 min; a cópia de reserva (até 1 h) aparece marcada como atrasada. Desde 17/12/2026 o homeserver envia os dados do adsb.lol de 3 em 3 min, das 07:00 às 23:00 (`dash/` no repositório `homelab-scripts`), e o gateway usa essa cópia enquanto tiver menos de 6 min | 3 min · 1 h |
+| `POST /v1/air/push` | Retransmissão do tráfego aéreo: recebe a resposta do adsb.lol e guarda-a no KV `AIR_KV`. Exige o segredo `AIR_PUSH_TOKEN` (`wrangler secret put`) | — |
 | `/v1/markets` | Yahoo Finance (query1 → query2): PSI 20 (`PSI20.LS`, com 3 meses de fechos), DAX, CAC 40, IBEX 35, FTSE 100, EURO STOXX 50 e 8 constituintes do PSI; fecho anterior = fecho diário anterior | 5 min · 4 dias |
 | `/v1/indicators` | Yahoo Finance (query1 → query2): VIX, ouro (GC=F), prata (SI=F), S&P 500, WTI (CL=F) e gás natural (NG=F) | 5 min · 4 dias |
 | `/v1/electricity?date=AAAA-MM-DD` | OMIE `MARGINALPDBCPT` (zona PT); dia ainda não publicado → `200 {published:false}`; só datas de há 32 dias até amanhã (calendário de Madrid), fora disso `400` | 5 min · 1 dia |

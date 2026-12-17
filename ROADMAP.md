@@ -120,7 +120,7 @@
       rotas de precisão (V2) para evitar terra. Tooltips com detalhes de navios. ✅ (24/03/2026)
 - [x] **Dados de barragens (níveis de água)** — SNIRH com parser automático via `src/cards/dams.js`; sem cache real verificável, o card não apresenta números aproximados. ✅ (02/11/2026) · *20/11/2026: o SNIRH passou a mapa e recusa servidores; dados do boletim mensal (`tabelageral.php`) em `data/dams.json`, gerado no portátil.*
 - [ ] Índice UV e pólen *(UV coberto pelo card Qualidade do Ar)*
-- [x] Tráfego aéreo em tempo real ✅ (24/03/2026) · *desde novembro de 2026 pela adsb.lol, via gateway (`/v1/air`); o OpenSky não responde a partir da Cloudflare.*
+- [x] Tráfego aéreo em tempo real ✅ (24/03/2026) · *desde novembro de 2026 pela adsb.lol, via gateway (`/v1/air`); o OpenSky não responde a partir da Cloudflare. Desde 17/12/2026 o homeserver retransmite os dados.*
 - [ ] Tráfego rodoviário em tempo real (Google Maps API — requer chave paga)
 
 #### 5.2 Automação de dados estáticos
@@ -385,6 +385,8 @@
 - ✅ Bloco no «Resumo do dia»: luz de amanhã, previsão dos combustíveis de segunda e agenda de 7 dias.
 - ✅ Calendário (`calendar.ics`) e feed (`feed.xml`) para subscrever fora do painel.
 - ✅ «O meu perfil»: prestação da casa, combustível e Certificados de Aforro, só no browser.
+- ✅ Tráfego aéreo retransmitido pelo homeserver (`POST /v1/air/push`).
+- ✅ Cabaz alimentar: o leitor de notícias passou a aceitar mais formas de título.
 
 ### Próximas melhorias
 
@@ -394,7 +396,7 @@
 - [ ] Briefing editorial: gerar destaques interpretativos apenas quando existirem observações comparáveis, atuais e com fonte identificada. A vista atual limita-se a resumir valores observados e comparações simples.
 - [ ] Imobiliário: automatizar também transações e regiões NUTS III (outros indicadores INE); hoje são referência do 3.º trimestre de 2025.
 - [x] Atualizadores de `data/`: correm no portátil e também no homeserver, para não depender de o portátil estar ligado. ✅ (10/12/2026)
-- [ ] Tráfego aéreo: a adsb.lol responde 429 aos IPs partilhados da Cloudflare, e o card fica por vezes atrasado ou indisponível; sem alternativa gratuita que aceite a Cloudflare (mantido assim, 16/12/2026).
+- [x] Tráfego aéreo: a adsb.lol responde 429 aos IPs partilhados da Cloudflare; o homeserver passou a retransmitir os dados ao gateway, das 07:00 às 23:00 (17/12/2026). Fora desse horário, ou com o servidor desligado, o card pode ficar atrasado ou indisponível.
 - [ ] Telemóvel: rever os cards novos e a janela de partilha em largura de telemóvel, e experimentar o menu de partilha num aparelho.
 - [ ] Manutenção anual: calendário escolar 2027/28 (antes de julho de 2027), prazos fiscais e reuniões Fed/BCE de 2028 (antes de dezembro de 2027); ver o README.
 - [ ] Início de janeiro de 2027: confirmar que o boletim de dezembro das barragens entrou.
