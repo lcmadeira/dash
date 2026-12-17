@@ -386,6 +386,7 @@
 - ✅ Calendário (`calendar.ics`) e feed (`feed.xml`) para subscrever fora do painel.
 - ✅ «O meu perfil»: prestação da casa, combustível e Certificados de Aforro, só no browser.
 - ✅ Tráfego aéreo retransmitido pelo homeserver (`POST /v1/air/push`).
+- ✅ Páginas por tema (combustíveis, eletricidade, Euribor, feriados) e `sitemap.xml`.
 - ✅ Cabaz alimentar: o leitor de notícias passou a aceitar mais formas de título.
 
 ### Próximas melhorias
