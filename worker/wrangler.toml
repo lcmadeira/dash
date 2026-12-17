@@ -9,3 +9,10 @@ enabled = true
 
 [vars]
 DASH_ORIGIN = "https://lcmadeira.github.io"
+
+# Retransmissão do tráfego aéreo (POST /v1/air/push). Criar o namespace, descomentar e pôr o ID:
+#   npx wrangler kv namespace create AIR_KV
+# O segredo do token: npx wrangler secret put AIR_PUSH_TOKEN
+# [[kv_namespaces]]
+# binding = "AIR_KV"
+# id = ""

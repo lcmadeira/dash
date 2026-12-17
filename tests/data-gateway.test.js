@@ -695,3 +695,41 @@ test("FIRMS CSV keeps only points in Portugal (mainland, Madeira, Azores) with r
   assert.equal(ptRegion(37.21, -7.40), null); // Ayamonte
   assert.equal(parseFirmsCsv("a,b\n1,2", "x"), null);
 });
+
+const airBody = now => JSON.stringify({ now, ac: [{ hex: "495303", flight: "TAP257N ", lat: 40, lon: -8.5, alt_baro: 30000, gs: 400, track: 90 }] });
+const memoryKv = () => {
+  const store = new Map();
+  return { store, put: async (key, value) => store.set(key, value), get: async key => (store.has(key) ? JSON.parse(store.get(key)) : null) };
+};
+const push = (body, token) => new Request("https://dash-data.test/v1/air/push", {
+  method: "POST", body, headers: token ? { Authorization: `Bearer ${token}` } : {},
+});
+
+test("air relay rejects missing or wrong tokens and invalid bodies", async () => {
+  const env = { AIR_KV: memoryKv(), AIR_PUSH_TOKEN: "test-token" };
+  assert.equal((await handleRequest(push(airBody(Date.now())), env)).status, 401);
+  assert.equal((await handleRequest(push(airBody(Date.now()), "wrong"), env)).status, 401);
+  assert.equal((await handleRequest(push("not json", "test-token"), env)).status, 400);
+  assert.equal((await handleRequest(push('{"ac":[]}', "test-token"), env)).status, 400);
+  assert.equal((await handleRequest(push(airBody(Date.now()), "test-token"), {})).status, 503);
+  assert.equal(env.AIR_KV.store.size, 0);
+});
+
+test("air relay copy is served while recent, then the direct provider is used", async () => {
+  const env = { AIR_KV: memoryKv(), AIR_PUSH_TOKEN: "test-token" };
+  let upstreamCalls = 0;
+  globalThis.fetch = async () => { upstreamCalls++; return new Response("limit", { status: 429 }); };
+  const get = () => handleRequest(new Request("https://dash-data.test/v1/air"), env, {});
+
+  installMemoryCache();
+  assert.equal((await handleRequest(push(airBody(Date.now()), "test-token"), env)).status, 200);
+  const fresh = await get();
+  assert.equal(fresh.status, 200);
+  assert.equal((await fresh.json()).states[0][1], "TAP257N");
+  assert.equal(upstreamCalls, 0);
+
+  installMemoryCache();
+  await handleRequest(push(airBody(Date.now() - 10 * 60 * 1000), "test-token"), env);
+  assert.equal((await get()).status, 502);
+  assert.equal(upstreamCalls, 1);
+});

@@ -124,6 +124,44 @@ export function parseReadsbAircraft(body) {
 function isValidAir(payload) {
   return Array.isArray(payload?.states) && payload.states.length > 0 && Number.isFinite(payload.ts);
 }
+
+// Retransmissão a partir de um IP próprio: o adsb.lol limita por IP e os da Cloudflare são partilhados.
+// O homeserver envia a resposta do adsb.lol por POST; o gateway guarda-a no KV (binding AIR_KV).
+const AIR_PUSH_PATH = "/v1/air/push";
+const AIR_KV_KEY = "air:latest";
+const AIR_RELAY_MAX_AGE = 6 * 60 * 1000;
+const AIR_MAX_BYTES = 3_000_000;
+const AIR_SOURCE = "adsb.lol (ODbL)";
+
+async function sameSecret(given, expected) {
+  const digest = async value => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  const [a, b] = await Promise.all([digest(given), digest(expected)]);
+  return a.reduce((diff, byte, i) => diff | (byte ^ b[i]), 0) === 0;
+}
+
+async function handleAirPush(request, env, headers) {
+  if (!env.AIR_KV || !env.AIR_PUSH_TOKEN) return jsonResponse({ error: "Retransmissão não configurada" }, 503, headers);
+  const given = /^Bearer (.+)$/.exec(request.headers.get("Authorization") || "")?.[1] || "";
+  if (!(await sameSecret(given, env.AIR_PUSH_TOKEN))) return jsonResponse({ error: "Não autorizado" }, 401, headers);
+  let payload;
+  try {
+    payload = parseReadsbAircraft(await readBoundedBody(request, AIR_MAX_BYTES));
+  } catch {
+    payload = null;
+  }
+  if (!isValidAir(payload)) return jsonResponse({ error: "Dados inválidos" }, 400, headers);
+  await env.AIR_KV.put(AIR_KV_KEY, JSON.stringify(payload), { expirationTtl: 3600 });
+  return jsonResponse({ stored: payload.states.length, ts: payload.ts }, 200, headers);
+}
+
+/** Fornecedor que lê a última cópia retransmitida, só se ainda for recente. */
+function airRelayUpstream(env) {
+  return { source: AIR_SOURCE, run: async () => {
+    const payload = await env.AIR_KV.get(AIR_KV_KEY, "json");
+    if (!payload || Date.now() - payload.ts > AIR_RELAY_MAX_AGE) return { status: 404 };
+    return { payload };
+  } };
+}
 const LOCAL_ORIGINS = new Set(["http://localhost:8000", "http://127.0.0.1:8000"]);
 const COIN_IDS = ["bitcoin", "ethereum", "solana", "cardano", "ripple", "binancecoin"];
 /** Ids CoinPaprika (API pública sem chave; plano gratuito com limite mensal, por isso só como alternativa). */
@@ -836,6 +874,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
     headers.set("Access-Control-Max-Age", "86400");
     return new Response(null, { status: 204, headers });
   }
+  if (request.method === "POST" && url.pathname === AIR_PUSH_PATH) return handleAirPush(request, env, headers);
   if (request.method !== "GET") return jsonResponse({ error: "Método não permitido" }, 405, headers);
   if (url.pathname === "/v1/status") {
     return jsonResponse({ service: "dash-data-gateway", routes: ["/v1/crypto", ...Object.keys(NEWS_FEEDS), ...Object.keys(RSS_FEEDS).map(id => `/v1/feed-${id}`), "/v1/ttf", "/v1/agri", "/v1/euribor", "/v1/dams", "/v1/air", "/v1/markets", "/v1/indicators", ELECTRICITY_PATH] }, 200, headers);
@@ -862,6 +901,7 @@ export async function handleRequest(request, env = {}, ctx = {}) {
 
   const route = routeFor(url);
   if (!route) return jsonResponse({ error: "Rota não encontrada" }, 404, headers);
+  if (url.pathname === "/v1/air" && env.AIR_KV) route.upstreams = [airRelayUpstream(env), ...route.upstreams];
   return serveRoute(url, route, headers, ctx);
 }
 
