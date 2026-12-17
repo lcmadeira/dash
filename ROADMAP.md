@@ -388,6 +388,7 @@
 - ✅ Tráfego aéreo retransmitido pelo homeserver (`POST /v1/air/push`).
 - ✅ Páginas por tema (combustíveis, eletricidade, Euribor, feriados) e `sitemap.xml`.
 - ✅ Cabaz alimentar: o leitor de notícias passou a aceitar mais formas de título.
+- ✅ Euribor: a tendência passa a ser calculada (antes dizia sempre «Descida») e um prazo em falta fica marcado «BCE parcial».
 
 ### Próximas melhorias
 
