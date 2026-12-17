@@ -61,7 +61,7 @@ export function buildAtom(entries) {
     <title>${xml(e.title)}</title>
     <updated>${stamp(e.updated)}</updated>
     <link href="${SITE}${xml(e.anchor)}"/>
-    <summary>${xml(e.summary)}</summary>
+    <summary>${xml(e.summary)}</summary>${e.image ? `\n    <link rel="enclosure" type="image/png" href="${SITE}${xml(e.image)}"/>` : ""}
   </entry>`).join("\n");
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-PT">
