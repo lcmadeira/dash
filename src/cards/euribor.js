@@ -166,7 +166,8 @@ async function loadEuriborFromBCE(){
 
   const rates = SERIES.map((s, i) => {
     const rows = euriborRes[i];
-    if(!rows || rows.length < 2) return EURIBOR_FALLBACK.rates.find(r => r.term === s.term);
+    /* Prazo que falhou: fica o valor de referência, marcado como antigo (não é «live»). */
+    if(!rows || rows.length < 2) return { ...EURIBOR_FALLBACK.rates.find(r => r.term === s.term), stale: EURIBOR_FALLBACK.updated };
     const latest = rows[rows.length - 1];
     const prev   = rows[rows.length - 2];
     return {
@@ -200,6 +201,7 @@ async function loadEuriborFromBCE(){
     bceNext: EURIBOR_FALLBACK.bceNext,
     spreadBancario: EURIBOR_FALLBACK.spreadBancario,
     _source: "bce_live",
+    partial: rates.some(r => r.stale),
   };
 }
 
@@ -224,7 +226,7 @@ function renderEuribor(){
   if(!el||!base) return;
   const d=BDP_RATES?{...base,bce:{dep:BDP_RATES.dep,refin:BDP_RATES.refin,margLend:BDP_RATES.margLend??base.bce.margLend}}:base;
 
-  d.rates.forEach(r=>addToHistory(`euribor_${r.term.toLowerCase()}`,r.val));
+  d.rates.filter(r=>!r.stale).forEach(r=>addToHistory(`euribor_${r.term.toLowerCase()}`,r.val));
 
   const W=320,H=80,PAD={t:8,r:8,b:20,l:32};
   const cw=W-PAD.l-PAD.r,ch=H-PAD.t-PAD.b;
@@ -282,7 +284,9 @@ function renderEuribor(){
     : bce.date;
   const expColor=!showExpectations?"var(--b2)":bce.expectativa==="Corte"?"var(--green)":bce.expectativa==="Subida"?"var(--red)":"var(--amber)";
 
-  const sourceTag=d._source==="bce_live"
+  const sourceTag=d.partial
+    ?`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 BCE parcial \u00b7 ${window.nfr(d.updated)}</span>`
+    :d._source==="bce_live"
     ?`<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 6px">\u25CF BCE live \u00b7 ${window.nfr(d.updated)}</span>`
     :`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 EMMI est\u00e1tico \u00b7 ${window.nfr(d.updated)}</span>`;
 
@@ -299,7 +303,9 @@ function renderEuribor(){
         <div style="font-size:.74rem;color:var(--t3);font-weight:600">${window.nfr(r.term)}</div>
         <div style="font-family:var(--mono);font-size:.85rem;font-weight:700;
              color:var(--text);line-height:1.1;margin:2px 0">${window.nf(r.val, 3)}<span style="font-size:.74rem">%</span></div>
-        <div style="font-size:.74rem;color:${dCol}">${diff<0?"\u25bc":"\u25b2"}${window.nf(Math.abs(diff), 3)}pp</div>
+        ${r.stale
+          ?`<div style="font-size:.74rem;color:var(--amber)" title="O BCE não respondeu para este prazo">ref. ${window.nfr(r.stale)}</div>`
+          :`<div style="font-size:.74rem;color:${dCol}">${diff<0?"\u25bc":"\u25b2"}${window.nf(Math.abs(diff), 3)}pp</div>`}
         ${r.hipot?`<div style="font-size:.74rem;color:var(--t3);margin-top:1px">\uD83C\uDFE0 hipot.</div>`:""}
       </div>`;
     }).join("")}
@@ -389,7 +395,7 @@ function renderEuribor(){
           <div style="font-size:.74rem;color:var(--t3)">Euribor ${window.nfr(r.termFull)}</div>
           <div style="font-size:.75rem;font-weight:700;color:${r.color}">
             ${window.nf(r.val+sp.tipico, 3)}%</div>
-          <div style="font-size:.74rem;color:var(--t3)">TAN est.</div>
+          <div style="font-size:.74rem;color:var(--t3)">${r.stale?"TAN ref. antiga":"TAN est."}</div>
         </div>`).join("")}
     </div>
     <div style="font-size:.74rem;color:var(--t3);margin-top:4px">
@@ -437,13 +443,17 @@ async function initEuribor(force=false){
   try{
     console.log("📐 Euribor: a actualizar do BCE em background...");
     const live=await loadEuriborFromBCE();
-    EURIBOR_DATA=live;
-    lsSet(CK, live, {
-      source: "BCE · Euribor",
-      state: "live",
-      observedAt: live._observedAt,
-    });
-    if(ref) ref.textContent=live.updated+" \u25cf live";
+    /* Resposta incompleta: não se guarda (os outros cards leem a cache) e a última completa tem prioridade. */
+    const previous=live.partial?lsGet(CK):null;
+    EURIBOR_DATA=isValidEuriborData(previous)?previous:live;
+    if(!live.partial){
+      lsSet(CK, live, {
+        source: "BCE · Euribor",
+        state: "live",
+        observedAt: live._observedAt,
+      });
+    }
+    if(ref) ref.textContent=EURIBOR_DATA.updated+(EURIBOR_DATA.partial?" \u26a0 parcial":" \u25cf live");
     window.refreshCardStatusFromCache?.("euribor", CK);
     renderEuribor();
     console.log("\u2705 Euribor BCE actualizado:",live.updated);

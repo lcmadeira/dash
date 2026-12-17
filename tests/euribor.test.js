@@ -102,3 +102,29 @@ test("Euribor trend follows the last three months of the 6M rate", async () => {
   assert.equal(context.euriborTrend(hist([2.11, 2.2, 2.3, 2.1])).label, "▬ Estável");
   assert.equal(context.euriborTrend([]).label, "—");
 });
+
+test("a term the ECB fails to return is marked as old and nothing partial is cached", async () => {
+  const body = { innerHTML: "" };
+  let saved = null;
+  const rows = v => [{ period: "2026-09", value: v - 0.05 }, { period: "2026-10", value: v }];
+  const context = vm.createContext({
+    AbortSignal, URLSearchParams, Intl, PFX: "dash_", console: { log() {}, warn() {} }, location: { search: "" },
+    localStorage: { getItem: () => null }, document: { getElementById: id => (id === "euri-body" ? body : null) },
+    addToHistory() {}, lsGet: () => null, lsSet: key => { if (key === "euribor_live_v1") saved = key; },
+    dataApiUrl: route => `https://gateway.example/${route}`,
+    fetchJsonFirstOk: async url => {
+      if (url.endsWith("v1/euribor")) return { series: { "1M": rows(2.4), "3M": rows(2.6), "12M": rows(3.2) } };
+      throw new Error("offline");
+    },
+  });
+  context.window = context;
+  vm.runInContext(await readFile("src/config.js", "utf8"), context);
+  vm.runInContext(await readFile("src/cards/euribor.js", "utf8"), context);
+  await context.initEuribor(true);
+
+  assert.equal(saved, null);
+  assert.match(body.innerHTML, /BCE parcial/);
+  assert.match(body.innerHTML, /ref\. 17 Set 2026/);
+  assert.match(body.innerHTML, /TAN ref\. antiga/);
+  assert.doesNotMatch(body.innerHTML, /BCE live/);
+});
