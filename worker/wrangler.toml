@@ -9,3 +9,8 @@ enabled = true
 
 [vars]
 DASH_ORIGIN = "https://lcmadeira.github.io"
+
+# Retransmissão do tráfego aéreo (POST /v1/air/push). O segredo AIR_PUSH_TOKEN é posto com `wrangler secret put`.
+[[kv_namespaces]]
+binding = "AIR_KV"
+id = "a6d8661a4b524e2e8060631256c40b5b"
