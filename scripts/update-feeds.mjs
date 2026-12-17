@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /*
  * Gera data/feed.xml (novidades) e data/calendar.ics (prazos, BCE, Fed e feriados) para subscrever
- * fora do painel. Corre no fim de scripts/update-data.mjs, depois de os outros dados estarem escritos.
+ * fora do painel, e data/share/*.png (imagem de cada novidade). Corre no fim de scripts/update-data.mjs, depois de os outros dados estarem escritos.
  * As datas vêm das listas que o painel já usa (tax-calendar.js e economic-calendar.js).
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
 import { getJson } from "./lib/http-json.mjs";
 import { buildAtom, buildIcs, mergeEntries, newsItems } from "./lib/feeds.mjs";
+import { withShareImages } from "./lib/share-images.mjs";
 
 const root = path => new URL(`../${path}`, import.meta.url);
 const readText = path => readFile(root(path), "utf8").catch(() => "");
@@ -39,7 +41,9 @@ const items = newsItems({
   forecast: await readJson("data/fuel-forecast.json"),
 });
 const today = new Date().toISOString().slice(0, 10);
-const entries = mergeEntries(await readJson("data/feed-entries.json") || [], items, today);
+const entries = await withShareImages(mergeEntries(await readJson("data/feed-entries.json") || [], items, today), {
+  root: fileURLToPath(root("")), enabled: process.env.DASH_SHARE_IMAGES !== "off",
+});
 const feedChanged = [
   await writeIfChanged("data/feed-entries.json", `${JSON.stringify(entries, null, 2)}\n`),
   await writeIfChanged("data/feed.xml", buildAtom(entries)),
