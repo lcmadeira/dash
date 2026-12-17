@@ -8,6 +8,14 @@
     "image": "data/share/aforro-2026-12.6ebec47e.png"
   },
   {
+    "id": "agenda-2026-12-25",
+    "anchor": "#card-hol",
+    "title": "Feriado a 25 dez: Natal",
+    "summary": "Sexta-feira.",
+    "updated": "2026-12-17",
+    "image": "data/share/agenda-2026-12-25.05057eb6.png"
+  },
+  {
     "id": "barragens-2026-11",
     "anchor": "#card-dams",
     "title": "Barragens: 75 % de armazenamento",
@@ -24,12 +32,28 @@
     "image": "data/share/cabaz-2026-12-16.bbc77653.png"
   },
   {
+    "id": "casas-Q2-2026",
+    "anchor": "#card-imob",
+    "title": "Preço das casas: 2 264 €/m²",
+    "summary": "2.º Trimestre de 2026: +17,7 % num ano, valor mediano das vendas (INE).",
+    "updated": "2026-12-17",
+    "image": "data/share/casas-Q2-2026.504bcb9f.png"
+  },
+  {
     "id": "combustiveis-2026-12-21",
     "anchor": "#card-fuel",
     "title": "Combustíveis a 21 dez: gasóleo desce cerca de 5 cênt.",
     "summary": "Estimativa própria: gasóleo desce cerca de 5 cênt.; gasolina 95 desce cerca de 2 cênt.",
     "updated": "2026-12-17",
     "image": "data/share/combustiveis-2026-12-21.61efc615.png"
+  },
+  {
+    "id": "eletricidade-2026-12-18",
+    "anchor": "#card-elec",
+    "title": "Eletricidade a 18 dez: mais barata das 01:45 às 04:45",
+    "summary": "Preço grossista (OMIE): 0,134 €/kWh, contra 0,174 de média do dia. Só conta em tarifas indexadas.",
+    "updated": "2026-12-17",
+    "image": "data/share/eletricidade-2026-12-18.a45a56ae.png"
   },
   {
     "id": "euribor-2026-11",
@@ -40,11 +64,27 @@
     "image": "data/share/euribor-2026-11.b344550f.png"
   },
   {
+    "id": "euromilhoes-2026-12-15",
+    "anchor": "#card-lottery",
+    "title": "Euromilhões: 28 milhões € no próximo sorteio",
+    "summary": "Previsão do 1.º prémio. Chave de 15 dez: 11 19 25 43 50 + 2 6 (Santa Casa).",
+    "updated": "2026-12-17",
+    "image": "data/share/euromilhoes-2026-12-15.44963b53.png"
+  },
+  {
     "id": "inflacao-2026-11",
     "anchor": "#card-inf",
     "title": "Inflação em Portugal: 3,4 %",
     "summary": "Variação homóloga de nov 2026 (IHPC, Eurostat).",
     "updated": "2026-12-17",
     "image": "data/share/inflacao-2026-11.911962c5.png"
+  },
+  {
+    "id": "salario-2026-Q3",
+    "anchor": "#card-jobs",
+    "title": "Salário médio: 1 696 €",
+    "summary": "Remuneração bruta mensal no 3.º trimestre de 2026: +4,9 % num ano (INE).",
+    "updated": "2026-12-17",
+    "image": "data/share/salario-2026-Q3.d8dc0021.png"
   }
 ]

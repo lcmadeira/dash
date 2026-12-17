@@ -15,6 +15,14 @@
     <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/aforro-2026-12.6ebec47e.png"/>
   </entry>
   <entry>
+    <id>https://lcmadeira.github.io/dash/#agenda-2026-12-25</id>
+    <title>Feriado a 25 dez: Natal</title>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-hol"/>
+    <summary>Sexta-feira.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/agenda-2026-12-25.05057eb6.png"/>
+  </entry>
+  <entry>
     <id>https://lcmadeira.github.io/dash/#barragens-2026-11</id>
     <title>Barragens: 75 % de armazenamento</title>
     <updated>2026-12-17T00:00:00Z</updated>
@@ -31,12 +39,28 @@
     <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/cabaz-2026-12-16.bbc77653.png"/>
   </entry>
   <entry>
+    <id>https://lcmadeira.github.io/dash/#casas-Q2-2026</id>
+    <title>Preço das casas: 2 264 €/m²</title>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-imob"/>
+    <summary>2.º Trimestre de 2026: +17,7 % num ano, valor mediano das vendas (INE).</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/casas-Q2-2026.504bcb9f.png"/>
+  </entry>
+  <entry>
     <id>https://lcmadeira.github.io/dash/#combustiveis-2026-12-21</id>
     <title>Combustíveis a 21 dez: gasóleo desce cerca de 5 cênt.</title>
     <updated>2026-12-17T00:00:00Z</updated>
     <link href="https://lcmadeira.github.io/dash/#card-fuel"/>
     <summary>Estimativa própria: gasóleo desce cerca de 5 cênt.; gasolina 95 desce cerca de 2 cênt.</summary>
     <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/combustiveis-2026-12-21.61efc615.png"/>
+  </entry>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-18</id>
+    <title>Eletricidade a 18 dez: mais barata das 01:45 às 04:45</title>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-elec"/>
+    <summary>Preço grossista (OMIE): 0,134 €/kWh, contra 0,174 de média do dia. Só conta em tarifas indexadas.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/eletricidade-2026-12-18.a45a56ae.png"/>
   </entry>
   <entry>
     <id>https://lcmadeira.github.io/dash/#euribor-2026-11</id>
@@ -47,11 +71,27 @@
     <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/euribor-2026-11.b344550f.png"/>
   </entry>
   <entry>
+    <id>https://lcmadeira.github.io/dash/#euromilhoes-2026-12-15</id>
+    <title>Euromilhões: 28 milhões € no próximo sorteio</title>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-lottery"/>
+    <summary>Previsão do 1.º prémio. Chave de 15 dez: 11 19 25 43 50 + 2 6 (Santa Casa).</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/euromilhoes-2026-12-15.44963b53.png"/>
+  </entry>
+  <entry>
     <id>https://lcmadeira.github.io/dash/#inflacao-2026-11</id>
     <title>Inflação em Portugal: 3,4 %</title>
     <updated>2026-12-17T00:00:00Z</updated>
     <link href="https://lcmadeira.github.io/dash/#card-inf"/>
     <summary>Variação homóloga de nov 2026 (IHPC, Eurostat).</summary>
     <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/inflacao-2026-11.911962c5.png"/>
+  </entry>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#salario-2026-Q3</id>
+    <title>Salário médio: 1 696 €</title>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-jobs"/>
+    <summary>Remuneração bruta mensal no 3.º trimestre de 2026: +4,9 % num ano (INE).</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/salario-2026-Q3.d8dc0021.png"/>
   </entry>
 </feed>

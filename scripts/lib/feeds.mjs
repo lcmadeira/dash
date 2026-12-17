@@ -49,7 +49,11 @@ export function mergeEntries(previous, current, today) {
     const old = byId.get(item.id);
     if (!old || old.title !== item.title || old.summary !== item.summary) byId.set(item.id, { ...item, updated: today });
   }
-  return [...byId.values()].sort((a, b) => b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id)).slice(0, 40);
+  const newest = (a, b) => b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id);
+  const live = new Set(current.map(item => item.id));
+  const all = [...byId.values()];
+  const history = all.filter(e => !live.has(e.id)).sort(newest).slice(0, Math.max(0, 40 - live.size));
+  return [...all.filter(e => live.has(e.id)), ...history].sort(newest);
 }
 
 const xml = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
@@ -79,10 +83,24 @@ ${items}
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const monthLabel = period => `${MONTHS[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}`;
 const num = (value, digits) => value.toFixed(digits).replace(".", ",");
+const thousands = value => String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, " ");
+const percent = value => `${value >= 0 ? "+" : ""}${num(value, 1)} %`;
+const dayLabel = date => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
+const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+
+/** O que vem primeiro a partir de `today`: um feriado ou um prazo fiscal (no mesmo dia, o prazo). */
+export function nextAgenda(deadlines, holidays, today) {
+  const events = [
+    ...deadlines.map(d => ({ date: d.date, kind: "Prazo", title: d.title, anchor: "#card-tax", summary: `${d.tag}. ${d.detail}` })),
+    ...holidays.map(h => ({ date: h.date, kind: "Feriado", title: h.localName, anchor: "#card-hol",
+      summary: `${WEEKDAYS[new Date(`${h.date}T12:00:00Z`).getUTCDay()]}.` })),
+  ].filter(e => e.date >= today);
+  return events.sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
 const change = cents => Math.abs(cents) < 0.5 ? "sem mexida relevante" : `${cents > 0 ? "sobe" : "desce"} cerca de ${Math.max(1, Math.round(Math.abs(cents)))} cênt.`;
 
 /** Novidades a partir dos dados disponíveis; uma fonte em falta não dá entrada. */
-export function newsItems({ cabaz, euribor, dams, inflation, aforro, forecast }) {
+export function newsItems({ cabaz, euribor, dams, inflation, aforro, forecast, electricity, lottery, imob, wages, agenda }) {
   const items = [];
   const [before, last] = (cabaz?.entries || []).slice(-2);
   if (before && last) {
@@ -108,6 +126,30 @@ export function newsItems({ cabaz, euribor, dams, inflation, aforro, forecast })
   if (f) {
     items.push({ id: `combustiveis-${f.week}`, anchor: "#card-fuel", title: `Combustíveis a ${Number(f.week.slice(8))} ${MONTHS[Number(f.week.slice(5, 7)) - 1]}: gasóleo ${change(f.diesel)}`,
       summary: `Estimativa própria: gasóleo ${change(f.diesel)}; gasolina 95 ${change(f.gasoline95)}`.replace(/\.?$/, ".") });
+  }
+  const block = electricity?.block;
+  if (block) {
+    items.push({ id: `eletricidade-${electricity.date}`, anchor: "#card-elec", title: `Eletricidade a ${dayLabel(electricity.date)}: mais barata das ${block.from} às ${block.to}`,
+      summary: `Preço grossista (OMIE): ${num(block.price / 1000, 3)} €/kWh, contra ${num(block.dayMean / 1000, 3)} de média do dia. Só conta em tarifas indexadas.` });
+  }
+  const euro = lottery?.euromilhoes;
+  if (Number.isFinite(euro?.jackpot)) {
+    items.push({ id: `euromilhoes-${euro.date}`, anchor: "#card-lottery", title: `Euromilhões: ${num(euro.jackpot / 1e6, 0)} milhões € no próximo sorteio`,
+      summary: `Previsão do 1.º prémio. Chave de ${dayLabel(euro.date)}: ${euro.numbers.join(" ")} + ${euro.extras.join(" ")} (Santa Casa).` });
+  }
+  const house = imob?.latest;
+  if (house) {
+    items.push({ id: `casas-${house.period.replace(" ", "-")}`, anchor: "#card-imob", title: `Preço das casas: ${thousands(house.price)} €/m²`,
+      summary: `${house.periodFull}: ${percent(house.chgYoY)} num ano, valor mediano das vendas (INE).` });
+  }
+  const pay = wages?.latest;
+  if (pay) {
+    const [year, quarter] = pay.q.split("-Q");
+    items.push({ id: `salario-${pay.q}`, anchor: "#card-jobs", title: `Salário médio: ${thousands(pay.total)} €`,
+      summary: `Remuneração bruta mensal no ${quarter}.º trimestre de ${year}: ${percent(pay.yoy)} num ano (INE).` });
+  }
+  if (agenda) {
+    items.push({ id: `agenda-${agenda.date}`, anchor: agenda.anchor, title: `${agenda.kind} a ${dayLabel(agenda.date)}: ${agenda.title}`, summary: agenda.summary });
   }
   return items;
 }
