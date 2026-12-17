@@ -186,6 +186,16 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 	.briefing-updated{color:var(--t3);font: .66rem var(--mono)}
 	.briefing-changes{margin-top:10px;padding:10px 12px;border:1px solid var(--b);border-left:2px solid var(--blue);border-radius:var(--rs);background:var(--surface);color:var(--t2);font-size:.74rem;line-height:1.5}
 	.briefing-changes ul{margin:5px 0 0;padding-left:18px}.briefing-changes li+li{margin-top:3px}.briefing-changes a{color:var(--blue)}
+	/* «O meu perfil» (src/cards/profile.js) */
+	.profile-body form{display:flex;flex-direction:column;gap:8px}
+	.profile-body fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;border:1px solid var(--b);border-radius:var(--rs);margin:0;padding:8px 10px;min-width:0}
+	.profile-body legend{color:var(--t3);font-size:.7rem;text-transform:uppercase;padding:0 4px}
+	.profile-body label{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--t2)}
+	.profile-body input,.profile-body select{width:100%;box-sizing:border-box;background:var(--card);color:var(--text);border:1px solid var(--b2);border-radius:var(--rs);padding:5px 7px;font-size:.8rem}
+	.profile-body button{align-self:flex-start;background:none;color:var(--t2);border:1px solid var(--b2);border-radius:var(--rs);padding:4px 9px;cursor:pointer;font-size:.72rem}
+	.profile-body form>span{color:var(--t3);font-size:.68rem}
+	.profile-results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+	.profile-results li{display:flex;flex-direction:column;gap:2px}.profile-results small{color:var(--t3);font-size:.68rem;line-height:1.45}
 	/* «A seguir» (src/cards/ahead.js) */
 	.briefing-ahead{margin-top:10px}.briefing-ahead h3{margin:0 0 6px;font-size:.8rem;color:var(--t2)}
 	.ahead-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}

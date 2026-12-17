@@ -344,6 +344,7 @@
     bindCostOfLivingCalculator();
     updateCostOfLivingCalculator();
     window.renderAhead?.();
+    window.renderProfile?.();
   }
 
   function bindBriefingNavigation() {
