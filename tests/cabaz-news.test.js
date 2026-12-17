@@ -108,3 +108,15 @@ test("reads the value when the headline starts with the Christmas basket and omi
   const found = parseCabazNews(`<rss>${item(`${title} - Record`)}${item(`${title} - JM Madeira`)}</rss>`, [["2026-12-02", 253.44]]);
   assert.deepEqual(found.map(f => [f.date, f.value, f.sources]), [["2026-12-09", 255.84, 2]]);
 });
+
+test("reads 'fica em' and similar verbs, so both 16-12 headlines count as sources", () => {
+  const titles = [
+    "Cabaz de Natal cai pela 2.ª semana e cabaz alimentar desce para 254,78 euros - Jornal Económico",
+    "Cabaz de Natal desce pela segunda semana e cabaz alimentar fica em 254,78 euros - pressnet.pt",
+  ];
+  const found = parseCabazNews(rss(titles.map(t => item(t, "Wed, 16 Dec 2026 10:00:00 GMT"))), [["2026-12-09", 255.84]]);
+  assert.deepEqual(found.map(f => [f.date, f.value, f.sources]), [["2026-12-16", 254.78, 2]]);
+  for (const verb of ["fica-se pelos", "fixa-se em", "passa a custar", "custa agora"])
+    assert.equal(valueFromTitle(`Cabaz alimentar ${verb} 254,78 euros - Jornal`), 254.78, verb);
+  assert.equal(valueFromTitle("Cabaz alimentar estável e cabaz de Natal fica em 254,78 euros - Jornal"), null);
+});
