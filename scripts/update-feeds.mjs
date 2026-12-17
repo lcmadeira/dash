@@ -8,7 +8,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { getJson } from "./lib/http-json.mjs";
-import { buildAtom, buildIcs, mergeEntries, newsItems } from "./lib/feeds.mjs";
+import { buildAtom, buildIcs, mergeEntries, newsItems, nextAgenda } from "./lib/feeds.mjs";
 import { withShareImages } from "./lib/share-images.mjs";
 
 const root = path => new URL(`../${path}`, import.meta.url);
@@ -33,14 +33,47 @@ const inflation = await optional("Inflação", async () => {
   return Number.isFinite(data.value[index]) ? { period, value: data.value[index] } : null;
 });
 
+const today = new Date().toISOString().slice(0, 10);
+/* Prazos, reuniões e feriados: para as novidades e para o calendário. */
+async function pageGlobals(path) {
+  const window = {};
+  vm.runInNewContext(await readFile(root(path), "utf8"), { window, document: {}, Intl });
+  return window;
+}
+const { TAX_DEADLINES } = await pageGlobals("src/cards/tax-calendar.js");
+const { ECB_MEETING_DATES, FOMC_MEETING_DATES } = await pageGlobals("src/widgets/economic-calendar.js");
+const year = Number(today.slice(0, 4));
+const holidays = await optional("Feriados", async () => {
+  const all = [];
+  for (const y of [year, year + 1]) {
+    const list = await getJson(`https://date.nager.at/api/v3/PublicHolidays/${y}/PT`, { timeoutMs: 45000 });
+    all.push(...list.filter(h => h.global !== false && (!h.types || h.types.includes("Public"))));
+  }
+  return all;
+});
+/* Amanhã é publicado à tarde; até lá fica o de hoje. */
+const { aheadHelpers } = await pageGlobals("src/cards/ahead.js");
+const lisbonDay = offset => new Date(Date.now() + offset * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
+const electricity = await optional("Eletricidade", async () => {
+  for (const date of [lisbonDay(1), lisbonDay(0)]) {
+    const day = await getJson(`https://dash-data-gateway.luiscarlosmadeira.workers.dev/v1/electricity?date=${date}`, { timeoutMs: 45000 });
+    const block = aheadHelpers.cheapestBlock(day.periods);
+    if (block) return { date, block };
+  }
+  return null;
+});
+
 const items = newsItems({
-  euribor, inflation,
+  euribor, inflation, electricity,
+  lottery: await readJson("data/lottery.json"),
+  imob: await readJson("data/imob.json"),
+  wages: await readJson("data/salarios.json"),
+  agenda: nextAgenda(TAX_DEADLINES, holidays || [], lisbonDay(0)),
   cabaz: await readJson("data/cabaz.json"),
   dams: await readJson("data/dams.json"),
   aforro: await readJson("data/aforro.json"),
   forecast: await readJson("data/fuel-forecast.json"),
 });
-const today = new Date().toISOString().slice(0, 10);
 const entries = await withShareImages(mergeEntries(await readJson("data/feed-entries.json") || [], items, today), {
   root: fileURLToPath(root("")), enabled: process.env.DASH_SHARE_IMAGES !== "off",
 });
@@ -49,26 +82,12 @@ const feedChanged = [
   await writeIfChanged("data/feed.xml", buildAtom(entries)),
 ].some(Boolean);
 
-/* Calendário: do início do ano corrente em diante. Sem os feriados não se escreve (ficaria incompleto). */
-async function pageGlobals(path) {
-  const window = {};
-  vm.runInNewContext(await readFile(root(path), "utf8"), { window, document: {} });
-  return window;
-}
-const { TAX_DEADLINES } = await pageGlobals("src/cards/tax-calendar.js");
-const { ECB_MEETING_DATES, FOMC_MEETING_DATES } = await pageGlobals("src/widgets/economic-calendar.js");
-const year = Number(today.slice(0, 4));
-const holidays = [];
-for (const y of [year, year + 1]) {
-  const list = await getJson(`https://date.nager.at/api/v3/PublicHolidays/${y}/PT`, { timeoutMs: 45000 });
-  holidays.push(...list.filter(h => h.global !== false && (!h.types || h.types.includes("Public"))));
-}
 const events = [
   ...TAX_DEADLINES.map(d => ({ date: d.date, title: `${d.tag}: ${d.title}`, detail: d.detail, url: d.url, alarmDays: 2 })),
   ...ECB_MEETING_DATES.map(date => ({ date, title: "BCE decide as taxas de juro" })),
   ...FOMC_MEETING_DATES.map(date => ({ date, title: "Fed decide as taxas de juro" })),
-  ...holidays.map(h => ({ date: h.date, title: `Feriado: ${h.localName}` })),
+  ...(holidays || []).map(h => ({ date: h.date, title: `Feriado: ${h.localName}` })),
 ].filter(e => e.date >= `${year}-01-01`);
-const calendarChanged = await writeIfChanged("data/calendar.ics", buildIcs(events));
+const calendarChanged = holidays ? await writeIfChanged("data/calendar.ics", buildIcs(events)) : false;
 
 console.log(`Feed ${feedChanged ? "atualizado" : "sem alterações"} (${entries.length} entradas); calendário ${calendarChanged ? "atualizado" : "sem alterações"} (${events.length} eventos).`);

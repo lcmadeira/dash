@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildAtom, buildIcs, foldLine, mergeEntries, newsItems } from "../scripts/lib/feeds.mjs";
+import { buildAtom, buildIcs, foldLine, mergeEntries, newsItems, nextAgenda } from "../scripts/lib/feeds.mjs";
 
 const events = [
   { date: "2027-05-31", title: "IMI: 1.ª prestação; ou pagamento, único", detail: "Linha um\nLinha dois", alarmDays: 2 },
@@ -43,4 +43,34 @@ test("news items come from whatever data exists, and the Atom text is escaped", 
   const atom = buildAtom([{ ...items[0], title: "A <b> & c", updated: "2026-12-17" }]);
   assert.match(atom, /<title>A &lt;b&gt; &amp; c<\/title>/);
   assert.match(atom, /<updated>2026-12-17T00:00:00Z<\/updated>/);
+});
+
+test("electricity, lottery, houses, wages and the next date become news", () => {
+  const items = newsItems({
+    electricity: { date: "2026-12-18", block: { from: "11:00", to: "14:00", price: 123.4, dayMean: 150 } },
+    lottery: { euromilhoes: { date: "2026-12-15", jackpot: 28000000, numbers: [11, 19], extras: [2, 6] } },
+    imob: { latest: { period: "Q2 2026", periodFull: "2.º Trimestre de 2026", price: 2264, chgYoY: 17.7 } },
+    wages: { latest: { q: "2026-Q3", total: 1696, yoy: -4.9 } },
+    agenda: nextAgenda([{ date: "2027-02-28", tag: "IRS", title: "Faturas", detail: "Até fevereiro." }],
+      [{ date: "2026-12-08", localName: "Passado" }, { date: "2026-12-25", localName: "Natal" }], "2026-12-17"),
+  });
+  assert.deepEqual(items.map(i => i.title), [
+    "Eletricidade a 18 dez: mais barata das 11:00 às 14:00",
+    "Euromilhões: 28 milhões € no próximo sorteio",
+    "Preço das casas: 2 264 €/m²",
+    "Salário médio: 1 696 €",
+    "Feriado a 25 dez: Natal",
+  ]);
+  assert.match(items[0].summary, /0,123 €\/kWh, contra 0,150/);
+  assert.match(items[3].summary, /3\.º trimestre de 2026: -4,9 %/);
+  assert.equal(items[4].summary, "Sexta-feira.");
+  assert.deepEqual(items.map(i => i.id), ["eletricidade-2026-12-18", "euromilhoes-2026-12-15", "casas-Q2-2026", "salario-2026-Q3", "agenda-2026-12-25"]);
+});
+
+test("a current entry never drops out of the capped history", () => {
+  const slow = { id: "salario-2026-Q3", title: "s", summary: "x" };
+  const daily = Array.from({ length: 45 }, (_, n) => ({ id: `eletricidade-${n}`, title: "e", summary: "x", updated: "2027-01-01" }));
+  const merged = mergeEntries([{ ...slow, updated: "2026-10-01" }, ...daily], [slow], "2027-02-01");
+  assert.equal(merged.length, 40);
+  assert.equal(merged.find(e => e.id === slow.id).updated, "2026-10-01");
 });
