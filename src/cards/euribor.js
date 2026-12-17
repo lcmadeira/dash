@@ -206,6 +206,18 @@ async function loadEuriborFromBCE(){
 /* ══════════════════════════════════════════════════════════════
    renderEuribor — le EURIBOR_DATA (live ou fallback)
    ══════════════════════════════════════════════════════════════ */
+/** Tendência recente da Euribor a 6 meses: último mês face a três meses antes.
+    `hist`: [mês, 3M, 6M, 12M], do mais recente para o mais antigo. */
+function euriborTrend(hist){
+  const rows=(hist||[]).filter(row=>Number.isFinite(row?.[2])).slice(0,4);
+  if(rows.length<2) return {label:"\u2014",color:"var(--t3)",note:"sem histórico"};
+  const before=rows[rows.length-1];
+  const change=rows[0][2]-before[2];
+  const note=`6M face a ${before[0]}`;
+  if(Math.abs(change)<0.05) return {label:"\u25ac Estável",color:"var(--t3)",note};
+  return change>0?{label:"\u25b2 Subida",color:"var(--red)",note}:{label:"\u25bc Descida",color:"var(--green)",note};
+}
+
 function renderEuribor(){
   const base=EURIBOR_DATA;
   const el=document.getElementById("euri-body");
@@ -260,6 +272,7 @@ function renderEuribor(){
   const quedaPP=(peakVal-r12.val).toFixed(3);
   const sp=d.spreadBancario;
   const bce=d.bceNext;
+  const trend=euriborTrend(d.hist);
   const nextMeeting=nextEcbMeeting();
   /* As expectativas de mercado são estáticas: só valem enquanto a reunião a que se referem for a próxima. */
   const staticMeeting=parsePtDate(bce.date);
@@ -316,8 +329,8 @@ function renderEuribor(){
     <div style="background:var(--b)"></div>
     <div style="padding:7px 10px;text-align:center">
       <div style="font-size:.74rem;color:var(--t3);text-transform:uppercase;margin-bottom:2px">Tend\u00eancia</div>
-      <div style="font-family:var(--mono);font-size:1rem;font-weight:700;color:var(--green)">\u25bc Descida</div>
-      <div style="font-size:.74rem;color:var(--t3)">desde Out 2023</div>
+      <div style="font-family:var(--mono);font-size:1rem;font-weight:700;color:${trend.color}">${trend.label}</div>
+      <div style="font-size:.74rem;color:var(--t3)">${window.nfr(trend.note)}</div>
     </div>
   </div>
   <div style="background:var(--b2);border-radius:8px;padding:8px 10px;margin-bottom:8px;
@@ -463,6 +476,7 @@ function isValidEuriborData(data){
 
 
 
+window.euriborTrend = euriborTrend;
 window.initEuribor = initEuribor;
 window.parseBdpRates = parseBdpRates;
 window.nextEcbMeeting = nextEcbMeeting;

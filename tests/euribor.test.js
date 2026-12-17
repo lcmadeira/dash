@@ -90,3 +90,15 @@ test("ECB meeting block uses the official calendar and the static expectations o
   assert.equal(context.nextEcbMeeting("2026-11-20"), "2026-12-17");
   assert.equal(context.nextEcbMeeting("2026-10-29"), "2026-10-29");
 });
+
+test("Euribor trend follows the last three months of the 6M rate", async () => {
+  const context = vm.createContext({ console: { log() {}, warn() {} } });
+  context.window = context;
+  vm.runInContext(await readFile("src/cards/euribor.js", "utf8"), context);
+  const hist = values => values.map((value, i) => [`m${i}`, 0, value, 0]);
+  assert.equal(context.euriborTrend(hist([3.03, 2.97, 2.92, 2.71, 2.0])).label, "▲ Subida");
+  assert.equal(context.euriborTrend(hist([3.03, 2.97, 2.92, 2.71])).note, "6M face a m3");
+  assert.equal(context.euriborTrend(hist([2.1, 2.2, 2.3, 2.4])).label, "▼ Descida");
+  assert.equal(context.euriborTrend(hist([2.11, 2.2, 2.3, 2.1])).label, "▬ Estável");
+  assert.equal(context.euriborTrend([]).label, "—");
+});
