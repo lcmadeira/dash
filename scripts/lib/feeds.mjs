@@ -107,7 +107,7 @@ export function newsItems({ cabaz, euribor, dams, inflation, aforro, forecast })
   const f = forecast?.forecast;
   if (f) {
     items.push({ id: `combustiveis-${f.week}`, anchor: "#card-fuel", title: `Combustíveis a ${Number(f.week.slice(8))} ${MONTHS[Number(f.week.slice(5, 7)) - 1]}: gasóleo ${change(f.diesel)}`,
-      summary: `Estimativa própria: gasóleo ${change(f.diesel)}; gasolina 95 ${change(f.gasoline95)}.` });
+      summary: `Estimativa própria: gasóleo ${change(f.diesel)}; gasolina 95 ${change(f.gasoline95)}`.replace(/\.?$/, ".") });
   }
   return items;
 }

@@ -37,7 +37,9 @@ test("news items come from whatever data exists, and the Atom text is escaped", 
   });
   assert.deepEqual(items.map(i => i.id), ["cabaz-2026-12-16", "euribor-2026-11", "combustiveis-2026-12-21"]);
   assert.match(items[0].summary, /Menos 1,06 €/);
-  assert.match(items[2].summary, /gasóleo desce cerca de 5 cênt\.; gasolina 95 sem mexida relevante/);
+  assert.match(items[2].summary, /gasóleo desce cerca de 5 cênt\.; gasolina 95 sem mexida relevante\.$/);
+  const both = newsItems({ forecast: { forecast: { week: "2026-12-21", diesel: -5, gasoline95: -2 } } });
+  assert.match(both[0].summary, /cerca de 2 cênt\.$/); // um só ponto depois da abreviatura
   const atom = buildAtom([{ ...items[0], title: "A <b> & c", updated: "2026-12-17" }]);
   assert.match(atom, /<title>A &lt;b&gt; &amp; c<\/title>/);
   assert.match(atom, /<updated>2026-12-17T00:00:00Z<\/updated>/);
