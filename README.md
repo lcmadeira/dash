@@ -1,6 +1,6 @@
 # Portugal hoje
 
-«Portugal hoje» é uma só página com os números do dia a dia em Portugal, a economia, os mercados e o contexto global, útil a quem a visita, com fonte e data em cada dado e partilhável card a card. É um dashboard single-page que funciona sem backend próprio e usa um gateway serverless para um conjunto limitado de fontes. Mantém cache local (`localStorage`) com TTL por tipo; envelopes inválidos ou com datas futuras são ignorados.
+«Portugal hoje» reúne numa só página (mais quatro páginas curtas por tema, para a pesquisa) os números do dia a dia em Portugal, a economia, os mercados e o contexto global, útil a quem a visita, com fonte e data em cada dado e partilhável card a card. É um dashboard single-page que funciona sem backend próprio e usa um gateway serverless para um conjunto limitado de fontes. Mantém cache local (`localStorage`) com TTL por tipo; envelopes inválidos ou com datas futuras são ignorados.
 
 ## O que inclui
 
@@ -138,12 +138,12 @@ Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demas
 | `data/fuel-forecast.json` | `scripts/update-fuel-forecast.mjs` + `scripts/lib/fuel-forecast.mjs` | Estimativa própria: futuros de gasóleo e gasolina e EUR/USD (Yahoo Finance); acerto medido com a API Aberta. Direção certa em 92 % (gasóleo) e 84 % (gasolina) de 62 semanas testadas contra o Weekly Oil Bulletin da Comissão Europeia; não prevê mexidas no ISP | quinta a segunda |
 | `data/feed.xml`, `data/calendar.ics`, `data/feed-entries.json` | `scripts/update-feeds.mjs` + `scripts/lib/feeds.mjs` | Feed Atom das novidades e calendário com prazos fiscais, BCE, Fed e feriados, para subscrever fora do painel. Corre depois dos outros atualizadores | quando há mudanças |
 | `data/salarios.json` | `scripts/update-wages.mjs` + `scripts/lib/ine-wages.mjs` | INE, remuneração bruta mensal média por trabalhador | trimestral |
-| `combustiveis/`, `luz/`, `euribor/`, `feriados/`, `sitemap.xml` | `scripts/update-pages.mjs` + `scripts/lib/pages.mjs` | Páginas por tema (API Aberta, gateway, date.nager.at). O cron tem de as incluir no commit, além de `data/` | a cada corrida, se mudarem |
+| `combustiveis/`, `luz/`, `euribor/`, `feriados/`, `sitemap.xml` | `scripts/update-pages.mjs` + `scripts/lib/pages.mjs` | Páginas por tema (API Aberta, gateway, date.nager.at). O cron inclui-as no commit, além de `data/` | a cada corrida, se mudarem |
 
 - Cada atualizador só reescreve o ficheiro quando os dados mudam e uma falha não impede os outros.
 - **Barragens:** enquanto `data/dams.json` tiver o boletim do mês anterior, o SNIRH não é contactado (`scripts/lib/dams-period.mjs`). O SNIRH tem cortes frequentes.
 - **Cabaz:** são lidos os títulos que nomeiam a DECO, os que começam por "Cabaz alimentar sobe/desce…" e os que dizem "cabaz alimentar … sobe/desce para NNN,NN euros" em qualquer ponto (os cabazes da Madeira e dos Açores ficam de fora nesta última forma). Um valor semanal só é aceite se ≥2 jornais derem o mesmo valor sem empate, ou se a variação anunciada num título bater certo, ao cêntimo, com a semana anterior conhecida, ou, quando os títulos não trazem o valor, se ≥2 jornais anunciarem a mesma variação sobre a semana anterior conhecida; uma semana em falta pode ser calculada pela variação da seguinte; saltos > 15 € são rejeitados.
-- **Execução:** cron diário em duas máquinas do mantenedor, com o mesmo script `~/scripts/dash-update-dams.sh`: no portátil às 10:20 e às 21:30, e no homeserver às 11:00 (desde 10/12/2026; costuma estar desligado ao fim de semana). O script usa uma cópia própria do repositório em `~/.local/share/dash-dams-repo`, corre `node scripts/update-data.mjs` e faz commit/push de `data/` para a `main` só quando há alterações (registo em `~/.local/state/dash-update-dams.log`). Para acrescentar uma fonte nova basta juntá-la à lista em `scripts/update-data.mjs`.
+- **Execução:** cron diário em duas máquinas do mantenedor, com o mesmo script `~/scripts/dash-update-dams.sh`: no portátil às 10:20 e às 21:30, e no homeserver às 11:00 (desde 10/12/2026; costuma estar desligado ao fim de semana). O script usa uma cópia própria do repositório em `~/.local/share/dash-dams-repo`, corre `node scripts/update-data.mjs` e faz commit/push de `data/`, das páginas por tema (`combustiveis/`, `luz/`, `euribor/`, `feriados/`) e de `sitemap.xml` para a `main` só quando há alterações (registo em `~/.local/state/dash-update-dams.log`). Para acrescentar uma fonte nova basta juntá-la à lista em `scripts/update-data.mjs`.
 - Manualmente: `node scripts/update-data.mjs` (ou um dos scripts individuais) e fazer commit dos ficheiros de `data/` alterados.
 
 ### Cache e consola do browser
@@ -244,6 +244,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 - `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: ver «Manutenção anual»; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
 - `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, `fuel-forecast.json`, `feed.xml`, `calendar.ics`, gerados por `scripts/update-data.mjs` (não editar à mão, exceto para corrigir)
 - `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `bump-asset-versions.py`, verificações da publicação e do gateway, smoke test em browser
+- `combustiveis/`, `luz/`, `euribor/`, `feriados/` e `sitemap.xml` — páginas por tema geradas por `scripts/update-pages.mjs` (não editar à mão)
 - `worker/` — gateway Cloudflare (rotas, validação, cache na edge, contingência stale); `worker/wrangler.toml` com `DASH_ORIGIN`
 - `dev_server.py` — servidor de desenvolvimento com proxy CORS local
 - `tests/` — testes Node (`npm test`) e Python do servidor de desenvolvimento; `tests/fixtures/` com respostas reais de fontes (INE, Eurostat, Tesouro dos EUA, SNIRH, Google News)
