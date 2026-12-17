@@ -111,20 +111,20 @@
     "url": "https://www.jogossantacasa.pt/web/SCCartazResult/euroMilhoes"
   },
   "totoloto": {
-    "draw": "099/2026",
-    "date": "2026-12-12",
-    "weekday": "sábado",
+    "draw": "100/2026",
+    "date": "2026-12-16",
+    "weekday": "quarta-feira",
     "numbers": [
-      13,
-      18,
-      21,
-      34,
-      35
+      2,
+      24,
+      38,
+      40,
+      43
     ],
     "extras": [
-      7
+      12
     ],
-    "jackpot": 1800000,
+    "jackpot": 2000000,
     "prizes": [
       {
         "tier": "1.º Prémio",
@@ -144,28 +144,28 @@
         "tier": "3.º Prémio",
         "match": "4 Números",
         "winnersPT": null,
-        "winners": 119,
-        "amount": 429.76
+        "winners": 61,
+        "amount": 672.2
       },
       {
         "tier": "4.º Prémio",
         "match": "3 Números",
         "winnersPT": null,
-        "winners": 5995,
-        "amount": 4.73
+        "winners": 3786,
+        "amount": 6.01
       },
       {
         "tier": "5.º Prémio",
         "match": "2 Números",
         "winnersPT": null,
-        "winners": 81950,
-        "amount": 2.08
+        "winners": 56803,
+        "amount": 2.4
       },
       {
         "tier": "Nº da Sorte",
         "match": "Nº da Sorte",
         "winnersPT": null,
-        "winners": 156414,
+        "winners": 51978,
         "amount": null,
         "note": "Reembolso do valor da aposta de Totoloto"
       }
@@ -175,6 +175,6 @@
   "_meta": {
     "source": "Santa Casa · Jogos Santa Casa",
     "state": "live",
-    "observedAt": 1797364800000
+    "observedAt": 1797451200000
   }
 }
