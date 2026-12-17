@@ -45,13 +45,13 @@ export function valueFromTitle(title) {
 }
 
 /**
- * Valor dito logo a seguir a "cabaz alimentar … sobe para", mesmo sem nomear a DECO e a meio do
+ * Valor dito logo a seguir a "cabaz alimentar … sobe para" (ou "fica em", "custa agora"…), mesmo sem nomear a DECO e a meio do
  * título ("Cabaz de Natal recua, mas cabaz alimentar essencial sobe para 255,84 euros").
  * Os cabazes regionais (Madeira, Açores) são outros e ficam de fora.
  */
 function directValueFromTitle(title) {
   if (/\b(Madeira|Açores)\b/i.test(stripOutlet(title))) return null;
-  const m = /cabaz alimentar(?:\s+(?!cabaz\b)[\p{L}-]+){0,3}?\s+(?:sobe|desce|volta|aumenta|baixa|recua|cai)\s+para\s+(?:os\s+)?(\d{3}),(\d{2})\s*(?:euros|€)/iu.exec(title);
+  const m = /cabaz alimentar(?:\s+(?!cabaz\b)[\p{L}-]+){0,3}?\s+(?:(?:sobe|desce|volta|aumenta|baixa|recua|cai)\s+para|fica(?:-se)?\s+(?:em|nos|pelos)|fixa-se\s+(?:em|nos)|passa\s+a\s+custar|custa\s+agora)\s+(?:os\s+)?(\d{3}),(\d{2})\s*(?:euros|€)/iu.exec(title);
   const value = m ? Number(`${m[1]}.${m[2]}`) : NaN;
   return value >= MIN_VALUE && value <= MAX_VALUE ? value : null;
 }
