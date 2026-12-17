@@ -343,6 +343,7 @@
     bindFuelAlert();
     bindCostOfLivingCalculator();
     updateCostOfLivingCalculator();
+    window.renderAhead?.();
   }
 
   function bindBriefingNavigation() {
