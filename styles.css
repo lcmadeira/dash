@@ -176,6 +176,7 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 	.briefing-heading p{margin:4px 0 0;color:var(--t3);font-size:.74rem;line-height:1.5}
 	.briefing-heading-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
 	.briefing-preferences{color:var(--t3);font-size:.74rem}
+	.briefing-subscribe .briefing-preference-options{width:min(280px,80vw)}.briefing-subscribe a{color:var(--blue)}.briefing-subscribe span{line-height:1.45;font-size:.68rem}
 	.briefing-preferences summary{cursor:pointer;color:var(--t2);padding:3px 8px;border:1px solid var(--b2);border-radius:var(--rs);list-style:none}
 	.briefing-preferences summary::-webkit-details-marker{display:none}
 	.briefing-preferences[open] summary{color:var(--text);border-color:var(--accent)}

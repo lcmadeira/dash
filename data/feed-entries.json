@@ -1,0 +1,44 @@
+[
+  {
+    "id": "aforro-2026-12",
+    "anchor": "#card-aforro",
+    "title": "Certificados de Aforro: 2,500 %",
+    "summary": "Taxa base de dez 2026 (IGCP).",
+    "updated": "2026-12-17"
+  },
+  {
+    "id": "barragens-2026-11",
+    "anchor": "#card-dams",
+    "title": "Barragens: 75 % de armazenamento",
+    "summary": "Boletim de nov 2026; a média é 67,1 % (SNIRH).",
+    "updated": "2026-12-17"
+  },
+  {
+    "id": "cabaz-2026-12-16",
+    "anchor": "#card-cabaz",
+    "title": "Cabaz alimentar: 254,78 €",
+    "summary": "Menos 1,06 € do que na semana anterior (DECO PROteste).",
+    "updated": "2026-12-17"
+  },
+  {
+    "id": "combustiveis-2026-12-21",
+    "anchor": "#card-fuel",
+    "title": "Combustíveis a 21 dez: gasóleo desce cerca de 5 cênt.",
+    "summary": "Estimativa própria: gasóleo desce cerca de 5 cênt.; gasolina 95 desce cerca de 2 cênt..",
+    "updated": "2026-12-17"
+  },
+  {
+    "id": "euribor-2026-11",
+    "anchor": "#card-euribor",
+    "title": "Euribor 6 meses: 3,033 %",
+    "summary": "Média de nov 2026 (BCE).",
+    "updated": "2026-12-17"
+  },
+  {
+    "id": "inflacao-2026-11",
+    "anchor": "#card-inf",
+    "title": "Inflação em Portugal: 3,4 %",
+    "summary": "Variação homóloga de nov 2026 (IHPC, Eurostat).",
+    "updated": "2026-12-17"
+  }
+]

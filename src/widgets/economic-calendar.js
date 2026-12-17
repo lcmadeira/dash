@@ -31,6 +31,8 @@ const BCE_DATES_2026= ["2026-01-30","2026-03-05","2026-04-17","2026-06-04","2026
 const BCE_DATES_2027= ["2027-02-04","2027-03-18","2027-04-29","2027-06-10","2027-07-22","2027-09-09","2027-10-28","2027-12-16"];
 /* Partilhadas com o card da Euribor (próxima reunião do BCE). */
 window.ECB_MEETING_DATES = [...BCE_DATES_2025, ...BCE_DATES_2026, ...BCE_DATES_2027];
+/* Lida também pelo gerador do calendário (scripts/update-feeds.mjs). */
+window.FOMC_MEETING_DATES = [...FOMC_DATES_2025, ...FOMC_DATES_2026, ...FOMC_DATES_2027];
 
 /* AAAA-MM-DD em hora local (toISOString usa UTC e recua um dia na hora de verão). */
 function ymdLocal(d){

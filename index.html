@@ -42,9 +42,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261217-2"/>
+<link rel="stylesheet" href="styles.css?v=20261217-3"/>
 <!-- [html-validate-disable require-sri] -->
 <link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="alternate" type="application/atom+xml" title="Portugal hoje · o que mudou" href="./data/feed.xml"/>
 <!-- [html-validate-enable require-sri] -->
 <meta name="theme-color" content="#0C0E13"/>
 </head>
@@ -448,6 +449,15 @@
     <div><h2 id="briefingTitle">Resumo do dia</h2><p>Resumo dos cards, com fonte e data.</p></div>
     <div class="briefing-heading-r">
       <span class="briefing-updated" id="briefingUpdated">A partir da cache disponível</span>
+      <details class="briefing-preferences briefing-subscribe">
+        <summary title="Receber prazos e novidades fora do painel">🔔 Subscrever</summary>
+        <div class="briefing-preference-options">
+          <a href="data/calendar.ics">📅 Calendário (.ics)</a>
+          <span>Prazos fiscais, BCE, Fed e feriados. No Google Calendar: «Outros calendários» → «A partir de URL», e cole o endereço desta ligação.</span>
+          <a href="data/feed.xml">📰 Novidades (feed Atom)</a>
+          <span>Cabaz, Euribor, barragens, inflação, aforro e combustíveis. Cole o endereço num leitor de feeds.</span>
+        </div>
+      </details>
       <details class="briefing-preferences">
         <summary aria-label="Escolher indicadores do resumo" title="Escolher indicadores do resumo">⚙ Indicadores</summary>
         <div class="briefing-preference-options" role="group" aria-label="Indicadores visíveis no resumo">
@@ -1180,7 +1190,7 @@
  <script src="src/cards/psi20.js?v=20261123-26"></script>
  <script src="src/cards/geopolitics.js?v=20261126-4"></script>
  <script src="src/cards/gas-markets.js?v=20261123-26"></script>
- <script src="src/widgets/economic-calendar.js?v=20261127-31"></script>
+ <script src="src/widgets/economic-calendar.js?v=20261217-3"></script>
  <script src="src/export-data.js?v=20261216-5" integrity="sha384-8QYFicgB7YhLB/Vx9OaPtn4Rr5b72bo2Cc9W76+xL6XD8JNzvSQkdinc9nGseyZN"></script>
  <!-- Atualizar a versão para invalidar caches após alterações nestes scripts clássicos. -->
  <script src="src/widgets/market-clock.js?v=20261013-5"></script>
