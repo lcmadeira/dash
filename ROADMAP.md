@@ -384,10 +384,10 @@
 
 - ✅ Bloco no «Resumo do dia»: luz de amanhã, previsão dos combustíveis de segunda e agenda de 7 dias.
 - ✅ Calendário (`calendar.ics`) e feed (`feed.xml`) para subscrever fora do painel.
+- ✅ «O meu perfil»: prestação da casa, combustível e Certificados de Aforro, só no browser.
 
 ### Próximas melhorias
 
-- [ ] «O meu perfil»: prestação da casa, combustível e Certificados de Aforro, só no browser.
 
 - [ ] Cotações PSI: selecionar uma fonte estável e confirmar por escrito a licença de exibição pública antes de ativar preços dinâmicos.
 - [ ] Push em background: desenhar e operar agendamento, subscrições e gestão de chaves VAPID; as notificações atuais dependem da página aberta.
