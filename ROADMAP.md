@@ -380,7 +380,14 @@
 - ✅ Pedidos de Agricultura, TTF, Recessão, Inflação, Cripto, Geopolítica e Notícias passam pelos helpers partilhados; no máximo dois pedidos simultâneos por proxy e backoff para falhas `401`/`403`, `408`, `429`, `5xx` e de rede, persistente durante a sessão da tab. Testes cobrem autorização e pedidos concorrentes.
 - ✅ Corrigidos os índices das colunas Open/High/Low/Close/Volume no fallback CSV de Stooq do card agrícola.
 
+### 17/12/2026 — «A seguir»
+
+- ✅ Bloco no «Resumo do dia»: luz de amanhã, previsão dos combustíveis de segunda e agenda de 7 dias.
+
 ### Próximas melhorias
+
+- [ ] Calendário (`calendar.ics`) e feed (`feed.xml`) para subscrever fora do painel.
+- [ ] «O meu perfil»: prestação da casa, combustível e Certificados de Aforro, só no browser.
 
 - [ ] Cotações PSI: selecionar uma fonte estável e confirmar por escrito a licença de exibição pública antes de ativar preços dinâmicos.
 - [ ] Push em background: desenhar e operar agendamento, subscrições e gestão de chaves VAPID; as notificações atuais dependem da página aberta.

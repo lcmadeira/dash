@@ -185,6 +185,13 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 	.briefing-updated{color:var(--t3);font: .66rem var(--mono)}
 	.briefing-changes{margin-top:10px;padding:10px 12px;border:1px solid var(--b);border-left:2px solid var(--blue);border-radius:var(--rs);background:var(--surface);color:var(--t2);font-size:.74rem;line-height:1.5}
 	.briefing-changes ul{margin:5px 0 0;padding-left:18px}.briefing-changes li+li{margin-top:3px}.briefing-changes a{color:var(--blue)}
+	/* «A seguir» (src/cards/ahead.js) */
+	.briefing-ahead{margin-top:10px}.briefing-ahead h3{margin:0 0 6px;font-size:.8rem;color:var(--t2)}
+	.ahead-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+	.ahead-item{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--b);border-left:2px solid var(--accent);border-radius:var(--rs);background:var(--surface);color:var(--text);text-decoration:none;font-size:.78rem}
+	.ahead-item b{font-size:.7rem;color:var(--t3);text-transform:uppercase}.ahead-item small{color:var(--t3);font-size:.68rem;line-height:1.45}
+	.ahead-agenda{list-style:none;margin:8px 0 0;padding:0;font-size:.76rem;line-height:1.6}
+	.ahead-agenda li{display:grid;grid-template-columns:96px 1fr;gap:10px;color:var(--t3)}.ahead-agenda li>span{grid-column:1/-1}.ahead-agenda time{font-family:var(--mono);font-size:.68rem}.ahead-agenda a{color:var(--t2);text-decoration:none}
 	.briefing-history{margin:9px 0;padding:10px 12px;border:1px solid var(--b);border-radius:var(--rs);background:var(--surface);color:var(--t3);font-size:.74rem;line-height:1.55}
 	.briefing-history strong{color:var(--t2)}.briefing-history ul{margin:4px 0 0;padding-left:17px}.briefing-history li+li{margin-top:2px}
 	.briefing-offline-snapshot{grid-column:1/-1;padding:10px;border:1px solid var(--accent);border-radius:var(--rs);background:var(--surface);color:var(--t2)}
