@@ -3,7 +3,7 @@
 /* ══════════════════════════════════════════════════════════════
    EURIBOR — API BCE automatica (data-api.ecb.europa.eu)
    CORS nativo · sem chave · sem proxy
-   Fallback: dados estaticos EMMI se API inacessivel
+   Fallback: médias mensais do BCE guardadas em src/config.js se a API estiver inacessível
 
    Series BCE utilizadas (médias mensais):
      1M  -> FM/M.U2.EUR.RT.MM.EURIBOR1MD_.HSTA
@@ -14,7 +14,7 @@
    As taxas-chave do BCE vêm do Banco de Portugal (refreshBdpRates).
    ══════════════════════════════════════════════════════════════ */
 
-/* Dados estaticos EMMI como fallback (ja centralizados em src/config.js) */
+/* Médias mensais do BCE como fallback (já centralizadas em src/config.js) */
 
 /* Estado global — preenchido pela API ou pelo fallback */
 let EURIBOR_DATA=null;
@@ -288,7 +288,7 @@ function renderEuribor(){
     ?`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 BCE parcial \u00b7 ${window.nfr(d.updated)}</span>`
     :d._source==="bce_live"
     ?`<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 6px">\u25CF BCE live \u00b7 ${window.nfr(d.updated)}</span>`
-    :`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 EMMI est\u00e1tico \u00b7 ${window.nfr(d.updated)}</span>`;
+    :`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 BCE \u00b7 m\u00e9dias mensais (ref. est\u00e1tica) \u00b7 ${window.nfr(d.updated)}</span>`;
 
   const periodoGraf=d.hist.length>0
     ?`${d.hist[d.hist.length-1][0]} \u2192 ${d.hist[0][0]}`:"—";
@@ -401,14 +401,14 @@ function renderEuribor(){
     <div style="font-size:.74rem;color:var(--t3);margin-top:4px">
       ${d._source==="bce_live"
         ?`Fonte: BCE \u00b7 data-api.ecb.europa.eu \u00b7 ${d.updated} \u00b7 Spread: m\u00e9dia de mercado PT.`
-        :`Fonte: EMMI \u00b7 emmi-benchmarks.eu \u00b7 ${d.updated} \u00b7 Spread: m\u00e9dia de mercado PT.`}
+        :`Fonte: BCE \u00b7 m\u00e9dias mensais \u00b7 ${d.updated} \u00b7 Spread: m\u00e9dia de mercado PT.`}
       N\u00e3o constitui proposta comercial.
     </div>
   </div>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
-   initEuribor — ponto de entrada: cache → API BCE → fallback EMMI
+   initEuribor — ponto de entrada: cache → API BCE → fallback estático
    ══════════════════════════════════════════════════════════════ */
 async function initEuribor(force=false){
   const CK="euribor_live_v1";
@@ -435,7 +435,7 @@ async function initEuribor(force=false){
   renderEuribor();
 
   if(!isBceEuriborLiveEnabled()){
-    console.log("📐 Euribor: fallback EMMI (BCE live desativado)");
+    console.log("📐 Euribor: fallback estático (BCE live desativado)");
     return;
   }
 
@@ -459,7 +459,7 @@ async function initEuribor(force=false){
     console.log("\u2705 Euribor BCE actualizado:",live.updated);
   }catch(e){
     /* Fallback ja esta visivel - apenas registar o aviso */
-    console.warn("\u26a0\ufe0f Euribor BCE indisponivel, a usar EMMI:",e.message);
+    console.warn("\u26a0\ufe0f Euribor BCE indisponivel, a usar o fallback estático:",e.message);
   }
 }
 

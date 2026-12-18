@@ -124,7 +124,8 @@ test("a term the ECB fails to return is marked as old and nothing partial is cac
 
   assert.equal(saved, null);
   assert.match(body.innerHTML, /BCE parcial/);
-  assert.match(body.innerHTML, /ref\. Nov 2026/);
+  const updated = vm.runInContext("EURIBOR_FALLBACK.updated", context);
+  assert.ok(body.innerHTML.includes(`ref. ${updated}`));
   assert.match(body.innerHTML, /TAN ref\. antiga/);
   assert.doesNotMatch(body.innerHTML, /BCE live/);
 });

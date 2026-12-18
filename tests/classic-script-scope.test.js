@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
-import "./nf-context.js";
+import { nf } from "./nf-context.js";
 
 function createBrowserContext() {
   const sandbox = {
@@ -932,8 +932,9 @@ test("Euribor card ignores an incomplete cache and renders the configured fallba
   vm.runInContext(await readFile("src/cards/euribor.js", "utf8"), context);
   await context.initEuribor();
 
-  assert.match(body.innerHTML, /EMMI estático/);
-  assert.match(body.innerHTML, /2,787/);
+  const fallback = vm.runInContext("EURIBOR_FALLBACK", context);
+  assert.match(body.innerHTML, /BCE · médias mensais \(ref\. estática\)/);
+  assert.ok(body.innerHTML.includes(nf(fallback.rates.find(r => r.term === "3M").val, 3)));
   assert.doesNotMatch(body.innerHTML, /NaN|undefined/);
 });
 
