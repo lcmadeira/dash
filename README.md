@@ -204,6 +204,10 @@ Dados fora do gateway e de `data/` continuam dependentes dos fornecedores e, em 
 | Prazos fiscais de 2028 | `TAX_DEADLINES` em `src/cards/tax-calendar.js` | dezembro de 2027 |
 | Reuniões Fed e BCE de 2028 | `src/widgets/economic-calendar.js` e `cal` em `STATIC_REFERENCE_POLICY` | dezembro de 2027 |
 
+## Manutenção mensal
+
+Os valores de reserva da Euribor e do IHPC (`EURIBOR_FALLBACK`, `INFLATION_FALLBACK` e as datas em `STATIC_REFERENCE_POLICY` de `src/config.js`) são gerados: `node scripts/update-fallbacks.mjs` (`--dry-run` só mostra) lê as médias mensais do BCE no gateway e o IHPC no Eurostat e reescreve apenas os blocos marcados `// <auto:…>`. Depois: `python3 scripts/bump-asset-versions.py AAAAMMDD-N`, `npm test` e uma pull request. Ficam à mão as taxas BCE de reserva, `bceNext` (reunião seguinte e nota), `peak` e `spreadBancario`; as taxas BCE em direto vêm do Banco de Portugal.
+
 ## Roadmap
 
 Ver `ROADMAP.md`.
