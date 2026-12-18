@@ -1,5 +1,13 @@
 [
   {
+    "id": "combustiveis-2026-12-21",
+    "anchor": "#card-fuel",
+    "title": "Combustíveis a 21 dez: gasóleo desce cerca de 4 cênt.",
+    "summary": "Estimativa própria: gasóleo desce cerca de 4 cênt.; gasolina 95 desce cerca de 1 cênt.",
+    "updated": "2026-12-18",
+    "image": "data/share/combustiveis-2026-12-21.1fef009e.png"
+  },
+  {
     "id": "aforro-2026-12",
     "anchor": "#card-aforro",
     "title": "Certificados de Aforro: 2,500 %",
@@ -38,14 +46,6 @@
     "summary": "2.º Trimestre de 2026: +17,7 % num ano, valor mediano das vendas (INE).",
     "updated": "2026-12-17",
     "image": "data/share/casas-Q2-2026.504bcb9f.png"
-  },
-  {
-    "id": "combustiveis-2026-12-21",
-    "anchor": "#card-fuel",
-    "title": "Combustíveis a 21 dez: gasóleo desce cerca de 5 cênt.",
-    "summary": "Estimativa própria: gasóleo desce cerca de 5 cênt.; gasolina 95 desce cerca de 2 cênt.",
-    "updated": "2026-12-17",
-    "image": "data/share/combustiveis-2026-12-21.61efc615.png"
   },
   {
     "id": "eletricidade-2026-12-18",
