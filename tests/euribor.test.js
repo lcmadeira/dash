@@ -124,7 +124,7 @@ test("a term the ECB fails to return is marked as old and nothing partial is cac
 
   assert.equal(saved, null);
   assert.match(body.innerHTML, /BCE parcial/);
-  assert.match(body.innerHTML, /ref\. 17 Set 2026/);
+  assert.match(body.innerHTML, /ref\. Nov 2026/);
   assert.match(body.innerHTML, /TAN ref\. antiga/);
   assert.doesNotMatch(body.innerHTML, /BCE live/);
 });
