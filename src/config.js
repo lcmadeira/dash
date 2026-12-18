@@ -12,8 +12,8 @@ const CFG = {
 
 /* Períodos de referência dos fallbacks; rever quando os valores abaixo forem atualizados. */
 const STATIC_REFERENCE_POLICY = {
-  euribor: { source: "EMMI", observedAt: "2026-09-17", maxAgeDays: 75 },
-  inf: { source: "INE/Eurostat · estimativa IHPC", observedAt: "2026-09-01", maxAgeDays: 120 },
+  euribor: { source: "BCE · médias mensais", observedAt: "2026-11-30", maxAgeDays: 75 },
+  inf: { source: "INE/Eurostat · IHPC", observedAt: "2026-11-30", maxAgeDays: 120 },
   imob: { source: "INE · preços da habitação", observedAt: "2025-09-30", maxAgeDays: 540 },
   agri: { source: "Referência agrícola", observedAt: "2026-03-01", maxAgeDays: 120 },
   rec: { source: "FRED · spread 10Y–2Y", observedAt: "2026-03-10", maxAgeDays: 45 },
@@ -59,29 +59,29 @@ const REF_DATE = {
 
 /* ── Euribor fallback (valores fixos quando API falha) ── */
 const EURIBOR_FALLBACK = {
-  updated: "17 Set 2026",
+  updated: "Nov 2026",
   rates: [
-    { term: "1M",  termFull: "1 Mês",    val: 2.460, prev: 2.221, color: "#22D3EE", hipot: false,
+    { term: "1M",  termFull: "1 Mês",    val: 2.471, prev: 2.436, color: "#22D3EE", hipot: false,
      desc: "Ref. produtos curtos, tesouraria" },
-    { term: "3M",  termFull: "3 Meses",  val: 2.682, prev: 2.513, color: "#3B82F6", hipot: true,
+    { term: "3M",  termFull: "3 Meses",  val: 2.787, prev: 2.635, color: "#3B82F6", hipot: true,
      desc: "Crédito habitação revisão trimestral" },
-    { term: "6M",  termFull: "6 Meses",  val: 2.946, prev: 2.713, color: "#8B5CF6", hipot: true,
+    { term: "6M",  termFull: "6 Meses",  val: 3.033, prev: 2.975, color: "#8B5CF6", hipot: true,
      desc: "Crédito habitação revisão semestral" },
-    { term: "12M", termFull: "12 Meses", val: 3.326, prev: 2.954, color: "#A855F7", hipot: true,
+    { term: "12M", termFull: "12 Meses", val: 3.314, prev: 3.239, color: "#A855F7", hipot: true,
      desc: "Crédito habitação revisão anual" },
   ],
   hist: [
-    ["Ago 26", 2.513, 2.713, 2.954], ["Jul 26", 2.425, 2.647, 2.855],
-    ["Jun 26", 2.339, 2.596, 2.798], ["Mai 26", 2.226, 2.536, 2.804],
-    ["Abr 26", 2.175, 2.454, 2.747], ["Mar 26", 2.138, 2.295, 2.552],
-    ["Fev 26", 2.503, 2.415, 2.350], ["Jan 26", 2.612, 2.534, 2.478],
+    ["Nov 26", 2.787, 3.033, 3.314], ["Out 26", 2.635, 2.975, 3.239],
+    ["Set 26", 2.635, 2.922, 3.247], ["Ago 26", 2.513, 2.713, 2.954],
+    ["Jul 26", 2.425, 2.647, 2.855], ["Jun 26", 2.339, 2.596, 2.798],
+    ["Mai 26", 2.226, 2.536, 2.804], ["Abr 26", 2.175, 2.454, 2.747],
   ],
-  bce: { dep: 2.50, refin: 2.65, margLend: 2.90 },
+  bce: { dep: 2.75, refin: 2.90, margLend: 3.15 },
   peak: { val: 4.160, date: "Out 2023" },
   bceNext: {
-    date: "29 Out 2026", expectativa: "Pausa / Dados-dependente",
-    probCorte: 10, probPausa: 55, probSubida: 35,
-    nota: "Mercados avaliam impacto dos preços de energia e inflação de serviços antes da reunião de Outubro."
+    date: "4 Fev 2027", expectativa: "Dados-dependente",
+    probCorte: 5, probPausa: 55, probSubida: 40,
+    nota: "Subida de 25 pb a 17-12-2026 (3.ª do ano); o BCE não se comprometeu com a trajetória."
   },
   spreadBancario: {
     min: 0.70, max: 1.50, tipico: 1.10,
@@ -199,12 +199,12 @@ const EU_INDICES = [
 
 /* ── Inflação fallback (estático se API falhar) ── */
 const INFLATION_FALLBACK = [
+  {m:"Nov 2026",pt:3.4,eu:3.7},
+  {m:"Out 2026",pt:3.9,eu:4.0},
   {m:"Set 2026",pt:3.6,eu:3.8},
   {m:"Ago 2026",pt:3.6,eu:3.2},
   {m:"Jul 2026",pt:3.6,eu:2.9},
   {m:"Jun 2026",pt:3.1,eu:2.8},
-  {m:"Mai 2026",pt:3.1,eu:3.2},
-  {m:"Abr 2026",pt:3.3,eu:3.0},
 ];
 
 const IPMA_WIND = ["", "Fraco", "Fraco a mod.", "Moderado", "Forte", "Muito forte"];

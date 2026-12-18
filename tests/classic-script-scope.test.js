@@ -933,7 +933,7 @@ test("Euribor card ignores an incomplete cache and renders the configured fallba
   await context.initEuribor();
 
   assert.match(body.innerHTML, /EMMI estático/);
-  assert.match(body.innerHTML, /2,682/);
+  assert.match(body.innerHTML, /2,787/);
   assert.doesNotMatch(body.innerHTML, /NaN|undefined/);
 });
 
