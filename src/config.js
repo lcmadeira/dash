@@ -10,7 +10,8 @@ const CFG = {
   DATA_API_BASE: "https://dash-data-gateway.luiscarlosmadeira.workers.dev"
 };
 
-/* Períodos de referência dos fallbacks; rever quando os valores abaixo forem atualizados. */
+/* Períodos de referência dos fallbacks; rever quando os valores abaixo forem atualizados.
+   `euribor` e `inf` são reescritos por scripts/update-fallbacks.mjs. */
 const STATIC_REFERENCE_POLICY = {
   euribor: { source: "BCE · médias mensais", observedAt: "2026-11-30", maxAgeDays: 75 },
   inf: { source: "INE/Eurostat · IHPC", observedAt: "2026-11-30", maxAgeDays: 120 },
@@ -57,9 +58,13 @@ const REF_DATE = {
   prevQuarter: `Q${quarterAnterior}/${anoQuarterAnterior}`
 };
 
-/* ── Euribor fallback (valores fixos quando API falha) ── */
+/* ── Euribor fallback (valores fixos quando API falha) ──
+   `updated`, `hist` e `val`/`prev` de `rates` são gerados por scripts/update-fallbacks.mjs;
+   o resto (bce, bceNext, peak, spreadBancario, cores) mantém-se à mão. ── */
 const EURIBOR_FALLBACK = {
+  // <auto:euribor-updated>
   updated: "Nov 2026",
+  // </auto:euribor-updated>
   rates: [
     { term: "1M",  termFull: "1 Mês",    val: 2.471, prev: 2.436, color: "#22D3EE", hipot: false,
      desc: "Ref. produtos curtos, tesouraria" },
@@ -71,10 +76,12 @@ const EURIBOR_FALLBACK = {
      desc: "Crédito habitação revisão anual" },
   ],
   hist: [
+    // <auto:euribor-hist>
     ["Nov 26", 2.787, 3.033, 3.314], ["Out 26", 2.635, 2.975, 3.239],
     ["Set 26", 2.635, 2.922, 3.247], ["Ago 26", 2.513, 2.713, 2.954],
-    ["Jul 26", 2.425, 2.647, 2.855], ["Jun 26", 2.339, 2.596, 2.798],
+    ["Jul 26", 2.425, 2.647, 2.855], ["Jun 26", 2.339, 2.595, 2.798],
     ["Mai 26", 2.226, 2.536, 2.804], ["Abr 26", 2.175, 2.454, 2.747],
+  // </auto:euribor-hist>
   ],
   bce: { dep: 2.75, refin: 2.90, margLend: 3.15 },
   peak: { val: 4.160, date: "Out 2023" },
@@ -199,12 +206,14 @@ const EU_INDICES = [
 
 /* ── Inflação fallback (estático se API falhar) ── */
 const INFLATION_FALLBACK = [
+  // <auto:inflation>
   {m:"Nov 2026",pt:3.4,eu:3.7},
   {m:"Out 2026",pt:3.9,eu:4.0},
   {m:"Set 2026",pt:3.6,eu:3.8},
   {m:"Ago 2026",pt:3.6,eu:3.2},
-  {m:"Jul 2026",pt:3.6,eu:2.9},
+  {m:"Jul 2026",pt:3.1,eu:3.0},
   {m:"Jun 2026",pt:3.1,eu:2.8},
+  // </auto:inflation>
 ];
 
 const IPMA_WIND = ["", "Fraco", "Fraco a mod.", "Moderado", "Forte", "Muito forte"];
