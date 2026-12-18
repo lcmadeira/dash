@@ -102,7 +102,7 @@
     euribor(ctx) {
       const c = ctx.read("euribor_live_v1");
       const at = num(c?.d?._observedAt) || c?.sourceTs;
-      return (c?.d?.rates || []).filter(r => num(r?.val) !== null).map(r => ({ indicator: `Euribor ${r.term}`, value: num(r.val), unit: "%", source: c.d._source === "bce_live" ? "BCE" : "referência (EMMI)", observedAt: at }));
+      return (c?.d?.rates || []).filter(r => num(r?.val) !== null).map(r => ({ indicator: `Euribor ${r.term}`, value: num(r.val), unit: "%", source: c.d._source === "bce_live" ? "BCE" : "referência (BCE, médias mensais)", observedAt: at }));
     },
 
     inf(ctx) {
