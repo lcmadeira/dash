@@ -249,7 +249,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 - `src/share.js` — botão «Partilhar» nos cards de dados (imagem 4:5 gerada com html2canvas-pro; lista `SHAREABLE`)
 - `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: ver «Manutenção anual»; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
 - `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, `fuel-forecast.json`, `feed.xml`, `calendar.ics`, `share/`, gerados por `scripts/update-data.mjs` (não editar à mão, exceto para corrigir)
-- `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `bump-asset-versions.py`, verificações da publicação e do gateway, smoke test em browser
+- `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `update-fallbacks.mjs` (valores de reserva da Euribor e do IHPC em `src/config.js`, à mão: ver «Manutenção mensal»), `bump-asset-versions.py`, verificações da publicação e do gateway, smoke test em browser
 - `combustiveis/`, `luz/`, `euribor/`, `feriados/` e `sitemap.xml` — páginas por tema geradas por `scripts/update-pages.mjs` (não editar à mão)
 - `worker/` — gateway Cloudflare (rotas, validação, cache na edge, contingência stale); `worker/wrangler.toml` com `DASH_ORIGIN`
 - `dev_server.py` — servidor de desenvolvimento com proxy CORS local

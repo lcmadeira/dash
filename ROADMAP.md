@@ -401,6 +401,8 @@
 - [ ] Telemóvel: rever os cards novos e a janela de partilha em largura de telemóvel, e experimentar o menu de partilha num aparelho.
 - [ ] Manutenção anual: calendário escolar 2027/28 (antes de julho de 2027), prazos fiscais e reuniões Fed/BCE de 2028 (antes de dezembro de 2027); ver o README.
 - [ ] Início de janeiro de 2027: confirmar que o boletim de dezembro das barragens entrou.
+- [ ] Depois de 23-12-2026: confirmar que o card Euribor mostra 2,75 % com «BdP» (taxas-chave vindas do Banco de Portugal).
+- [ ] Depois da reunião do BCE de 4-2-2027: correr `node scripts/update-fallbacks.mjs` e rever à mão `bce` e `bceNext` em `EURIBOR_FALLBACK` (ver «Manutenção mensal» no README).
 - [ ] Modo claro/escuro (ver 3.1).
 - A separação de JavaScript em ES Modules continua opcional; ver secção **7. Melhorias Técnicas**.
 
@@ -547,7 +549,13 @@
 - ✅ Partilhar um card como imagem; captura com `html2canvas-pro` (#92, #94, #95: o Brave escondia o botão pela classe `share-btn`).
 - ✅ Códigos do tempo do IPMA corrigidos: o 9 (chuva ou aguaceiros) aparecia como «Neve» (#93).
 
+### 18/12/2026 — Valores de reserva depois da subida do BCE
+
+- ✅ O BCE subiu as três taxas diretoras em 25 pb a 17-12 (depósito 2,75 %, refinanciamento 2,90 %, cedência marginal 3,15 %, em vigor a 23-12). Valores de reserva da Euribor (médias do BCE até novembro, taxas BCE, reunião de 4-2-2027) e do IHPC (outubro e novembro) atualizados (#111); o selo da Euribor já dizia «antigo» desde 01-12.
+- ✅ O CI da `main` ficou vermelho depois da #111: um teste esperava o rótulo antigo do fallback (#112). Os testes da Euribor passam a ler `EURIBOR_FALLBACK` em vez de valores escritos à mão, e o fallback deixa de se chamar «EMMI» (#113).
+- ✅ `scripts/update-fallbacks.mjs`: gera os valores de reserva da Euribor e do IHPC a partir do gateway e do Eurostat, só nos blocos `// <auto:…>` de `src/config.js` (#114). Corrigiu o IHPC de reserva de julho (3,6/2,9 → 3,1/3,0).
+
 ---
 
-**Última atualização**: 16 de Dezembro de 2026
+**Última atualização**: 18 de Dezembro de 2026
 **Mantido por**: LCMadeira
