@@ -68,3 +68,46 @@ test("lottery card expects a result from 12:00 Lisbon on the day after the draw"
   assert.equal(at("totoloto", "2026-07-02T11:00:00Z"), "2026-07-01"); // 12:00 em Lisboa (verão)
   assert.equal(at("outro", "2026-12-21T09:38:00Z"), null);
 });
+
+async function lotteryContext(stored = null) {
+  const context = vm.createContext({ Date, Math, Intl, JSON, String, Number, Object, Array, Set, console });
+  context.window = context;
+  context.localStorage = { getItem: key => (key === "dashBets" ? stored : null), setItem() {} };
+  vm.runInContext(await readFile("src/cards/lottery.js", "utf8"), context);
+  return context;
+}
+
+test("lottery bet accepts only a complete, valid key", async () => {
+  const { parseBet } = await lotteryContext();
+  assert.deepEqual(plain(parseBet("euromilhoes", "50, 11 19 43 25 + 6 2")), { bet: { numbers: [11, 19, 25, 43, 50], extras: [2, 6] } });
+  assert.deepEqual(plain(parseBet("totoloto", "1 2 3 4 49+13")).bet.extras, [13]);
+  for (const text of ["11 11 25 43 50 + 2 6", "11 19 25 43 51 + 2 6", "11 19 25 43 50 + 2", "11 19 25 43 50", ""]) {
+    assert.ok(parseBet("euromilhoes", text).error, text);
+  }
+  assert.ok(parseBet("totoloto", "1 2 3 4 50 + 1").error);
+});
+
+test("lottery bet finds the prize tier of the draw", async () => {
+  const { betResult } = await lotteryContext();
+  const euro = parseResult(await fixture("euromilhoes"));
+  const three = betResult("euromilhoes", { numbers: [11, 19, 25, 1, 3], extras: [2, 1] }, euro);
+  assert.deepEqual([three.hits, three.extraHits, three.prizes[0].match], [3, 1, "3 Números + 1 Estrela"]);
+  assert.equal(betResult("euromilhoes", { numbers: [1, 3, 4, 5, 7], extras: [1, 3] }, euro).prizes.length, 0);
+  const toto = parseResult(await fixture("totoloto"));
+  const misses = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11].filter(n => !toto.numbers.includes(n)).slice(0, 5);
+  const lucky = betResult("totoloto", { numbers: misses, extras: [7] }, toto);
+  assert.deepEqual(plain(lucky.prizes.map(p => p.match)), ["Nº da Sorte"]);
+  const both = betResult("totoloto", { numbers: [...toto.numbers.slice(0, 3), ...misses.slice(0, 2)], extras: [7] }, toto);
+  assert.deepEqual(plain(both.prizes.map(p => p.match)), ["3 Números", "Nº da Sorte"]);
+});
+
+test("lottery card marks the drawn numbers of the saved bet", async () => {
+  const context = await lotteryContext(JSON.stringify({ euromilhoes: { numbers: [1, 3, 11, 19, 25], extras: [2, 4] } }));
+  const body = { innerHTML: "" };
+  context.document = { getElementById: () => body };
+  context.lsGet = () => ({ euromilhoes: { numbers: [11, 19, 25, 43, 50], extras: [2, 6], date: "2026-12-15", prizes: [] } });
+  context.nf = v => String(v);
+  await context.loadLottery();
+  assert.equal(body.innerHTML.match(/lot-hit/g).length, 4);
+  assert.match(body.innerHTML, /A sua aposta: 3 números, 1 estrela → sem prémio/);
+});
