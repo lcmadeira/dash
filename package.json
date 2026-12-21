@@ -9,6 +9,7 @@
     "test": "node --test --test-reporter=spec tests/*.test.js",
     "check:published": "node scripts/check-published-site.mjs",
     "check:gateway": "node scripts/check-data-gateway.mjs",
+    "check:freshness": "node scripts/check-data-freshness.mjs",
     "lint:py": "ruff check dev_server.py tests/test_dev_server.py",
     "validate": "node ./node_modules/html-validate/bin/html-validate.js index.html"
   },
