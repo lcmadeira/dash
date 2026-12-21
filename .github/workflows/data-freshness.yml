@@ -1,0 +1,57 @@
+# Avisa quando um data/*.json fica para trás (cron das máquinas parado ou fonte em baixo).
+# Há no máximo um issue aberto com a etiqueta dados-atrasados; fecha-se quando tudo volta a estar em dia.
+name: Data freshness
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+  # Num PR só corre a verificação; não mexe em issues.
+  pull_request:
+    paths:
+      - .github/workflows/data-freshness.yml
+      - scripts/check-data-freshness.mjs
+      - scripts/lib/data-freshness.mjs
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-freshness
+
+jobs:
+  data-freshness:
+    name: Check data/ age
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check data files
+        id: check
+        run: |
+          status=0
+          node scripts/check-data-freshness.mjs --markdown "$RUNNER_TEMP/freshness.md" || status=$?
+          # Sem tabela escrita, o script rebentou: não é um atraso.
+          test -s "$RUNNER_TEMP/freshness.md"
+          echo "late=$status" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the issue
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATE: ${{ steps.check.outputs.late }}
+        run: |
+          gh label create dados-atrasados --color D93F0B --description "data/ fora da cadência esperada" --force
+          number=$(gh issue list --label dados-atrasados --state open --json number -q '.[0].number // empty')
+          if [ "$LATE" != "0" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$RUNNER_TEMP/freshness.md"
+            else
+              gh issue create --title "Dados do painel atrasados" --label dados-atrasados --body-file "$RUNNER_TEMP/freshness.md"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Tudo em dia."
+          fi

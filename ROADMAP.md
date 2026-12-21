@@ -559,6 +559,7 @@
 
 - ✅ O card avisa quando falta o resultado de um sorteio e passa a «Parcial»; o indicador de idade media só a hora da leitura (#116).
 - ✅ `update-lottery.yml`: ao sábado e ao domingo o GitHub Actions atualiza `data/lottery.json`, porque o portátil e o homeserver podem estar desligados (#117).
+- ✅ Vigia de frescura: `data-freshness.yml` abre um issue quando um `data/*.json` passa o limite da sua cadência.
 
 ---
 
