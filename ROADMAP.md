@@ -555,7 +555,12 @@
 - ✅ O CI da `main` ficou vermelho depois da #111: um teste esperava o rótulo antigo do fallback (#112). Os testes da Euribor passam a ler `EURIBOR_FALLBACK` em vez de valores escritos à mão, e o fallback deixa de se chamar «EMMI» (#113).
 - ✅ `scripts/update-fallbacks.mjs`: gera os valores de reserva da Euribor e do IHPC a partir do gateway e do Eurostat, só nos blocos `// <auto:…>` de `src/config.js` (#114). Corrigiu o IHPC de reserva de julho (3,6/2,9 → 3,1/3,0).
 
+### 21/12/2026 — Lotaria ao fim de semana
+
+- ✅ O card avisa quando falta o resultado de um sorteio e passa a «Parcial»; o indicador de idade media só a hora da leitura (#116).
+- ✅ `update-lottery.yml`: ao sábado e ao domingo o GitHub Actions atualiza `data/lottery.json`, porque o portátil e o homeserver podem estar desligados (#117).
+
 ---
 
-**Última atualização**: 18 de Dezembro de 2026
+**Última atualização**: 21 de Dezembro de 2026
 **Mantido por**: LCMadeira
