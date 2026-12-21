@@ -1,0 +1,45 @@
+# Resultados do Euromilhões e do Totoloto ao fim de semana: o cron do portátil e do homeserver
+# não corre quando estão desligados. No resto da semana é esse cron que atualiza data/.
+name: Update lottery results
+
+on:
+  schedule:
+    - cron: "30 9 * * 6,0"
+    - cron: "30 13 * * 6,0"
+  workflow_dispatch:
+  # Num PR só confirma que a Santa Casa responde aos servidores do GitHub; não publica.
+  pull_request:
+    paths:
+      - .github/workflows/update-lottery.yml
+      - scripts/update-lottery.mjs
+      - scripts/lib/santacasa-results.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-lottery
+
+jobs:
+  update-lottery:
+    name: Update data/lottery.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch results from Santa Casa
+        run: node scripts/update-lottery.mjs
+      - name: Show changes
+        run: git diff --stat -- data/lottery.json
+      - name: Commit and push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --quiet -- data/lottery.json; then exit 0; fi
+          git add data/lottery.json
+          git -c user.name="lcmadeira" -c user.email="lcmadeira@users.noreply.github.com" \
+            commit -m "Atualizar dados do painel (data/)"
+          git pull --rebase origin main
+          git push origin HEAD:main
