@@ -46,6 +46,80 @@
     return games.length ? games : null;
   }
 
+  /* «A minha aposta»: fica só neste browser. Sem campo `timestamp`, que a limpeza de cache de app.js apagaria. */
+  const BETS_KEY = "dashBets";
+  const RULES = { euromilhoes: { max: 50, extras: 2, extraMax: 12 }, totoloto: { max: 49, extras: 1, extraMax: 13 } };
+
+  /** Lê «11 19 25 43 50 + 2 6». Devolve { bet } ou { error }. */
+  function parseBet(gameId, text) {
+    const rule = RULES[gameId];
+    const parts = String(text ?? "").split("+");
+    const list = part => String(part ?? "").split(/[\s,;.-]+/).filter(Boolean).map(Number);
+    const numbers = list(parts[0]);
+    const extras = list(parts[1]);
+    const valid = (values, count, max) => values.length === count && new Set(values).size === count && values.every(n => Number.isInteger(n) && n >= 1 && n <= max);
+    if (!rule || parts.length !== 2 || !valid(numbers, 5, rule.max) || !valid(extras, rule.extras, rule.extraMax)) {
+      return { error: rule?.extras === 2 ? "Escreva 5 números (1–50) + 2 estrelas (1–12)." : "Escreva 5 números (1–49) + o Nº da Sorte (1–13)." };
+    }
+    const sort = values => values.sort((a, b) => a - b);
+    return { bet: { numbers: sort(numbers), extras: sort(extras) } };
+  }
+
+  /** Acertos da aposta no sorteio e os escalões que lhes correspondem (pelo texto de `match`). */
+  function betResult(gameId, bet, result) {
+    const hits = bet.numbers.filter(n => result.numbers.includes(n)).length;
+    const extraHits = bet.extras.filter(n => result.extras.includes(n)).length;
+    const numbers = `${hits} ${hits === 1 ? "Número" : "Números"}`;
+    let matches;
+    if (gameId === "euromilhoes") matches = [`${numbers} + ${extraHits} ${extraHits === 1 ? "Estrela" : "Estrelas"}`];
+    else if (hits === 5 && extraHits) matches = ["5 Números + Nº da Sorte"];
+    // No Totoloto o Nº da Sorte acumula com o prémio dos números.
+    else matches = [numbers, ...(extraHits ? ["Nº da Sorte"] : [])];
+    const table = Array.isArray(result.prizes) ? result.prizes : [];
+    return { hits, extraHits, prizes: matches.map(m => table.find(p => p.match === m)).filter(Boolean) };
+  }
+
+  function readBets() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BETS_KEY) || "{}");
+      return Object.fromEntries(Object.entries(raw).flatMap(([id, b]) => {
+        const { bet } = parseBet(id, `${b?.numbers?.join(" ")} + ${b?.extras?.join(" ")}`);
+        return bet ? [[id, bet]] : [];
+      }));
+    } catch { return {}; }
+  }
+
+  function writeBet(gameId, bet) {
+    const bets = readBets();
+    if (bet) bets[gameId] = bet; else delete bets[gameId];
+    try { localStorage.setItem(BETS_KEY, JSON.stringify(bets)); } catch { /* sem armazenamento */ }
+  }
+
+  function betOutcome(game, bet) {
+    const { hits, extraHits, prizes } = betResult(game.id, bet, game.result);
+    const extra = game.id === "euromilhoes"
+      ? `${extraHits} ${extraHits === 1 ? game.extra : game.extraPlural}`.toLowerCase()
+      : `${extraHits ? "com" : "sem"} Nº da Sorte`;
+    const value = p => Number.isFinite(p.amount) ? euros(p.amount) : p.note ? "reembolso da aposta" : "valor por apurar";
+    const prize = prizes.length ? prizes.map(p => `${p.tier}: ${value(p)}`).join(" · ") : "sem prémio";
+    return `A sua aposta: ${hits} ${hits === 1 ? "número" : "números"}, ${extra} → ${prize}`;
+  }
+
+  function betBlock(game, bet, open, error) {
+    const text = bet ? `${bet.numbers.join(" ")} + ${bet.extras.join(" ")}` : "";
+    return `<div class="lot-mine">
+        ${bet ? `<p class="lot-outcome">${esc(betOutcome(game, bet))}</p>` : ""}
+        <details${open ? " open" : ""}><summary>A minha aposta</summary>
+          <form data-game="${game.id}">
+            <input name="bet" value="${text}" inputmode="text" autocomplete="off" aria-label="A minha aposta no ${game.name}" placeholder="${game.id === "euromilhoes" ? "11 19 25 43 50 + 2 6" : "2 24 38 40 43 + 12"}">
+            <button type="submit">Guardar</button>
+            <button type="button" data-clear="${game.id}">Apagar</button>
+          </form>
+          ${error ? `<p class="lot-late" role="alert">${esc(error)}</p>` : `<small>Fica guardada só neste browser.</small>`}
+        </details>
+      </div>`;
+  }
+
   function readAny(key) {
     try { return JSON.parse(localStorage.getItem((window.PFX || "") + key) || "null")?.d ?? null; } catch { return null; }
   }
@@ -58,10 +132,11 @@
     return prizes.length ? `<details class="lot-prizes"><summary>Prémios</summary><table><thead>${head}</thead><tbody>${body}</tbody></table></details>` : "";
   }
 
-  function gameBlock(game) {
+  function gameBlock(game, bet, open, error) {
     const r = game.result;
-    const balls = r.numbers.map(n => `<span class="lot-ball">${int(n)}</span>`).join("");
-    const extras = r.extras.map(n => `<span class="lot-ball lot-extra">${int(n)}</span>`).join("");
+    const hit = (values, n) => values?.includes(n) ? " lot-hit" : "";
+    const balls = r.numbers.map(n => `<span class="lot-ball${hit(bet?.numbers, n)}">${int(n)}</span>`).join("");
+    const extras = r.extras.map(n => `<span class="lot-ball lot-extra${hit(bet?.extras, n)}">${int(n)}</span>`).join("");
     const label = `${game.name}: números ${r.numbers.join(", ")}; ${r.extras.length > 1 ? game.extraPlural : game.extra} ${r.extras.join(", ")}`;
     const missing = missingDraw(game);
     return `<section class="lot-game lot-${game.id}">
@@ -70,13 +145,29 @@
         <div class="lot-key" role="img" aria-label="${esc(label)}">${balls}<span class="lot-plus">+</span>${extras}</div>
         ${Number.isFinite(r.jackpot) ? `<div class="lot-jackpot"><span>Próximo 1.º prémio (previsão)</span><b>${euros(r.jackpot)}</b></div>` : ""}
         ${prizeRows(game)}
+        ${betBlock(game, bet, open, error)}
       </section>`;
   }
 
-  function render(el, games) {
+  /** `editing`: o jogo cuja aposta acabou de ser alterada, para o painel continuar aberto. */
+  function render(el, games, editing = {}) {
+    const bets = readBets();
     const links = games.map(g => `<a href="${esc(g.result.url || "https://www.jogossantacasa.pt")}" target="_blank" rel="noopener noreferrer">${g.name}</a>`).join(" · ");
-    el.innerHTML = `<div class="lot-games">${games.map(gameBlock).join("")}</div>
+    el.innerHTML = `<div class="lot-games">${games.map(g => gameBlock(g, bets[g.id], editing.game === g.id, editing.game === g.id ? editing.error : "")).join("")}</div>
       <div class="src">✦ Santa Casa · ${links} · atualizado na manhã seguinte ao sorteio · confirme os resultados oficiais</div>`;
+    el.onsubmit = event => {
+      event.preventDefault();
+      const game = event.target.dataset.game;
+      const { bet, error } = parseBet(game, event.target.elements.bet.value);
+      if (bet) writeBet(game, bet);
+      render(el, games, { game, error });
+    };
+    el.onclick = event => {
+      const game = event.target.dataset?.clear;
+      if (!game) return;
+      writeBet(game, null);
+      render(el, games, { game });
+    };
   }
 
   async function loadLottery(force = false) {
@@ -110,4 +201,6 @@
   window.loadLottery = loadLottery;
   window.lotterySummary = lotterySummary;
   window.expectedLatestDate = expectedLatestDate;
+  window.parseBet = parseBet;
+  window.betResult = betResult;
 })();

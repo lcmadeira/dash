@@ -3812,6 +3812,13 @@ html.masonry .grid > *{grid-row-start:auto}
   background: color-mix(in srgb, var(--blue) 18%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 50%, transparent); }
 .lot-ball.lot-extra { background: color-mix(in srgb, var(--amber) 20%, transparent); border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
 .lot-plus { color: var(--t3); }
+.lot-ball.lot-hit { outline: 2px solid var(--green); outline-offset: 1px; }
+.lot-mine { margin-top: 6px; font-size: .76rem; color: var(--t2); }
+.lot-mine summary { cursor: pointer; }
+.lot-outcome { margin: 0 0 4px; color: var(--text); }
+.lot-mine form { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.lot-mine input { flex: 1 1 160px; min-width: 0; font: inherit; font-family: var(--mono); color: var(--text); background: transparent; border: 1px solid var(--t3); border-radius: 6px; padding: 4px 8px; }
+.lot-mine button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--t3); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .lot-jackpot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .76rem; color: var(--t2); margin-bottom: 6px; }
 .lot-jackpot b { font-family: var(--mono); font-size: 1rem; color: var(--text); white-space: nowrap; }
 .lot-prizes summary { cursor: pointer; font-size: .76rem; color: var(--t2); }

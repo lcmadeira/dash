@@ -3325,6 +3325,9 @@ window.prepareCaptureClone = function (doc, clone) {
   // A biblioteca desenha o conteúdo dos <details> fechados e numera os <summary>.
   clone.querySelectorAll('details:not([open]) > :not(summary)').forEach(el => el.remove());
   clone.querySelectorAll('summary').forEach(el => { el.style.display = 'block'; });
+  // A aposta do utilizador (card da lotaria) não vai na imagem.
+  clone.querySelectorAll('.lot-mine').forEach(el => el.remove());
+  clone.querySelectorAll('.lot-hit').forEach(el => el.classList.remove('lot-hit'));
   // O canvas não desenha algarismos tabulares: sem isto fica um espaço a seguir ao «1».
   const style = doc.createElement('style');
   style.textContent = '*{font-variant-numeric:normal!important;font-feature-settings:normal!important}';
