@@ -53,4 +53,18 @@ test("lottery card keeps the games that have a result and escapes the data", asy
   assert.match(body.innerHTML, /28\s000\s000 €/);
   assert.ok(body.innerHTML.includes("&lt;img&gt;"));
   assert.ok(!body.innerHTML.includes("Totoloto</h3>"));
+  assert.match(body.innerHTML, /Falta o sorteio de /); // o fixture de 15 dez já está atrasado
+});
+
+test("lottery card expects a result from 12:00 Lisbon on the day after the draw", async () => {
+  const context = vm.createContext({ Date, Intl, String, Array, console });
+  context.window = context;
+  vm.runInContext(await readFile("src/cards/lottery.js", "utf8"), context);
+  const at = (game, iso) => context.expectedLatestDate(game, Date.parse(iso));
+  assert.equal(at("euromilhoes", "2026-12-21T09:38:00Z"), "2026-12-18");
+  assert.equal(at("euromilhoes", "2026-12-19T09:00:00Z"), "2026-12-15");
+  assert.equal(at("euromilhoes", "2026-12-19T12:00:00Z"), "2026-12-18");
+  assert.equal(at("totoloto", "2026-12-23T18:00:00Z"), "2026-12-19");
+  assert.equal(at("totoloto", "2026-07-02T11:00:00Z"), "2026-07-01"); // 12:00 em Lisboa (verão)
+  assert.equal(at("outro", "2026-12-21T09:38:00Z"), null);
 });

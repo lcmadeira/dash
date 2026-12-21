@@ -17,6 +17,28 @@
     return `${String(r.weekday || "").replace("-feira", "")}, ${d} ${MON[m - 1] || "?"}`;
   };
 
+  const DRAW_DAYS = { euromilhoes: [2, 5], totoloto: [3, 6] }; // 0 = domingo
+  const WEEKDAY = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+  /** Data (AAAA-MM-DD) do último sorteio cujo resultado já devia estar publicado:
+      a partir das 12:00 de Lisboa do dia seguinte, depois das corridas do cron. */
+  function expectedLatestDate(gameId, now = Date.now()) {
+    const days = DRAW_DAYS[gameId];
+    if (!days) return null;
+    const lisbon = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now - 12 * 3600000));
+    const day = new Date(`${lisbon}T12:00:00Z`);
+    do { day.setUTCDate(day.getUTCDate() - 1); } while (!days.includes(day.getUTCDay()));
+    return day.toISOString().slice(0, 10);
+  }
+
+  /** Rótulo do sorteio em falta, ou "" se o resultado está em dia. */
+  function missingDraw(game, now) {
+    const expected = expectedLatestDate(game.id, now);
+    if (!expected || !(String(game.result.date) < expected)) return "";
+    const day = new Date(`${expected}T12:00:00Z`);
+    return `${WEEKDAY[day.getUTCDay()]}, ${day.getUTCDate()} ${MON[day.getUTCMonth()]}`;
+  }
+
   /** Os jogos com resultado utilizável, pela ordem do card. */
   function lotterySummary(data) {
     const games = GAMES.map(g => ({ ...g, result: data?.[g.id] }))
@@ -41,8 +63,10 @@
     const balls = r.numbers.map(n => `<span class="lot-ball">${int(n)}</span>`).join("");
     const extras = r.extras.map(n => `<span class="lot-ball lot-extra">${int(n)}</span>`).join("");
     const label = `${game.name}: números ${r.numbers.join(", ")}; ${r.extras.length > 1 ? game.extraPlural : game.extra} ${r.extras.join(", ")}`;
+    const missing = missingDraw(game);
     return `<section class="lot-game lot-${game.id}">
         <div class="lot-head"><h3>${game.name}</h3><span>sorteio ${esc(r.draw)} · ${esc(dateLabel(r))}</span></div>
+        ${missing ? `<p class="lot-late">⚠ Falta o sorteio de ${missing}</p>` : ""}
         <div class="lot-key" role="img" aria-label="${esc(label)}">${balls}<span class="lot-plus">+</span>${extras}</div>
         ${Number.isFinite(r.jackpot) ? `<div class="lot-jackpot"><span>Próximo 1.º prémio (previsão)</span><b>${euros(r.jackpot)}</b></div>` : ""}
         ${prizeRows(game)}
@@ -64,7 +88,8 @@
       try {
         const url = new URL("data/lottery.json", window.location.href).href;
         data = await window.fetchJsonFirstOk(url, { cache: "no-cache" }, 15000, ["direct"], p => !!lotterySummary(p));
-        window.lsSet(CK, data, { source: data._meta?.source || "Santa Casa", state: "live", observedAt: data._meta?.observedAt });
+        const late = (lotterySummary(data) || []).some(g => missingDraw(g));
+        window.lsSet(CK, data, { source: data._meta?.source || "Santa Casa", state: late ? "partial" : "live", observedAt: data._meta?.observedAt, reason: late ? "Falta o resultado de um sorteio" : "" });
       } catch (e) {
         const last = readAny(CK);
         if (!last) {
@@ -84,4 +109,5 @@
 
   window.loadLottery = loadLottery;
   window.lotterySummary = lotterySummary;
+  window.expectedLatestDate = expectedLatestDate;
 })();
