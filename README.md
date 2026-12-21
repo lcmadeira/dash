@@ -58,8 +58,10 @@
 - **html-validate** — validação estrutural e acessibilidade HTML
 - **Node.js test runner** — testes de regressão executados com `npm test`
 - **Ruff** — lint de `dev_server.py`
+- **Node 24** — a versão usada no CI e nos workflows
 - **GitHub Actions** — pipeline CI com 6 jobs (ver abaixo)
 - **Verificação agendada da publicação** — confirma diariamente a página GitHub Pages e os recursos críticos, e abre o dashboard em Chromium para verificar a inicialização da UI; também pode ser executada manualmente em Actions.
+- **Workflows de dados** — lotaria ao fim de semana e vigia diária da idade de `data/` (ver «Dados atualizados fora do browser»).
 
 ## Como executar
 
@@ -119,6 +121,7 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 - Ao mudar ferramentas, a versão ou o URL em `worker/src/mcp.js`: correr os testes, fazer o deploy do Worker e regenerar o *card* estático com `node scripts/mcp-server-card.mjs > ../lcmadeira.github.io/.well-known/mcp/server-card.json`. O *pull request* desse ficheiro vai para o repositório da raiz.
 - Ao expor um `data/*.json` novo (ou retirar um), atualizar:
   - neste repositório: `DATASETS` em `src/webmcp.js` (e depois `bump-asset-versions.py`), `openapi.json` e `DATASETS` em `worker/src/mcp.js`. Os testes `webmcp` e `gateway-mcp` verificam a coerência com `data/`;
+  - a regra da cadência esperada em `scripts/lib/data-freshness.mjs`, para a vigia de frescura;
   - na raiz: a tabela do `SKILL.md` (`.well-known/agent-skills/portugal-hoje-dados/`) e o `digest` SHA-256 em `.well-known/agent-skills/index.json` (`sha256sum` do `SKILL.md`).
 - Verificar depois da publicação: `curl` aos ficheiros de `/.well-known/` (200, JSON válido, CORS `*`), comparar o `digest` com o `SKILL.md` publicado e repetir o teste.
 
@@ -222,7 +225,7 @@ Pipeline GitHub Actions (`.github/workflows/ci.yml`) executado em push e PR:
 | `lint-js` | ESLint no JavaScript inline do `index.html` e nos ficheiros listados em `package.json` (todos os de `src/cards/`, garantido por um teste), testes Node e verificação do `?v=` | Erros de lint, testes falhados ou `?v=` por atualizar |
 | `lint-py` | Ruff e testes unitários Python do servidor de desenvolvimento | Erros de lint ou regressões no proxy |
 | `validate-html` | html-validate na estrutura HTML | Erros estruturais ou acessibilidade |
-| `secret-scan` | Regex por API keys hardcoded em `index.html`, `dev_server.py`, `src/` e `tests/` | Encontrar secrets em código ativo |
+| `secret-scan` | Regex por API keys hardcoded em `index.html`, `dev_server.py`, `src/`, `worker/` e `tests/` | Encontrar secrets em código ativo |
 | `cdn-health` | curl nos CDNs críticos (Chart.js, html2canvas-pro, jspdf, Google Fonts) | HTTP != 200 |
 | `file-size` | Tamanho do `index.html` | Warning se > 700KB |
 
@@ -237,6 +240,8 @@ npm run validate     # html-validate
 npm run lint:py     # Ruff (requer Python)
 npm test            # testes Node (cards, gateway, atualizadores de data/)
 python3 -m unittest discover -s tests -p 'test_*.py'
+npm run check:freshness   # idade dos data/*.json
+npm run check:gateway     # rotas e CORS do gateway publicado
 ```
 
 ## Estrutura do repositório
@@ -247,14 +252,16 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 - `src/layout.js` — grelha em mosaico (alturas por `ResizeObserver`)
 - `src/config.js` — configuração, referências estáticas (`STATIC_REFERENCE_POLICY`), IDs IPMA oficiais
 - `src/cache.js`, `src/fetch.js`, `src/ui.js` — helpers partilhados (cache com TTL e proveniência, pedidos com fallback e `dataApiUrl`, badges e vistas), documentados com JSDoc
+- `src/core.js` (utilitários comuns, ex.: `nf`), `src/market-calendar.js` (sessão da Euronext Lisboa), `src/export-data.js` (linhas do CSV/JSON), `src/webmcp.js` (ferramentas para agentes de IA), `src/offline.js` e `sw.js` (modo offline)
+- `manifest.webmanifest`, `pwa-icon.svg`, `og.png` (modelo em `scripts/og-image.html`) e `openapi.json`
 - `src/share.js` — botão «Partilhar» nos cards de dados (imagem 4:5 gerada com html2canvas-pro; lista `SHAREABLE`)
-- `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: ver «Manutenção anual»; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
-- `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, `fuel-forecast.json`, `feed.xml`, `calendar.ics`, `share/`, gerados por `scripts/update-data.mjs` (não editar à mão, exceto para corrigir)
-- `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `update-fallbacks.mjs` (valores de reserva da Euribor e do IHPC em `src/config.js`, à mão: ver «Manutenção mensal»), `bump-asset-versions.py`, verificações da publicação e do gateway, smoke test em browser
+- `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: ver «Manutenção anual»; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `lottery.js` com os sorteios e «A minha aposta», `ahead.js` com «A seguir», `profile.js` com «O meu perfil», `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
+- `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, `fuel-forecast.json`, `feed.xml`, `feed-entries.json`, `calendar.ics`, `share/`, gerados por `scripts/update-data.mjs` (o `lottery.json` também pelo `update-lottery.yml`; não editar à mão, exceto para corrigir)
+- `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `update-fallbacks.mjs` (valores de reserva da Euribor e do IHPC em `src/config.js`, à mão: ver «Manutenção mensal»), `bump-asset-versions.py`, `check-asset-versions.mjs` e `check-data-freshness.mjs`, `mcp-server-card.mjs`, verificações da publicação e do gateway, smoke test em browser
 - `combustiveis/`, `luz/`, `euribor/`, `feriados/` e `sitemap.xml` — páginas por tema geradas por `scripts/update-pages.mjs` (não editar à mão)
 - `worker/` — gateway Cloudflare (rotas, validação, cache na edge, contingência stale); `worker/wrangler.toml` com `DASH_ORIGIN`
 - `dev_server.py` — servidor de desenvolvimento com proxy CORS local
-- `tests/` — testes Node (`npm test`) e Python do servidor de desenvolvimento; `tests/fixtures/` com respostas reais de fontes (INE, Eurostat, Tesouro dos EUA, SNIRH, Google News)
+- `tests/` — testes Node (`npm test`) e Python do servidor de desenvolvimento; `tests/fixtures/` com respostas reais de fontes (INE, Eurostat, Tesouro dos EUA, SNIRH, Google News, IPMA, IGCP, Santa Casa, Open-Meteo Marine)
 - `ROADMAP.md` — plano de evolução e histórico
 - `package.json`, `eslint.config.js`, `.htmlvalidate.json` — ferramentas de lint/validação
 - `.github/workflows/` — `ci.yml` (CI), `published-smoke.yml` (verificação diária da publicação), `deploy-data-gateway.yml` (deploy manual do Worker), `update-lottery.yml` (resultados da lotaria ao fim de semana), `data-freshness.yml` (vigia da idade dos dados)

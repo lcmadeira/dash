@@ -117,7 +117,7 @@
 - [x] Corrigir variáveis de poluentes da API Air Quality e evitar pedido ao proxy local de UV no GitHub Pages; encaminhar Yahoo Finance pelos proxies CORS no browser hospedado. ✅ (29/10/2026)
 - [x] **Tráfego marítimo (Estreito de Ormuz)** — mapa interactivo TopoJSON. *(20/11/2026: a conta pública AISHub deixou de ser aceite; o card mostra apenas a simulação, identificada como tal.)*
       Simulação dinâmica de alta fidelidade (movimento baseado em UTC/hora real) com
-      rotas de precisão (V2) para evitar terra. Tooltips com detalhes de navios. ✅ (24/03/2026)
+      rotas de precisão (V2) para evitar terra. Tooltips com detalhes de navios. ✅ (24/03/2026) · *Entretanto substituído: o card mostra os trânsitos diários do IMF PortWatch.*
 - [x] **Dados de barragens (níveis de água)** — SNIRH com parser automático via `src/cards/dams.js`; sem cache real verificável, o card não apresenta números aproximados. ✅ (02/11/2026) · *20/11/2026: o SNIRH passou a mapa e recusa servidores; dados do boletim mensal (`tabelageral.php`) em `data/dams.json`, gerado no portátil.*
 - [ ] Índice UV e pólen *(UV coberto pelo card Qualidade do Ar)*
 - [x] Tráfego aéreo em tempo real ✅ (24/03/2026) · *desde novembro de 2026 pela adsb.lol, via gateway (`/v1/air`); o OpenSky não responde a partir da Cloudflare. Desde 17/12/2026 o homeserver retransmite os dados.*
@@ -559,8 +559,10 @@
 
 - ✅ O card avisa quando falta o resultado de um sorteio e passa a «Parcial»; o indicador de idade media só a hora da leitura (#116).
 - ✅ `update-lottery.yml`: ao sábado e ao domingo o GitHub Actions atualiza `data/lottery.json`, porque o portátil e o homeserver podem estar desligados (#117).
-- ✅ Vigia de frescura: `data-freshness.yml` abre um issue quando um `data/*.json` passa o limite da sua cadência.
-- ✅ «A minha aposta» no card da lotaria: acertos e escalão de prémio, guardada só no browser.
+- ✅ Vigia de frescura: `data-freshness.yml` abre um issue quando um `data/*.json` passa o limite da sua cadência (#119).
+- ✅ «A minha aposta» no card da lotaria: acertos e escalão de prémio, guardada só no browser (#121).
+- ✅ Workflows com as ações atuais e Node 24 (#120).
+- ✅ Documentação revista face ao estado do projeto (#118 e esta revisão).
 
 ---
 
