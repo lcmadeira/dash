@@ -1,9 +1,9 @@
 {
   "forecast": {
     "week": "2026-12-21",
-    "days": 4,
-    "diesel": -4.1,
-    "gasoline95": -1.2
+    "days": 5,
+    "diesel": -3.5,
+    "gasoline95": -0.9
   },
   "accuracy": {
     "diesel": {
@@ -30,8 +30,8 @@
   "history": [
     {
       "week": "2026-12-21",
-      "diesel": -4.1,
-      "gasoline95": -1.2
+      "diesel": -3.5,
+      "gasoline95": -0.9
     }
   ],
   "observed": [
@@ -44,6 +44,6 @@
   "_meta": {
     "source": "Estimativa própria · Yahoo Finance (HO=F, RB=F, EUR/USD) e API Aberta",
     "state": "live",
-    "observedAt": 1797552000000
+    "observedAt": 1797811200000
   }
 }
