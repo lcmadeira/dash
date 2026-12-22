@@ -39,11 +39,16 @@
       "week": "2026-12-14",
       "diesel": 1.984,
       "gasoline95": 1.889
+    },
+    {
+      "week": "2026-12-21",
+      "diesel": 1.975,
+      "gasoline95": 1.885
     }
   ],
   "_meta": {
     "source": "Estimativa própria · Yahoo Finance (HO=F, RB=F, EUR/USD) e API Aberta",
     "state": "live",
-    "observedAt": 1797811200000
+    "observedAt": 1797897600000
   }
 }
