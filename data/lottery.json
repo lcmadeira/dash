@@ -1,130 +1,130 @@
 {
   "euromilhoes": {
-    "draw": "102/2026",
-    "date": "2026-12-22",
-    "weekday": "terça-feira",
+    "draw": "103/2026",
+    "date": "2026-12-25",
+    "weekday": "sexta-feira",
     "numbers": [
-      3,
-      14,
-      18,
-      19,
-      36
+      7,
+      16,
+      27,
+      39,
+      41
     ],
     "extras": [
-      4,
-      6
+      1,
+      3
     ],
-    "jackpot": 54000000,
+    "jackpot": null,
     "prizes": [
       {
         "tier": "1.º Prémio",
         "match": "5 Números + 2 Estrelas",
         "winnersPT": 0,
-        "winners": 0,
-        "amount": null
+        "winners": 1,
+        "amount": 53926034
       },
       {
         "tier": "2.º Prémio",
         "match": "5 Números + 1 Estrela",
         "winnersPT": 0,
-        "winners": 0,
-        "amount": null
+        "winners": 4,
+        "amount": 189424.68
       },
       {
         "tier": "3.º Prémio",
         "match": "5 Números + 0 Estrelas",
-        "winnersPT": 0,
-        "winners": 4,
-        "amount": 163534.03
+        "winnersPT": 4,
+        "winners": 14,
+        "amount": 12649.04
       },
       {
         "tier": "4.º Prémio",
         "match": "4 Números + 2 Estrelas",
-        "winnersPT": 2,
-        "winners": 36,
-        "amount": 1072.16
+        "winnersPT": 6,
+        "winners": 42,
+        "amount": 1313.28
       },
       {
         "tier": "5.º Prémio",
         "match": "4 Números + 1 Estrela",
-        "winnersPT": 33,
-        "winners": 550,
-        "amount": 129.27
+        "winnersPT": 75,
+        "winners": 1028,
+        "amount": 98.83
       },
       {
         "tier": "6.º Prémio",
         "match": "3 Números + 2 Estrelas",
-        "winnersPT": 117,
-        "winners": 1505,
-        "amount": 49.94
+        "winnersPT": 146,
+        "winners": 1746,
+        "amount": 61.51
       },
       {
         "tier": "7.º Prémio",
         "match": "4 Números + 0 Estrelas",
-        "winnersPT": 86,
-        "winners": 1163,
-        "amount": 45.41
+        "winnersPT": 180,
+        "winners": 2299,
+        "amount": 32.83
       },
       {
         "tier": "8.º Prémio",
         "match": "2 Números + 2 Estrelas",
-        "winnersPT": 1708,
-        "winners": 21032,
-        "amount": 12.55
+        "winnersPT": 1808,
+        "winners": 25080,
+        "amount": 15.04
       },
       {
         "tier": "9.º Prémio",
         "match": "3 Números + 1 Estrela",
-        "winnersPT": 2131,
-        "winners": 27205,
-        "amount": 10.82
+        "winnersPT": 2986,
+        "winners": 39605,
+        "amount": 10.62
       },
       {
         "tier": "10.º Prémio",
         "match": "3 Números + 0 Estrelas",
-        "winnersPT": 4830,
-        "winners": 59761,
-        "amount": 9.17
+        "winnersPT": 6467,
+        "winners": 89945,
+        "amount": 8.71
       },
       {
         "tier": "11.º Prémio",
         "match": "1 Número + 2 Estrelas",
-        "winnersPT": 9149,
-        "winners": 111690,
-        "amount": 5.94
+        "winnersPT": 9028,
+        "winners": 133925,
+        "amount": 7.08
       },
       {
         "tier": "12.º Prémio",
         "match": "2 Números + 1 Estrela",
-        "winnersPT": 30919,
-        "winners": 398739,
-        "amount": 5.24
+        "winnersPT": 37889,
+        "winners": 555933,
+        "amount": 5.37
       },
       {
         "tier": "13.º Prémio",
         "match": "2 Números + 0 Estrelas",
-        "winnersPT": 73478,
-        "winners": 881510,
-        "amount": 3.82
+        "winnersPT": 81637,
+        "winners": 1236937,
+        "amount": 3.89
       }
     ],
     "url": "https://www.jogossantacasa.pt/web/SCCartazResult/euroMilhoes"
   },
   "totoloto": {
-    "draw": "101/2026",
-    "date": "2026-12-19",
-    "weekday": "sábado",
+    "draw": "102/2026",
+    "date": "2026-12-23",
+    "weekday": "quarta-feira",
     "numbers": [
-      5,
       8,
-      14,
-      21,
-      41
+      16,
+      23,
+      29,
+      47
     ],
     "extras": [
-      10
+      8
     ],
-    "jackpot": 2200000,
+    "jackpot": 2400000,
     "prizes": [
       {
         "tier": "1.º Prémio",
@@ -137,35 +137,35 @@
         "tier": "2.º Prémio",
         "match": "5 Números",
         "winnersPT": null,
-        "winners": 0,
-        "amount": null
+        "winners": 1,
+        "amount": 19748.97
       },
       {
         "tier": "3.º Prémio",
         "match": "4 Números",
         "winnersPT": null,
-        "winners": 152,
-        "amount": 330.56
+        "winners": 103,
+        "amount": 239.67
       },
       {
         "tier": "4.º Prémio",
         "match": "3 Números",
         "winnersPT": null,
-        "winners": 6318,
-        "amount": 4.41
+        "winners": 4873,
+        "amount": 5.06
       },
       {
         "tier": "5.º Prémio",
         "match": "2 Números",
         "winnersPT": null,
-        "winners": 82543,
-        "amount": 2.02
+        "winners": 68248,
+        "amount": 2.17
       },
       {
         "tier": "Nº da Sorte",
         "match": "Nº da Sorte",
         "winnersPT": null,
-        "winners": 79481,
+        "winners": 86129,
         "amount": null,
         "note": "Reembolso do valor da aposta de Totoloto"
       }
@@ -175,6 +175,6 @@
   "_meta": {
     "source": "Santa Casa · Jogos Santa Casa",
     "state": "live",
-    "observedAt": 1797969600000
+    "observedAt": 1798228800000
   }
 }
