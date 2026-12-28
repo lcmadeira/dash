@@ -567,6 +567,7 @@
 - ✅ Preço diário do gás no MIBGAS (`data/mibgas.json`) em vez da estimativa a partir do TTF (#133).
 - ✅ No telemóvel os cards recolhem ao cabeçalho: a 390 px a página passou de cerca de 29 000 para 8 500 px (#134).
 - ✅ Chart.js e tipo de letra deixam de bloquear a primeira pintura (#135).
+- ✅ O card do tráfego aéreo liga aos quadros de partidas e chegadas da ANA em Lisboa, Porto e Faro.
 
 ---
 
