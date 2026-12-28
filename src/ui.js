@@ -333,6 +333,7 @@
         if (!button) return;
         const card = getCardElById(button.dataset.summaryTarget);
         if (card?.classList.contains("profile-hidden")) setDashboardProfile("all");
+        window.expandCard?.(card);
         card?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       items.dataset.bound = "true";
