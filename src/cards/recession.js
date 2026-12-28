@@ -43,6 +43,12 @@ function setRecTrendDays(days) {
   loadRec(false).catch(() => {});
 }
 
+/* Posições das marcas do eixo, repartidas por igual e sempre com o primeiro e o último ponto. */
+function recTickIndexes(n,max=5){
+  if(n<=max)return Array.from({length:Math.max(0,n)},(_,i)=>i);
+  return Array.from({length:max},(_,i)=>Math.round(i*(n-1)/(max-1)));
+}
+
 async function loadRec(force=false){
   const el=$("rec-body"); if(!el)return;
   el.innerHTML=ld();
@@ -94,11 +100,13 @@ async function loadRec(force=false){
   const pts=vals.map((v,i)=>`${px(i)},${py(v)}`).join(" ");
   const fill=pts+` ${W},${H+2} 0,${H+2}`;
 
-  /* Meses marcadores */
-  const ticks=view.filter((_,i)=>i%4===0).map(d2=>{
-    const i=view.indexOf(d2);
-    const mo=d2[0].slice(0,7).slice(5,7)+"/"+d2[0].slice(2,4);
-    return `<text x="${px(i)}" y="${H+14}" font-size="7" fill="#4A526A" text-anchor="middle">${window.nfr(mo)}</text>`;
+  /* Marcas do eixo: cinco no máximo. Em períodos curtos o mês repetia-se, por isso mostra o dia. */
+  const byDay=vals.length<=45;
+  const ticks=recTickIndexes(vals.length).map(i=>{
+    const [y,m,d]=view[i][0].split("-");
+    const label=byDay?`${d}/${m}`:`${m}/${y.slice(2)}`;
+    const anchor=i===0?"start":i===vals.length-1?"end":"middle";
+    return `<text x="${px(i)}" y="${H+14}" font-size="7" fill="#4A526A" text-anchor="${anchor}">${label}</text>`;
   }).join("");
 
   /* Zero line */
