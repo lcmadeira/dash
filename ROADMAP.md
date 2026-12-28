@@ -67,14 +67,12 @@
 
 ## ✨ 3. Novas Funcionalidades
 
-### 3.1 Modo Claro/Escuro
+### 3.1 Modo Claro/Escuro → ✅ **CONCLUÍDO** (28/12/2026)
 
-- [ ] Criar paleta de cores para light mode
-- [ ] Toggle switch no header
-- [ ] Guardar preferência no localStorage
-- [ ] Detetar preferência do sistema (`prefers-color-scheme`)
-
-> ⚠️ Dado o design muito denso do painel, o light mode exige trabalho cuidado. Adiar para v2.0.
+- [x] Criar paleta de cores para light mode
+- [x] Escolha «Automático / Escuro / Claro» em «Personalizar» (em vez de um botão no cabeçalho)
+- [x] Guardar preferência no localStorage
+- [x] Detetar preferência do sistema (`prefers-color-scheme`)
 
 #### 3.2 Personalização → ✅ **CONCLUÍDO** (25/03/2026)
 
@@ -403,7 +401,7 @@
 - [ ] Início de janeiro de 2027: confirmar que o boletim de dezembro das barragens entrou.
 - [ ] Depois de 23-12-2026: confirmar que o card Euribor mostra 2,75 % com «BdP» (taxas-chave vindas do Banco de Portugal).
 - [ ] Depois da reunião do BCE de 4-2-2027: correr `node scripts/update-fallbacks.mjs` e rever à mão `bce` e `bceNext` em `EURIBOR_FALLBACK` (ver «Manutenção mensal» no README).
-- [ ] Modo claro/escuro (ver 3.1).
+- [x] Modo claro/escuro (ver 3.1), 28/12/2026.
 - A separação de JavaScript em ES Modules continua opcional; ver secção **7. Melhorias Técnicas**.
 
 ### 30/11/2026 — Acesso para agentes de IA
@@ -513,7 +511,7 @@
 
 - [x] PWA (Progressive Web App) com Service Worker — shell local/offline implementado em 29/10/2026
 - [ ] Backend leve para chaves de API e notificações push
-- [ ] Modo claro/escuro
+- [x] Modo claro/escuro (28/12/2026)
 
 ### 02/11/2026 — Eletricidade Portugal: fonte e estimativas revistas
 
