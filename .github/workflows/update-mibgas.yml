@@ -1,0 +1,45 @@
+# Preço diário do gás no MIBGAS sem depender do portátil nem do homeserver estarem ligados.
+# O cron dessas máquinas também o atualiza (scripts/update-data.mjs).
+name: Update MIBGAS price
+
+on:
+  schedule:
+    # O MIBGAS publica por volta das 17:00 de Lisboa.
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+  # Num PR só confirma que o MIBGAS responde aos servidores do GitHub; não publica.
+  pull_request:
+    paths:
+      - .github/workflows/update-mibgas.yml
+      - scripts/update-mibgas.mjs
+      - scripts/lib/mibgas.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-mibgas
+
+jobs:
+  update-mibgas:
+    name: Update data/mibgas.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Fetch prices from MIBGAS
+        run: node scripts/update-mibgas.mjs
+      - name: Show changes
+        run: git diff --stat -- data/mibgas.json
+      - name: Commit and push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --quiet -- data/mibgas.json; then exit 0; fi
+          git add data/mibgas.json
+          git -c user.name="lcmadeira" -c user.email="lcmadeira@users.noreply.github.com" \
+            commit -m "Atualizar dados do painel (data/)"
+          git pull --rebase origin main
+          git push origin HEAD:main
