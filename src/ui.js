@@ -540,7 +540,7 @@
       fuel: "fuel",
       dams: "dams_v1",
       "gas-eu": "ttf_live_v1",
-      "gas-pt": "ttf_live_v1",
+      "gas-pt": "mibgas_v1",
       elec: "elec_v3",
       euribor: "euribor_live_v1",
       aforro: "aforro_v1",

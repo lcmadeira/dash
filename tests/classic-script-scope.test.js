@@ -2073,3 +2073,35 @@ test("transport fares change on 1 January 2027", async () => {
   assert.match(after, /Passe Navegante 2027/);
   assert.match(after, /Tarifas urbanas 2027[\s\S]*?2,00€[\s\S]*?7,55€[\s\S]*?1,55€[\s\S]*?6,90€[\s\S]*?1,45€[\s\S]*?5,55€/);
 });
+
+test("gas PT card shows the daily MIBGAS value instead of the September estimate", async () => {
+  const body = { innerHTML: "" };
+  const context = createBrowserContext();
+  context.window = context;
+  context.location = { href: "https://site.test/dash/" };
+  context.URL = URL;
+  context.localStorage = { getItem: () => null, setItem() {} };
+  context.PFX = "test_";
+  context.lsGet = () => null;
+  context.lsSet = () => {};
+  context.fetch = async () => ({ ok: true, json: async () => ({
+    latest: { date: "2026-12-27", value: 66.42 }, previous: { date: "2026-12-26", value: 63.31 },
+    series: [["2026-12-26", 63.31], ["2026-12-27", 66.42]],
+  }) });
+  context.AbortSignal = AbortSignal;
+  context.addToHistory = () => {};
+  context.getHistory = () => [];
+  context._setOnByDataAttr = () => {};
+  context._lastN = (items, count) => items.slice(-count);
+  context.renderTrendChart = () => {};
+  context.GAS_TARIFAS = { mibgasSpot: 81.2, mibgasPrev: 57.3, ttfSpot: 78.5, spread: 2.7 };
+  context.document = { getElementById: id => id === "gaspt-body" ? body : null };
+
+  vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);
+  await context.loadGasPT();
+
+  assert.match(body.innerHTML, /66,42/);
+  assert.match(body.innerHTML, /4,9% vs dia anterior/);
+  assert.match(body.innerHTML, /MIBGAS · 27\/12/);
+  assert.doesNotMatch(body.innerHTML, /Spread MIBGAS|Spread sazonal|81,20/);
+});
