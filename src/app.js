@@ -3796,6 +3796,43 @@ function cabazYearlyRows(annual, hist, currentYear){
   return [...rows.values()].sort((a,b)=>a.y-b.y);
 }
 
+/** Quarta-feira da semana de publicação da DECO (a mais recente ≤ data), para juntar entradas da mesma semana. */
+function cabazWeekKey(iso){
+  const d=new Date(`${iso}T12:00:00`);
+  if(!Number.isFinite(d.getTime())) return iso;
+  d.setDate(d.getDate()-((d.getDay()-3+7)%7));
+  const pad=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+const cabazDayMs=iso=>Date.parse(`${iso}T12:00:00Z`);
+
+/** Registo mais próximo de 52 semanas antes de `iso`; null se o mais próximo estiver a mais de 45 dias. */
+function cabazYearAgo(hist, iso){
+  const target=cabazDayMs(iso)-364*864e5;
+  const gap=e=>Math.abs(cabazDayMs(e[0])-target);
+  const best=hist.reduce((b,e)=>!b||gap(e)<gap(b)?e:b, null);
+  return best&&gap(best)<=45*864e5?best:null;
+}
+
+/** Posição horizontal proporcional à data, entre `first` (0) e `last` (`width`). */
+function cabazTimeX(iso, first, last, width){
+  const span=cabazDayMs(last)-cabazDayMs(first);
+  return span>0?Math.round((cabazDayMs(iso)-cabazDayMs(first))/span*width):width;
+}
+
+/** Semana já publicada pela DECO que ainda não tem valor, ou null. Só conta a partir de quinta-feira. */
+function cabazMissingWeek(lastIso, todayIso){
+  const yesterday=new Date(cabazDayMs(todayIso)-864e5).toISOString().slice(0,10);
+  const week=cabazWeekKey(yesterday);
+  return week>cabazWeekKey(lastIso)?week:null;
+}
+
+function cabazToday(){
+  const d=new Date(), pad=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
 /* Histórico semanal (format: [data_iso, valor_eur, nota_opcional])
    Fonte: DECO PROteste comunicados · Lusa · Renascença · ECO · RTP · Agroportal
    Pontos chave reconstituídos de artigos publicados (2022-2026) */
@@ -3876,15 +3913,6 @@ const CABAZ_CK = "cabaz_deco_v1";
    DECO PROteste, por consenso de títulos, por scripts/update-cabaz.mjs (cron no portátil). */
 let CABAZ_AUTO=[];
 
-/** Quarta-feira da semana de publicação da DECO (a mais recente ≤ data), para juntar entradas da mesma semana. */
-function cabazWeekKey(iso){
-  const d=new Date(`${iso}T12:00:00`);
-  if(!Number.isFinite(d.getTime())) return iso;
-  d.setDate(d.getDate()-((d.getDay()-3+7)%7));
-  const pad=n=>String(n).padStart(2,"0");
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-}
-
 /* Carregar histórico: base do código < entradas manuais (localStorage) < valores automáticos, uma entrada por semana */
 function loadCabazHist(){
   let extra=[];
@@ -3908,7 +3936,7 @@ function loadCabazHist(){
 window.getCabazLatestInfo=()=>{
   const hist=loadCabazHist();
   const last=hist[hist.length-1];
-  return last?{date:last[0],origin:last[4],note:last[2]}:null;
+  return last?{date:last[0],origin:last[4],note:last[2],missingWeek:cabazMissingWeek(last[0],cabazToday())}:null;
 };
 
 /** Lê data/cabaz.json do próprio site e volta a desenhar o card. */
@@ -3955,11 +3983,10 @@ function renderCabaz(){
   const weekChg=cur[1]-prev[1];
   const weekPct=(weekChg/prev[1]*100);
 
-  /* Há 1 ano (aprox. 52 entradas atrás, ou a mais próxima de 365 dias) */
+  /* Há 1 ano: o registo mais próximo de 52 semanas antes */
   const curDate=new Date(cur[0]);
-  const yearAgo=hist.filter(e=>new Date(e[0])<=new Date(curDate-365*864e5));
-  const yearRef=yearAgo.length?yearAgo[yearAgo.length-1]:hist[0];
-  const yearChg=cur[1]-yearRef[1];
+  const yearRef=cabazYearAgo(hist,cur[0]);
+  const yearChg=yearRef?cur[1]-yearRef[1]:null;
 
   /* Desde início (Jan 2022) */
   const start=hist[0];
@@ -3974,25 +4001,25 @@ function renderCabaz(){
   /* Sparkline */
   const vals=hist.map(e=>e[1]);
   const vMin=Math.min(...vals), vMax=Math.max(...vals), vRng=vMax-vMin||1;
-  const SW=280, SH=52;
-  const spx=i=>Math.round(i/(vals.length-1)*SW);
+  /* PW deixa margem à direita para o ponto atual não ficar cortado */
+  const SW=320, SH=64, PW=SW-5;
+  const spx=iso=>cabazTimeX(iso,start[0],cur[0],PW);
   const spy=v=>Math.round(SH-(v-vMin)/vRng*(SH-6)+3);
-  const pts=vals.map((v,i)=>`${spx(i)},${spy(v)}`).join(" ");
-  const fill=pts+` ${SW},${SH+2} 0,${SH+2}`;
+  const pts=hist.map(e=>`${spx(e[0])},${spy(e[1])}`).join(" ");
+  const fill=pts+` ${PW},${SH+2} 0,${SH+2}`;
 
   /* Anos para ticks no gráfico */
   const years=[...new Set(hist.map(e=>e[0].slice(0,4)))];
-  const yearTicks=years.map(y=>{
-    const idx=hist.findIndex(e=>e[0].startsWith(y));
-    return idx>=0?`<text x="${spx(idx)}" y="${SH+14}" font-size="7.5" fill="var(--t3)"
-      text-anchor="middle">${window.nfr(y)}</text>`:""
-  }).join("");
+  const yearTicks=years.map((y,i)=>
+    `<text x="${i?spx(`${y}-01-01`):0}" y="${SH+14}" font-size="7.5" fill="var(--t3)"
+      text-anchor="${i?"middle":"start"}">${window.nfr(y)}</text>`
+  ).join("");
 
   /* Classificação da tendência esta semana */
   const wCol=weekChg>=0?"#EF4444":"#10B981";
   const wArr=weekChg>=0?"▲":"▼";
   const wColYTD=ytdChg>=0?"#EF4444":"#10B981";
-  const wColYear=yearChg>=0?"#EF4444":"#10B981";
+  const wColYear=yearChg===null?"var(--t3)":yearChg>=0?"#EF4444":"#10B981";
 
   /* Data formatada */
   const fmtDate=iso=>{
@@ -4038,7 +4065,7 @@ function renderCabaz(){
     </div>
     <div style="background:var(--b2);border-radius:7px;padding:7px 8px;text-align:center">
       <div style="font-size:1rem;font-weight:800;color:${wColYear}">
-        ${yearChg>=0?"+":""}${window.nf(Math.abs(yearChg), 2)}€</div>
+        ${yearChg===null?"—":`${yearChg>=0?"+":""}${window.nf(yearChg, 2)}€`}</div>
       <div style="font-size:.74rem;color:var(--t3);margin-top:2px">vs 1 ano atrás</div>
     </div>
     <div style="background:var(--b2);border-radius:7px;padding:7px 8px;text-align:center">
@@ -4054,7 +4081,7 @@ function renderCabaz(){
       <div style="font-size:.74rem;font-weight:600;color:var(--t2)">Evolução Jan 2022 → Hoje</div>
       <div style="font-size:.74rem;color:var(--t3)">${window.nfr(hist.length)} registos</div>
     </div>
-    <svg viewBox="0 0 ${SW} ${SH+18}" style="width:100%;height:${SH+18}px">
+    <svg viewBox="0 0 ${SW} ${SH+18}" style="display:block;width:100%;height:auto">
       <defs>
         <linearGradient id="cabaz-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#10B981" stop-opacity=".25"/>
@@ -4064,15 +4091,15 @@ function renderCabaz(){
       <!-- Linha de referência: preço início 2022 -->
       <line x1="0" y1="${spy(start[1])}" x2="${SW}" y2="${spy(start[1])}"
             stroke="rgba(255,255,255,.1)" stroke-width="1" stroke-dasharray="3,3"/>
-      <text x="2" y="${spy(start[1])-3}" font-size="6.5" fill="rgba(255,255,255,.3)">
+      <text x="${PW}" y="${spy(start[1])-3}" font-size="6.5" text-anchor="end" fill="var(--t3)">
         ${window.nf(start[1], 0)}€
       </text>
       <!-- Área + linha -->
       <polygon points="${fill}" fill="url(#cabaz-grad)"/>
       <polyline points="${pts}" fill="none" stroke="#10B981" stroke-width="2"/>
       <!-- Ponto actual -->
-      <circle cx="${spx(vals.length-1)}" cy="${spy(cur[1])}" r="4" fill="#10B981"/>
-      <text x="${Math.min(spx(vals.length-1)-2,SW-32)}" y="${spy(cur[1])-6}"
+      <circle cx="${spx(cur[0])}" cy="${spy(cur[1])}" r="4" fill="#10B981"/>
+      <text x="${spx(cur[0])}" y="${spy(cur[1])-6}"
             font-size="7" fill="#10B981" text-anchor="end" font-weight="bold">
         ${window.nf(cur[1], 2)}€
       </text>
@@ -4111,6 +4138,10 @@ function renderCabaz(){
         Atualizado automaticamente a partir das notícias semanais (Lusa) sobre o boletim da DECO PROteste, publicado às <b>quartas-feiras</b>.
         ${cur[3]?`<a href="${String(cur[3]).replace(/"/g,"&quot;")}" target="_blank" rel="noopener noreferrer">Ver notícia →</a>`:""}
         <span style="color:var(--t3)">Pode corrigir um valor com ✏️.</span>
+        ${(()=>{
+          const falta=cabazMissingWeek(cur[0],cabazToday());
+          return falta?`<div style="color:var(--amber);margin-top:4px">Ainda sem valor nas notícias para a semana de ${new Date(falta+"T12:00:00").toLocaleDateString("pt-PT")}; mostra-se o último publicado.</div>`:"";
+        })()}
       </div>`
     :`<div style="background:var(--od);border:1px solid var(--b);border-radius:7px;padding:7px 10px;font-size:.74rem;color:var(--amber);line-height:1.5">
         ⚠ Sem valor automático para esta semana. A DECO PROteste publica às <b>quartas-feiras</b>;
