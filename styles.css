@@ -3948,3 +3948,22 @@ html[data-theme="light"] .cmap-wrap{--text:#E7EAF0; --t2:#B7BFCC; --t3:#8A93A5; 
   .card.is-collapsed > .ch{margin-bottom:0}
   .card.is-collapsed .ch-r > button:not(.card-toggle){display:none}
 }
+
+/* PSI 20: no telemóvel o índice, as bolsas europeias e os constituintes cabem na largura. */
+.psi-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin-bottom:8px;align-items:start}
+.psi-eu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.psi-const{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+@media screen and (max-width: 767px){
+  .psi-top{grid-template-columns:minmax(0,1fr)}
+  .psi-const{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .psi-eu{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* Relógios: duas filas de seis, em vez de doze colunas com as horas sobrepostas. */
+  .mkt-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mkt-city{padding:8px 2px;border-bottom:1px solid var(--b)}
+  .mkt-city:nth-child(6n){border-right:none}
+  .mkt-city:nth-last-child(-n+6){border-bottom:none}
+  .mkt-city-name,.mkt-city-exch{font-size:.62rem;letter-spacing:0}
+  /* Cabeçalho: o título encolhe antes de os botões passarem para a segunda linha. */
+  .ch-lbl{flex:1 1 100px}
+  .ch-r{gap:4px}
+}
