@@ -42,11 +42,18 @@ test("data freshness treats a missing file or date as late", () => {
   assert.equal(r["cabaz.json"].reason, "sem data reconhecível");
   assert.equal(r["dams.json"].reason, "ficheiro em falta ou inválido");
   assert.ok(Object.values(r).every(x => x.late));
-  assert.match(freshnessTable(Object.values(r)), /⚠️ \| cabaz\.json \| sem data reconhecível \| — \| 10 \|/);
+  assert.match(freshnessTable(Object.values(r)), /⚠️ \| cabaz\.json \| sem data reconhecível \| — \| 17 \|/);
 });
 
 test("data freshness can read every published data file", async () => {
   const real = {};
   for (const name of new Set(RULES.map(r => r[1]))) real[name] = JSON.parse(await readFile(`data/${name}`, "utf8"));
   assert.deepEqual(checkFreshness(real, NOW).filter(r => r.late), []);
+});
+
+test("the basket tolerates one week without a published value, not two", () => {
+  const files = { "cabaz.json": { entries: [["2026-12-16", 254.78]] } };
+  const late = day => checkFreshness(files, Date.parse(`${day}T12:00:00Z`)).find(r => r.file === "cabaz.json").late;
+  assert.equal(late("2027-01-02"), false);
+  assert.equal(late("2027-01-03"), true);
 });
