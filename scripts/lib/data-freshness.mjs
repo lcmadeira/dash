@@ -31,8 +31,8 @@ export const RULES = [
   // Dois sorteios por semana: no máximo 4 dias entre eles.
   ["lottery.json (Euromilhões)", "lottery.json", 5, d => isoDay(d.euromilhoes?.date)],
   ["lottery.json (Totoloto)", "lottery.json", 5, d => isoDay(d.totoloto?.date)],
-  // DECO publica às quartas.
-  ["cabaz.json", "cabaz.json", 10, d => isoDay(d.entries?.at(-1)?.[0])],
+  // DECO publica às quartas; há semanas sem notícia com o valor, por isso tolera uma em falta.
+  ["cabaz.json", "cabaz.json", 17, d => isoDay(d.entries?.at(-1)?.[0])],
   // Dias úteis dos EUA; fim de semana mais um feriado.
   ["treasury.json", "treasury.json", 5, d => isoDay(d.rows?.at(-1)?.[0])],
   // Segunda-feira a que a previsão se refere.
