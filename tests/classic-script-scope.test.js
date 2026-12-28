@@ -1449,8 +1449,8 @@ test("gas markets card rejects malformed TTF cache and keeps its global handlers
   assert.equal(typeof context.setTTFTrendDays, "function");
   await context.loadTTF();
   assert.doesNotMatch(body.innerHTML, /invalid/);
-  assert.match(body.innerHTML, /78,5/);
-  assert.match(body.innerHTML, /estático · ref\. Set 26/);
+  assert.match(body.innerHTML, /87,5/);
+  assert.match(body.innerHTML, /estático · ref\. Nov 26/);
   assert.doesNotThrow(() => vm.runInContext("const APP_GAS_MARKETS = true;", context));
 });
 
@@ -1497,6 +1497,35 @@ test("gas PT fallback labels its September snapshot and omits a fabricated seven
   assert.match(context.gasErseHtml(E, new Date("2027-10-02T12:00:00")), /período terminou/);
 });
 
+
+test("gas PT card is redrawn when the TTF price arrives after its first render", async () => {
+  const ttfBody = { innerHTML: "" };
+  const gasBody = { innerHTML: "" };
+  const cache = {};
+  const context = createBrowserContext();
+  context.window = context;
+  context.localStorage = { getItem: () => null, setItem() {} };
+  context.PFX = "test_";
+  context.lsGet = key => cache[key] ?? null;
+  context.lsSet = (key, value) => { cache[key] = value; };
+  context.dataApiUrl = path => `https://gateway.test/${path}`;
+  context.fetchJsonFirstOk = async () => ({ price: 66, prev: 64, series: [] });
+  context.addToHistory = () => {};
+  context.getHistory = () => [];
+  context._setOnByDataAttr = () => {};
+  context._lastN = (items, count) => items.slice(-count);
+  context.renderTrendChart = () => {};
+  context.GAS_TARIFAS = { mibgasSpot: 81.2, mibgasPrev: 57.3, ttfSpot: 78.5, spread: 2.7 };
+  context.document = { getElementById: id => id === "ttf-body" ? ttfBody : id === "gaspt-body" ? gasBody : null };
+
+  vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);
+  context.loadGasPT();
+  assert.match(gasBody.innerHTML, /MIBGAS ref\. Set 2026/);
+  await context.loadTTF();
+  assert.match(gasBody.innerHTML, /MIBGAS est\. \(TTF\+/);
+  assert.match(gasBody.innerHTML, /66,00/);
+  assert.doesNotMatch(gasBody.innerHTML, /sem observações recentes/);
+});
 
 test("cache ignores future or malformed timestamps and removes invalid entries", async () => {
   const storage = {

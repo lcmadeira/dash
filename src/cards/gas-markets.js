@@ -129,7 +129,7 @@ function loadTTF(force=false){
     ["Set 25",40.2],["Out 25",42.8],["Nov 25",44.6],["Dez 25",46.3],
     ["Jan 26",47.8],["Fev 26",41.2],["Mar 26",38.5],["Abr 26",52.0],
     ["Mai 26",45.0],["Jun 26",47.3],["Jul 26",45.1],["Ago 26",53.3],
-    ["Set 26",78.5],
+    ["Set 26",78.5],["Out 26",86.8],["Nov 26",87.5],
   ];
 
   /* Outros hubs europeus — estáticos, sem fonte pública gratuita */
@@ -215,10 +215,8 @@ function loadTTF(force=false){
 
     /* Sparkline TTF histórico */
     const histWithLive = [...TTF_HIST];
-    /* Actualizar último ponto se temos preço live */
-    if(isLive && histWithLive.length>0){
-      histWithLive[histWithLive.length-1] = ["Hoje", ttfPrice];
-    }
+    /* Com preço live, "Hoje" fica a seguir ao último mês fechado */
+    if(isLive) histWithLive.push(["Hoje", ttfPrice]);
     const vals=histWithLive.map(x=>x[1]);
     const vmin=Math.min(...vals), vmax=Math.max(...vals), vrng=vmax-vmin||1;
     const SW=200,SH=40;
@@ -369,6 +367,7 @@ function loadTTF(force=false){
         lsSet(CK, data, {source:"Yahoo Finance · TTF=F (gateway)", state:data.stale?"stale":"live", observedAt:data.observedAt});
         try{ addToHistory('ttf_eur_mwh', data.price); }catch{}
         render(data, "Yahoo");
+        loadGasPT(); /* o card de Portugal desenha-se antes de o TTF chegar */
         console.log("✅ TTF gateway: "+data.price.toFixed(1)+" €/MWh");
         return;
       }
@@ -381,6 +380,7 @@ function loadTTF(force=false){
         lsSet(CK, data);
         try{ addToHistory('ttf_eur_mwh', data.price); }catch{}
         render(data, "Yahoo");
+        loadGasPT();
         console.log("✅ TTF Yahoo live: "+data.price.toFixed(1)+" €/MWh");
         return;
       }
