@@ -2,12 +2,12 @@
 (() => {
 /* ── CoinGecko Crypto ── */
 const CRYPTO_IDS=[
-  {id:"bitcoin",    name:"Bitcoin",  sym:"BTC",color:"#E9A520"},
-  {id:"ethereum",   name:"Ethereum", sym:"ETH",color:"#9575F0"},
-  {id:"solana",     name:"Solana",   sym:"SOL",color:"#34C97A"},
-  {id:"cardano",    name:"Cardano",  sym:"ADA",color:"#4B96F3"},
-  {id:"ripple",     name:"XRP",      sym:"XRP",color:"#22D3EE"},
-  {id:"binancecoin",name:"BNB",      sym:"BNB",color:"#F59E0B"},
+  {id:"bitcoin",    name:"Bitcoin",  sym:"BTC",color:"var(--coin-btc)"},
+  {id:"ethereum",   name:"Ethereum", sym:"ETH",color:"var(--coin-eth)"},
+  {id:"solana",     name:"Solana",   sym:"SOL",color:"var(--coin-sol)"},
+  {id:"cardano",    name:"Cardano",  sym:"ADA",color:"var(--coin-ada)"},
+  {id:"ripple",     name:"XRP",      sym:"XRP",color:"var(--c-sky)"},
+  {id:"binancecoin",name:"BNB",      sym:"BNB",color:"var(--c-amber)"},
 ];
 
 /* IDs do CoinPaprika (iguais aos do gateway, worker/src/index.js). */
@@ -96,7 +96,7 @@ async function loadCryptoTrend(force = false) {
     renderTrendChart(canvas, view, {
       label: `${meta.sym}/EUR`,
       borderColor: meta.color,
-      backgroundColor: meta.color + '18',
+      backgroundColor: `color-mix(in srgb, ${meta.color} 9%, transparent)`,
       unit: ' €',
       decimals: last >= 100 ? 0 : 2
     });

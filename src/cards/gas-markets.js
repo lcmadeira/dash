@@ -85,7 +85,7 @@ async function loadTTFTrend(force = false) {
 
     renderTrendChart(canvas, view, {
       label: 'TTF EUR/MWh',
-      borderColor: '#3B82F6',
+      borderColor: 'var(--c-blue)',
       backgroundColor: 'rgba(59,130,246,0.10)',
       unit: ' €/MWh',
       decimals: 0
@@ -135,31 +135,31 @@ function loadTTF(force=false){
   /* Outros hubs europeus — estáticos, sem fonte pública gratuita */
   const HUBS_STATIC=[
     {name:"NBP",    country:"🇬🇧",full:"National Balancing Point",
-     price:74.5,prev:51.2,col:"#8B5CF6",
+     price:74.5,prev:51.2,col:"var(--c-violet)",
      desc:"Hub britânico. Spread vs TTF reflecte isolamento pós-Brexit."},
     {name:"MIBGAS", country:"🇪🇸🇵🇹",full:"Mercado Ibérico do Gás",
-     price:81.2,prev:57.3,col:"#F97316",
+     price:81.2,prev:57.3,col:"var(--c-orange)",
      desc:"Hub ibérico (PT+ES). Inclui terminais GNL de Sines, Huelva, Bilbau."},
     {name:"PEG",    country:"🇫🇷",full:"Point d'Échange de Gaz",
-     price:77.8,prev:52.1,col:"#F59E0B",
+     price:77.8,prev:52.1,col:"var(--c-amber)",
      desc:"Hub francês (GRTgaz). Muito próximo do TTF pelo interligador."},
     {name:"THE",    country:"🇩🇪",full:"Trading Hub Europe",
-     price:79.2,prev:53.4,col:"#EF4444",
+     price:79.2,prev:53.4,col:"var(--c-red)",
      desc:"Hub alemão (fusão Gaspool+NCG). Grande liquidez, próximo TTF."},
     {name:"VTP",    country:"🇦🇹",full:"Virtual Trading Point",
-     price:79.8,prev:54.0,col:"#F97316",
+     price:79.8,prev:54.0,col:"var(--c-orange)",
      desc:"Hub austríaco. Ponto de entrada do gás russo/azeri via Turquia."},
   ];
 
   /* Reservas EU — estáticas, actualizar mensalmente */
   const RESERVAS=[
-    {c:"🇩🇪",name:"Alemanha",pct:61.5,col:"#F59E0B"},
-    {c:"🇮🇹",name:"Itália",  pct:78.4,col:"#10B981"},
-    {c:"🇫🇷",name:"França",  pct:69.2,col:"#F59E0B"},
-    {c:"🇳🇱",name:"Holanda", pct:58.6,col:"#EF4444"},
-    {c:"🇪🇸",name:"Espanha", pct:76.8,col:"#10B981"},
-    {c:"🇦🇹",name:"Áustria", pct:72.3,col:"#10B981"},
-    {c:"🇵🇱",name:"Polónia", pct:88.5,col:"#10B981"},
+    {c:"🇩🇪",name:"Alemanha",pct:61.5,col:"var(--c-amber)"},
+    {c:"🇮🇹",name:"Itália",  pct:78.4,col:"var(--c-green)"},
+    {c:"🇫🇷",name:"França",  pct:69.2,col:"var(--c-amber)"},
+    {c:"🇳🇱",name:"Holanda", pct:58.6,col:"var(--c-red)"},
+    {c:"🇪🇸",name:"Espanha", pct:76.8,col:"var(--c-green)"},
+    {c:"🇦🇹",name:"Áustria", pct:72.3,col:"var(--c-green)"},
+    {c:"🇵🇱",name:"Polónia", pct:88.5,col:"var(--c-green)"},
   ];
   const EU_AVG=68, EU_PREV=85;
   /* Hubs e reservas: valores de setembro de 2026 (os preços coincidem com TTF Set 26 = 78,5 e MIBGAS Set 2026 = 81,2 em config.js) */
@@ -225,12 +225,12 @@ function loadTTF(force=false){
     const pts=vals.map((v,i)=>`${sx(i)},${sy(v)}`).join(" ");
     const fill=pts+` ${SW},${SH+2} 0,${SH+2}`;
 
-    const chgCol = ttfChg>=0?"#EF4444":"#10B981";
+    const chgCol = ttfChg>=0?"var(--c-red)":"var(--c-green)";
     const chgArr = ttfChg>=0?"▲":"▼";
 
     const sourceBadge = isLive
-      ? `<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 6px">● ${sourceLabel} live</span>`
-      : `<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 5px">⚠ estático · ref. ${window.nfr(staticLatest[0])}</span>`;
+      ? `<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">● ${sourceLabel} live</span>`
+      : `<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">⚠ estático · ref. ${window.nfr(staticLatest[0])}</span>`;
 
     el.innerHTML=`
     <!-- Header: TTF actual + sparkline -->
@@ -260,12 +260,12 @@ function loadTTF(force=false){
         </div>
         <svg width="${SW}" height="${SH+4}" style="display:block">
           <defs><linearGradient id="tg2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3B82F6" stop-opacity=".25"/>
-            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+            <stop offset="0%" stop-color="var(--c-blue)" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="var(--c-blue)" stop-opacity="0"/>
           </linearGradient></defs>
           <polygon points="${fill}" fill="url(#tg2)"/>
-          <polyline points="${pts}" fill="none" stroke="#3B82F6" stroke-width="1.5"/>
-          <circle cx="${sx(vals.length-1)}" cy="${sy(vals[vals.length-1])}" r="3" fill="#3B82F6"/>
+          <polyline points="${pts}" fill="none" stroke="var(--c-blue)" stroke-width="1.5"/>
+          <circle cx="${sx(vals.length-1)}" cy="${sy(vals[vals.length-1])}" r="3" fill="var(--c-blue)"/>
         </svg>
       </div>
     </div>
@@ -307,7 +307,7 @@ function loadTTF(force=false){
       <!-- Hubs estáticos -->
       ${HUBS_STATIC.map(hub=>{
         const hChg=((hub.price-hub.prev)/hub.prev*100);
-        const hCol=hChg>=0?"#EF4444":"#10B981";
+        const hCol=hChg>=0?"var(--c-red)":"var(--c-green)";
         return `<div style="background:var(--surface);border:1px solid var(--b);border-radius:7px;padding:6px 8px">
           <div style="display:flex;justify-content:space-between;align-items:flex-start">
             <div>
@@ -463,7 +463,7 @@ function loadGasPT(_force=false){
 
       renderTrendChart(canvas, view, {
         label: 'MIBGAS est.',
-        borderColor: '#F97316',
+        borderColor: 'var(--c-orange)',
         backgroundColor: 'rgba(249,115,22,0.12)',
         unit: ' €/MWh',
         decimals: 1
@@ -553,8 +553,8 @@ function loadGasPT(_force=false){
   /* Variações */
   const mibChg=mibPrev ? ((mibRef-mibPrev)/mibPrev*100) : 0;
   const ttfChg=ttfPrice&&ttfPrev?((ttfPrice-ttfPrev)/ttfPrev*100):0;
-  const mibCol=mibChg>=0?"#EF4444":"#10B981";
-  const ttfCol=ttfChg>=0?"#EF4444":"#10B981";
+  const mibCol=mibChg>=0?"var(--c-red)":"var(--c-green)";
+  const ttfCol=ttfChg>=0?"var(--c-red)":"var(--c-green)";
 
   /* Referência de spread coerente com a fonte disponível. */
   const spread=ttfPrice !== null ? (mibRef-ttfPrice).toFixed(2)
@@ -563,8 +563,8 @@ function loadGasPT(_force=false){
 
   /* Badge de fonte */
   const sourceBadge=isLive
-    ?`<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 6px">\u25cf ${ttfSrc||"Yahoo"} live \u00b7 est.</span>`
-    :`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 5px">\u26a0 ref. est\u00e1tica · Set 2026</span>`;
+    ?`<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">\u25cf ${ttfSrc||"Yahoo"} live \u00b7 est.</span>`
+    :`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">\u26a0 ref. est\u00e1tica · Set 2026</span>`;
 
   const mibLabel=isLive
     ?`MIBGAS est. (TTF+${window.nf(spreadActual, 1)}\u20ac/MWh spread ${MESES[mes]})`
@@ -580,7 +580,7 @@ function loadGasPT(_force=false){
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
         <div style="font-size:.74rem;color:var(--t3);text-transform:uppercase;
              letter-spacing:.5px">MIBGAS \u00b7 Spot D
-          <span style="font-size:.74rem;background:#F9731622;color:var(--amber);
+          <span style="font-size:.74rem;background:color-mix(in srgb, var(--c-orange) 13%, transparent);color:var(--amber);
                 border-radius:3px;padding:1px 4px;margin-left:3px">PT/ES</span>
         </div>
         ${window.nfr(sourceBadge)}
@@ -600,7 +600,7 @@ function loadGasPT(_force=false){
     <div style="padding:10px 12px">
       <div style="font-size:.74rem;color:var(--t3);text-transform:uppercase;
            letter-spacing:.5px;margin-bottom:4px">TTF Day-ahead
-        <span style="font-size:.74rem;background:#3B82F622;color:var(--blue);
+        <span style="font-size:.74rem;background:color-mix(in srgb, var(--c-blue) 13%, transparent);color:var(--blue);
               border-radius:3px;padding:1px 4px;margin-left:3px">\uD83C\uDDF3\uD83C\uDDF1 ref.</span>
       </div>
       <div style="display:flex;align-items:flex-end;gap:6px">
@@ -647,10 +647,10 @@ function loadGasPT(_force=false){
     </div>
     <div style="display:flex;gap:1px;height:10px;border-radius:4px;overflow:hidden;margin-bottom:3px">
       ${GASPT_SPREAD_MENSAL.map((s,i)=>{
-        const col=s>15?"#EF4444":s>12?"#F59E0B":"#10B981";
+        const col=s>15?"var(--c-red)":s>12?"var(--c-amber)":"var(--c-green)";
         const isCur=i===mes;
         return `<div style="flex:1;background:${col};opacity:${isCur?1:0.35};
-          ${isCur?"box-shadow:0 0 0 1px white;z-index:1;":""}"
+          ${isCur?"box-shadow:0 0 0 1px var(--strong);z-index:1;":""}"
           title="${window.nfr(MESES[i])}: +${window.nfr(s)}\u20ac"></div>`;
       }).join("")}
     </div>

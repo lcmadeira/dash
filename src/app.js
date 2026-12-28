@@ -4,7 +4,7 @@
    addToHistory, clearAllNotifications, dismissNotification, executeExport,
    filterNotifications, markAllAsRead, moveCard, openCabazEditor, openExportModal, openFuelModal,
    openNotificationSettings, quickAddTicker, removeTicker, resetSettings, saveCabazEntry, saveSettings,
-   selectExportFormat, setComfortDensity, setComfortMotion, _setOnByDataAttr, showTrendModal,
+   selectExportFormat, setComfortDensity, setComfortMotion, setComfortTheme, _setOnByDataAttr, showTrendModal,
    skeletonKPIs, skeletonNews, skeletonTable, switchOil, switchSettingsTab, toggleAllCards,
    toggleCardSelection, toggleCardVisibility, toggleNotifications, exportSelectPreset */
 /* Relógios das praças financeiras movidos para src/widgets/market-clock.js */
@@ -37,6 +37,10 @@ const TV_LOAD_TIMEOUT_MS = 20000;
 
 function mountLazyTradingView(host, scriptUrl, config, height = 0) {
   if (!host) return;
+  const pageTheme = document.documentElement.dataset.theme || 'dark';
+  if (config.colorTheme) config = { ...config, colorTheme: pageTheme };
+  if (config.theme) config = { ...config, theme: pageTheme }; // gráfico avançado
+  if (config.gridColor && pageTheme === 'light') config = { ...config, gridColor: 'rgba(227,231,239,1)' };
 
   const cardIdOf = () => {
     const card = host.closest('.card, .tv-chart-card');
@@ -252,11 +256,9 @@ function renderTrendChart(canvas, history, options = {}) {
   const cfg = { ...defaults, ...options };
   // O canvas não entende variáveis CSS ("var(--blue)" ficava preto): resolver para a cor real.
   const resolveColor = (value, fallback) => {
-    const m = /^var\((--[\w-]+)\)$/.exec(String(value || '').trim());
-    if (!m) return value;
     try {
-      const v = window.getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim();
-      return v || fallback;
+      const css = window.getComputedStyle(document.documentElement);
+      return String(value || '').replace(/var\((--[\w-]+)\)/g, (_, name) => css.getPropertyValue(name).trim() || fallback) || fallback;
     } catch { return fallback; }
   };
   cfg.borderColor = resolveColor(cfg.borderColor, defaults.borderColor);
@@ -313,14 +315,14 @@ function renderTrendChart(canvas, history, options = {}) {
           beginAtZero: false,
           ticks: {
             callback: (val) => fmtValue(val) + cfg.unit,
-            color: '#7A85A0',
+            color: resolveColor('var(--chart-tick)', '#7A85A0'),
             font: { size: 10 }
           },
-          grid: { color: '#1E2340' }
+          grid: { color: resolveColor('var(--chart-grid)', '#1E2340') }
         },
         x: {
           ticks: {
-            color: '#7A85A0',
+            color: resolveColor('var(--chart-tick)', '#7A85A0'),
             font: { size: 9 }
           },
           grid: { display: false }
@@ -527,7 +529,7 @@ const C=[
   ["Rússia–OTAN","nuclear",55.0,37.6,"Drones no Báltico","Europa"],
 ];
 
-const CC={war:"#EF4444",high:"#F59E0B",tension:"#8B5CF6",nuclear:"#3B82F6"};
+const CC={war:"var(--c-red)",high:"var(--c-amber)",tension:"var(--c-violet)",nuclear:"var(--c-blue)"};
 const CL={war:"Guerra Ativa",high:"Alta Intensidade",tension:"Tensão",nuclear:"Risco Nuclear"};
 
 
@@ -785,7 +787,7 @@ function buildStats(){
   const regions=Object.entries(byRegion).sort(function(a,b){return b[1]-a[1];});
   const maxR=regions[0][1];
 
-  const regionColors={"Médio Oriente":"#ef4444","África":"#f59e0b","Ásia":"#8b5cf6","Europa":"#3b82f6","Américas":"#10b981"};
+  const regionColors={"Médio Oriente":"var(--c-red)","África":"var(--c-amber)","Ásia":"var(--c-violet)","Europa":"var(--c-blue)","Américas":"var(--c-green)"};
 
   let html='<div class="cmap-stat-grid">';
   html+='<div class="cmap-stat"><div class="cmap-stat-lbl">Total de conflitos</div><div class="cmap-stat-val" style="color:var(--red)">'+total+'</div><div class="cmap-stat-sub">ativos · nov 2026</div></div>';
@@ -812,7 +814,7 @@ function buildStats(){
   html+='<div style="font-size:1.6rem;font-weight:700;color:var(--red)">'+intensity+'</div>';
   html+='<div>';
   html+='<div style="width:160px;height:8px;background:var(--b2);border-radius:4px;overflow:hidden;margin-bottom:3px">';
-  html+='<div style="width:'+intensity+'%;height:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#ef4444);border-radius:4px"></div>';
+  html+='<div style="width:'+intensity+'%;height:100%;background:linear-gradient(90deg,var(--c-green),var(--c-amber),var(--c-red));border-radius:4px"></div>';
   html+='</div>';
   html+='<div style="font-family:var(--mono);font-size:.74rem;color:var(--t3)">Elevado · guerras no Médio Oriente desde 2026</div>';
   html+='</div></div></div>';
@@ -834,7 +836,7 @@ function buildLista(){
     html+='<div class="cmap-conflict-item">'
       +'<div class="cmap-conflict-dot" style="background:'+col+'"></div>'
       +'<div class="cmap-conflict-name">'+c[0]+'</div>'
-      +'<div class="cmap-conflict-type" style="color:'+col+';border-color:'+col+'44;background:'+col+'11">'+CL[c[1]]+'</div>'
+      +'<div class="cmap-conflict-type" style="color:'+col+';border-color:color-mix(in srgb, '+col+' 27%, transparent);background:color-mix(in srgb, '+col+' 7%, transparent)">'+CL[c[1]]+'</div>'
       +'<div class="cmap-conflict-desc">'+c[4]+'</div>'
       +'</div>';
   });
@@ -1134,7 +1136,7 @@ const DEFAULT_CONFIG = {
   ],
   location: 'lisboa',
   tickers: ['BCP', 'EDP', 'GALP', 'JMT'],
-  comfort: { density: 'compact', motion: 'auto' }
+  comfort: { density: 'compact', motion: 'auto', theme: 'auto' }
 };
 
 /**
@@ -1433,18 +1435,21 @@ function normalizeComfortConfig(comfort) {
       : legacyReduced === true
         ? 'reduce'
         : 'auto';
-  return { density, motion };
+  const theme = comfort?.theme === 'light' || comfort?.theme === 'dark' ? comfort.theme : 'auto';
+  return { density, motion, theme };
 }
 
 function applyComfortSettings(comfort) {
   const cfg = normalizeComfortConfig({ ...DEFAULT_CONFIG.comfort, ...(comfort || {}) });
   document.documentElement.dataset.density = cfg.density;
   document.documentElement.dataset.motion = cfg.motion;
+  window.applyTheme?.(cfg.theme);
 
   // Se o painel estiver aberto, refletir estado nos controles
   document.querySelectorAll('.comfort-seg-btn').forEach(btn => {
     if (btn.dataset.density) btn.classList.toggle('active', btn.dataset.density === cfg.density);
     if (btn.dataset.motion) btn.classList.toggle('active', btn.dataset.motion === cfg.motion);
+    if (btn.dataset.themePref) btn.classList.toggle('active', btn.dataset.themePref === cfg.theme);
   });
 }
 
@@ -1456,6 +1461,13 @@ function renderComfortControls() {
 
 function setComfortDensity(density) {
   currentConfig.comfort = { ...DEFAULT_CONFIG.comfort, ...(currentConfig.comfort || {}), density };
+  comfortPreviewDirty = true;
+  applyComfortSettings(currentConfig.comfort);
+  updateSettingsDirtyUI();
+}
+
+function setComfortTheme(theme) {
+  currentConfig.comfort = { ...DEFAULT_CONFIG.comfort, ...(currentConfig.comfort || {}), theme };
   comfortPreviewDirty = true;
   applyComfortSettings(currentConfig.comfort);
   updateSettingsDirtyUI();
@@ -2414,6 +2426,9 @@ function saveSettings() {
   comfortPreviewDirty = false;
   settingsSnapshot = snapshotEditableConfig();
   updateSettingsDirtyUI();
+
+  // Gráficos e widgets já desenhados ficaram com as cores do tema anterior.
+  if (window.loadedTheme && window.resolveTheme?.(comfortSnapshot.theme) !== window.loadedTheme) window.location.reload();
   
   // Feedback visual
   const saveBtn = document.querySelector('.settings-btn-save');
@@ -3322,6 +3337,12 @@ window.prepareCaptureClone = function (doc, clone) {
   // A animação de entrada recomeçaria na cópia e apanhava o card ainda transparente.
   clone.style.animation = 'none';
   clone.style.opacity = '1';
+  // Nos SVG, a biblioteca não resolve var() nem color-mix(): escrever a cor calculada.
+  clone.querySelectorAll('svg, svg *').forEach(el => {
+    ['fill', 'stroke', 'stop-color'].forEach(name => {
+      if (/var\(|color-mix\(/.test(el.getAttribute(name) || '')) el.setAttribute(name, doc.defaultView.getComputedStyle(el).getPropertyValue(name));
+    });
+  });
   // A biblioteca desenha o conteúdo dos <details> fechados e numera os <summary>.
   clone.querySelectorAll('details:not([open]) > :not(summary)').forEach(el => el.remove());
   clone.querySelectorAll('summary').forEach(el => { el.style.display = 'block'; });
@@ -3739,7 +3760,7 @@ function showTrendModal(title, historyKey, options = {}) {
     </div>
     <div style="background:var(--b2);border-radius:6px;padding:12px;text-align:center">
       <div style="font-size:.74rem;color:var(--t3);margin-bottom:4px">Variação</div>
-      <div style="font-size:1.3rem;font-weight:700;color:${change >= 0 ? '#EF4444' : '#10B981'}">${change >= 0 ? '+' : ''}${window.nf(change, 1)}%</div>
+      <div style="font-size:1.3rem;font-weight:700;color:${change >= 0 ? 'var(--c-red)' : 'var(--c-green)'}">${change >= 0 ? '+' : ''}${window.nf(change, 1)}%</div>
     </div>
     <div style="background:var(--b2);border-radius:6px;padding:12px;text-align:center">
       <div style="font-size:.74rem;color:var(--t3);margin-bottom:4px">Mínimo</div>
@@ -4016,10 +4037,10 @@ function renderCabaz(){
   ).join("");
 
   /* Classificação da tendência esta semana */
-  const wCol=weekChg>=0?"#EF4444":"#10B981";
+  const wCol=weekChg>=0?"var(--c-red)":"var(--c-green)";
   const wArr=weekChg>=0?"▲":"▼";
-  const wColYTD=ytdChg>=0?"#EF4444":"#10B981";
-  const wColYear=yearChg===null?"var(--t3)":yearChg>=0?"#EF4444":"#10B981";
+  const wColYTD=ytdChg>=0?"var(--c-red)":"var(--c-green)";
+  const wColYear=yearChg===null?"var(--t3)":yearChg>=0?"var(--c-red)":"var(--c-green)";
 
   /* Data formatada */
   const fmtDate=iso=>{
@@ -4084,8 +4105,8 @@ function renderCabaz(){
     <svg viewBox="0 0 ${SW} ${SH+18}" style="display:block;width:100%;height:auto">
       <defs>
         <linearGradient id="cabaz-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#10B981" stop-opacity=".25"/>
-          <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+          <stop offset="0%" stop-color="var(--c-green)" stop-opacity=".25"/>
+          <stop offset="100%" stop-color="var(--c-green)" stop-opacity="0"/>
         </linearGradient>
       </defs>
       <!-- Linha de referência: preço início 2022 -->
@@ -4096,11 +4117,11 @@ function renderCabaz(){
       </text>
       <!-- Área + linha -->
       <polygon points="${fill}" fill="url(#cabaz-grad)"/>
-      <polyline points="${pts}" fill="none" stroke="#10B981" stroke-width="2"/>
+      <polyline points="${pts}" fill="none" stroke="var(--c-green)" stroke-width="2"/>
       <!-- Ponto actual -->
-      <circle cx="${spx(cur[0])}" cy="${spy(cur[1])}" r="4" fill="#10B981"/>
+      <circle cx="${spx(cur[0])}" cy="${spy(cur[1])}" r="4" fill="var(--c-green)"/>
       <text x="${spx(cur[0])}" y="${spy(cur[1])-6}"
-            font-size="7" fill="#10B981" text-anchor="end" font-weight="bold">
+            font-size="7" fill="var(--c-green)" text-anchor="end" font-weight="bold">
         ${window.nf(cur[1], 2)}€
       </text>
       <!-- Ticks de ano -->

@@ -16,9 +16,9 @@ async function loadFng(force){
   }
   if(!d?.length)return;
 
-  const BANDS=[[0,25,"#EF4444","Medo Extremo"],[26,46,"#F97316","Medo"],
-               [47,54,"#EAB308","Neutro"],[55,75,"#84CC16","Ganância"],
-               [76,100,"#10B981","Ganância Extrema"]];
+  const BANDS=[[0,25,"var(--c-red)","Medo Extremo"],[26,46,"var(--c-orange)","Medo"],
+               [47,54,"var(--c-yellow)","Neutro"],[55,75,"var(--c-lime)","Ganância"],
+               [76,100,"var(--c-green)","Ganância Extrema"]];
   function getCol(v){ return (BANDS.find(c=>v>=c[0]&&v<=c[1])||BANDS[2])[2]; }
   function getLbl(v){ return (BANDS.find(c=>v>=c[0]&&v<=c[1])||BANDS[2])[3]; }
 
@@ -36,7 +36,7 @@ async function loadFng(force){
     return `M${x1},${y1} A${r1},${r1} 0 ${laf},1 ${x4},${y4} L${x3},${y3} A${r2},${r2} 0 ${laf},0 ${x2},${y2} Z`;
   }
   /* Arcos coloridos (0-180°) */
-  const segs=[[0,36,"#EF4444"],[36,72,"#F97316"],[72,108,"#EAB308"],[108,144,"#84CC16"],[144,180,"#10B981"]];
+  const segs=[[0,36,"var(--c-red)"],[36,72,"var(--c-orange)"],[72,108,"var(--c-yellow)"],[108,144,"var(--c-lime)"],[144,180,"var(--c-green)"]];
   const segSvg=segs.map(([a1,a2,c])=>`<path d="${arcPath(a1,a2,Ri,R)}" fill="${c}" opacity="0.85"/>`).join("");
 
   /* Agulha */
@@ -51,17 +51,17 @@ async function loadFng(force){
       </filter>
     </defs>
     <!-- Fundo arco -->
-    <path d="M${cx-R},${cy} A${R},${R} 0 0,1 ${cx+R},${cy} L${cx+Ri},${cy} A${Ri},${Ri} 0 0,0 ${cx-Ri},${cy} Z" fill="#111827"/>
+    <path d="M${cx-R},${cy} A${R},${R} 0 0,1 ${cx+R},${cy} L${cx+Ri},${cy} A${Ri},${Ri} 0 0,0 ${cx-Ri},${cy} Z" fill="var(--gauge-bg)"/>
     ${window.nfr(segSvg)}
     <!-- Linha zero -->
     <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R-4}" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="2,2"/>
     <!-- Agulha -->
-    <line x1="${nx2}" y1="${ny2}" x2="${nx}" y2="${ny}" stroke="white" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)"/>
-    <circle cx="${cx}" cy="${cy}" r="5" fill="white"/>
-    <circle cx="${cx}" cy="${cy}" r="2.5" fill="#1F2937"/>
+    <line x1="${nx2}" y1="${ny2}" x2="${nx}" y2="${ny}" stroke="var(--strong)" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)"/>
+    <circle cx="${cx}" cy="${cy}" r="5" fill="var(--strong)"/>
+    <circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--gauge-hub)"/>
     <!-- Labels 0 e 100 -->
-    <text x="${cx-R+2}" y="${cy+12}" font-size="8" fill="#6E7A96" text-anchor="middle">0</text>
-    <text x="${cx+R-2}" y="${cy+12}" font-size="8" fill="#6E7A96" text-anchor="middle">100</text>
+    <text x="${cx-R+2}" y="${cy+12}" font-size="8" fill="var(--c-slate)" text-anchor="middle">0</text>
+    <text x="${cx+R-2}" y="${cy+12}" font-size="8" fill="var(--c-slate)" text-anchor="middle">100</text>
   </svg>`;
 
   /* Histórico 30 dias — sparkline */
@@ -74,7 +74,7 @@ async function loadFng(force){
   const spFill=spPts+` ${SW},${SH+2} 0,${SH+2}`;
   const spCol=getCol(hist30[hist30.length-1]);
   const sparkSvg=`<svg viewBox="0 0 ${SW} ${SH+4}" style="width:100%;height:${SH+4}px">
-    <polygon points="${spFill}" fill="${spCol}18"/>
+    <polygon points="${spFill}" fill="color-mix(in srgb, ${spCol} 9%, transparent)"/>
     <polyline points="${spPts}" fill="none" stroke="${spCol}" stroke-width="1.5" opacity="0.8"/>
     <circle cx="${spx(hist30.length-1)}" cy="${spy(hist30[hist30.length-1])}" r="3" fill="${spCol}"/>
   </svg>`;
@@ -129,7 +129,7 @@ async function loadFng(force){
       const dt=new Date(+x.timestamp*1000);
       const day=DIAS[dt.getDay()];
       const isToday=x===d[0];
-      return `<div style="background:${isToday?c+"22":"var(--b2)"};border:1px solid ${isToday?c+"55":"transparent"};
+      return `<div style="background:${isToday?`color-mix(in srgb, ${c} 13%, transparent)`:"var(--b2)"};border:1px solid ${isToday?`color-mix(in srgb, ${c} 33%, transparent)`:"transparent"};
                    border-radius:5px;padding:4px 2px;text-align:center">
         <div style="font-size:.74rem;color:var(--t3)">${day}</div>
         <div style="font-size:.82rem;font-weight:700;color:${c}">${window.nfr(v)}</div>

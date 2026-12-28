@@ -49,17 +49,17 @@ function loadPress(_force){
 
   /* Distribuição regional */
   const REGIONS=[
-    {r:"Europa",score:71.2,col:"#10B981"},
-    {r:"Américas",score:57.8,col:"#3B82F6"},
-    {r:"Ásia-Pacífico",score:45.6,col:"#F59E0B"},
-    {r:"MENA",score:38.2,col:"#F97316"},
-    {r:"África",score:42.1,col:"#8B5CF6"},
-    {r:"Ásia Central",score:22.4,col:"#EF4444"},
+    {r:"Europa",score:71.2,col:"var(--c-green)"},
+    {r:"Américas",score:57.8,col:"var(--c-blue)"},
+    {r:"Ásia-Pacífico",score:45.6,col:"var(--c-amber)"},
+    {r:"MENA",score:38.2,col:"var(--c-orange)"},
+    {r:"África",score:42.1,col:"var(--c-violet)"},
+    {r:"Ásia Central",score:22.4,col:"var(--c-red)"},
   ];
 
   const statusCol={
-    "Livre":"#10B981","Satisfatório":"#84CC16","Problemático":"#F59E0B",
-    "Difícil":"#F97316","Muito grave":"#EF4444"
+    "Livre":"var(--c-green)","Satisfatório":"var(--c-lime)","Problemático":"var(--c-amber)",
+    "Difícil":"var(--c-orange)","Muito grave":"var(--c-red)"
   };
 
   el.innerHTML=`
@@ -78,7 +78,7 @@ function loadPress(_force){
         <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px">
           ${Object.entries({Livre:GLOBAL.livre,"Satisf.":GLOBAL.satisfatorio,"Problem.":GLOBAL.problematico,"Difícil":GLOBAL.dificil,"M.Grave":GLOBAL.muitoGrave})
             .map(([k,v],i)=>{
-              const cols=["#10B981","#84CC16","#F59E0B","#F97316","#EF4444"];
+              const cols=["var(--c-green)","var(--c-lime)","var(--c-amber)","var(--c-orange)","var(--c-red)"];
               return `<div style="flex:${v};background:${cols[i]}" title="${window.nfr(k)}: ${window.nfr(v)}%"></div>`;
             }).join("")}
         </div>
@@ -92,14 +92,14 @@ function loadPress(_force){
       <!-- Tabela países seleccionados -->
       <div style="font-size:.74rem;font-weight:600;color:var(--t2);margin-bottom:4px">Países seleccionados:</div>
       ${RSF.map(r=>{
-        const col=statusCol[r.status]||"#6E7A96";
+        const col=statusCol[r.status]||"var(--c-slate)";
         const trendIcon=r.trend>0?"↑":r.trend<0?"↓":"→";
-        const trendCol=r.trend>0?"#10B981":r.trend<0?"#EF4444":"#6E7A96";
+        const trendCol=r.trend>0?"var(--c-green)":r.trend<0?"var(--c-red)":"var(--c-slate)";
         const barW=Math.round(r.score);
         return `<div style="display:grid;grid-template-columns:16px 80px 30px 1fr 36px 24px;
                      align-items:center;gap:4px;padding:2px 0;border-bottom:1px solid var(--b)">
           <span style="font-size:.8rem">${window.nfr(r.c)}</span>
-          <span style="font-size:.74rem;color:${r.n==="Portugal"?"#fff":"var(--text)"};
+          <span style="font-size:.74rem;color:${r.n==="Portugal"?"var(--strong)":"var(--text)"};
                 font-weight:${r.n==="Portugal"?"700":"400"}">${window.nfr(r.n)}</span>
           <span style="font-size:.74rem;color:var(--t3)">#${window.nfr(r.rank)}</span>
           <div style="background:var(--b2);border-radius:2px;height:5px;overflow:hidden">
@@ -120,9 +120,9 @@ function loadPress(_force){
 
       <!-- Categorias EIU -->
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:8px">
-        ${[["Democracia plena","#10B981","8-10"],["Dem. com falhas","#84CC16","6-8"],
-           ["Regime híbrido","#F59E0B","4-6"],["Reg. autoritário","#EF4444","0-4"]].map(([lbl,col,range])=>
-          `<div style="background:${col}18;border:1px solid ${col}33;border-radius:5px;padding:4px 6px">
+        ${[["Democracia plena","var(--c-green)","8-10"],["Dem. com falhas","var(--c-lime)","6-8"],
+           ["Regime híbrido","var(--c-amber)","4-6"],["Reg. autoritário","var(--c-red)","0-4"]].map(([lbl,col,range])=>
+          `<div style="background:color-mix(in srgb, ${col} 9%, transparent);border:1px solid color-mix(in srgb, ${col} 20%, transparent);border-radius:5px;padding:4px 6px">
             <div style="font-size:.74rem;font-weight:600;color:${col}">${window.nfr(lbl)}</div>
             <div style="font-size:.74rem;color:var(--t3)">${window.nfr(range)} / 10</div>
           </div>`).join("")}
@@ -131,12 +131,12 @@ function loadPress(_force){
       <!-- Países EIU -->
       <div style="font-size:.74rem;font-weight:600;color:var(--t2);margin-bottom:4px">Países seleccionados:</div>
       ${EIU.map(r=>{
-        const col=r.score>=8?"#10B981":r.score>=6?"#84CC16":r.score>=4?"#F59E0B":"#EF4444";
+        const col=r.score>=8?"var(--c-green)":r.score>=6?"var(--c-lime)":r.score>=4?"var(--c-amber)":"var(--c-red)";
         const barW=Math.round(r.score*10);
         return `<div style="display:grid;grid-template-columns:16px 90px 1fr 30px;
                      align-items:center;gap:4px;padding:2px 0;border-bottom:1px solid var(--b)">
           <span style="font-size:.8rem">${window.nfr(r.c)}</span>
-          <span style="font-size:.74rem;color:${r.n==="Portugal"?"#fff":"var(--text)"};
+          <span style="font-size:.74rem;color:${r.n==="Portugal"?"var(--strong)":"var(--text)"};
                 font-weight:${r.n==="Portugal"?"700":"400"}">${window.nfr(r.n)}</span>
           <div style="background:var(--b2);border-radius:2px;height:5px;overflow:hidden">
             <div style="width:${barW}%;height:100%;background:${col};border-radius:2px"></div>

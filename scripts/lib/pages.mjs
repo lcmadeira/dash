@@ -19,12 +19,13 @@ export const longDate = (date, options = { day: "numeric", month: "long", year: 
 const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${
   rows.map(row => `<tr>${row.map((cell, i) => i ? `<td>${esc(cell)}</td>` : `<th scope="row">${esc(cell)}</th>`).join("")}</tr>`).join("")}</tbody></table>`;
 
-const CSS = `:root{color-scheme:dark}body{margin:0 auto;max-width:720px;padding:20px 16px 40px;background:#0C0E13;color:#E7EAF0;font:16px/1.55 Inter,system-ui,sans-serif}
+const CSS = `:root{color-scheme:dark light}body{margin:0 auto;max-width:720px;padding:20px 16px 40px;background:#0C0E13;color:#E7EAF0;font:16px/1.55 Inter,system-ui,sans-serif}
 a{color:#6EA8FE}h1{font-size:1.5rem;line-height:1.25;margin:18px 0 8px}h2{font-size:1.05rem;margin:26px 0 8px}
 nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}.lead{font-size:1.1rem}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #232834}
 thead th{color:#9AA3B2;font-size:.8rem;font-weight:600}tbody th{font-weight:500}.note,footer{color:#9AA3B2;font-size:.85rem}
-.cta{display:inline-block;margin:18px 0;padding:10px 16px;border:1px solid #6EA8FE;border-radius:8px;text-decoration:none}`;
+.cta{display:inline-block;margin:18px 0;padding:10px 16px;border:1px solid #6EA8FE;border-radius:8px;text-decoration:none}
+@media (prefers-color-scheme:light){body{background:#F4F6FA;color:#161A22}a{color:#1D5FCF}th,td{border-bottom-color:#DDE2EA}thead th,.note,footer{color:#5D6678}}`;
 
 function layout({ slug, title, description, heading, body, source, dataDate, card }) {
   const url = `${SITE}${slug}/`;
