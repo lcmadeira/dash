@@ -2,10 +2,34 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-PT">
   <id>https://lcmadeira.github.io/dash/</id>
   <title>Portugal hoje · o que mudou</title>
-  <updated>2026-12-23T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Portugal hoje</name></author>
   <link href="https://lcmadeira.github.io/dash/"/>
   <link rel="self" href="https://lcmadeira.github.io/dash/data/feed.xml"/>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#agenda-2027-01-01</id>
+    <title>Feriado a 1 jan: Ano Novo</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-hol"/>
+    <summary>Sexta-feira.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/agenda-2027-01-01.666d0591.png"/>
+  </entry>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#combustiveis-2026-12-28</id>
+    <title>Combustíveis a 28 dez: gasóleo sobe cerca de 1 cênt.</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-fuel"/>
+    <summary>Estimativa própria: gasóleo sobe cerca de 1 cênt.; gasolina 95 sobe cerca de 2 cênt.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/combustiveis-2026-12-28.5ebd37d6.png"/>
+  </entry>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-28</id>
+    <title>Eletricidade a 28 dez: mais barata das 02:15 às 05:15</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-elec"/>
+    <summary>Preço grossista (OMIE): 0,029 €/kWh, contra 0,070 de média do dia. Só conta em tarifas indexadas.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/eletricidade-2026-12-28.42e2d60f.png"/>
+  </entry>
   <entry>
     <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-23</id>
     <title>Eletricidade a 23 dez: mais barata das 10:15 às 13:15</title>

@@ -1,5 +1,29 @@
 [
   {
+    "id": "agenda-2027-01-01",
+    "anchor": "#card-hol",
+    "title": "Feriado a 1 jan: Ano Novo",
+    "summary": "Sexta-feira.",
+    "updated": "2026-12-28",
+    "image": "data/share/agenda-2027-01-01.666d0591.png"
+  },
+  {
+    "id": "combustiveis-2026-12-28",
+    "anchor": "#card-fuel",
+    "title": "Combustíveis a 28 dez: gasóleo sobe cerca de 1 cênt.",
+    "summary": "Estimativa própria: gasóleo sobe cerca de 1 cênt.; gasolina 95 sobe cerca de 2 cênt.",
+    "updated": "2026-12-28",
+    "image": "data/share/combustiveis-2026-12-28.5ebd37d6.png"
+  },
+  {
+    "id": "eletricidade-2026-12-28",
+    "anchor": "#card-elec",
+    "title": "Eletricidade a 28 dez: mais barata das 02:15 às 05:15",
+    "summary": "Preço grossista (OMIE): 0,029 €/kWh, contra 0,070 de média do dia. Só conta em tarifas indexadas.",
+    "updated": "2026-12-28",
+    "image": "data/share/eletricidade-2026-12-28.42e2d60f.png"
+  },
+  {
     "id": "eletricidade-2026-12-23",
     "anchor": "#card-elec",
     "title": "Eletricidade a 23 dez: mais barata das 10:15 às 13:15",
