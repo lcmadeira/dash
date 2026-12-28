@@ -3370,10 +3370,13 @@ async function captureExportCards(cards, scale) {
   const shots = [];
   for (let i = 0; i < cards.length; i++) {
     updateProgress(10 + (i / cards.length) * 70, `A capturar ${cards[i].name}…`);
+    const collapsed = window.expandCard?.(cards[i].element);
+    if (collapsed) await new Promise(resolve => { setTimeout(resolve, 400); });
     shots.push({ card: cards[i], canvas: await html2canvas(cards[i].element, {
       backgroundColor: bg, scale, logging: false,
       onclone: window.prepareCaptureClone,
     }) });
+    if (collapsed) window.cardCollapse.setOpen(cards[i].element, false);
   }
   return { shots, bg };
 }

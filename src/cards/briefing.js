@@ -358,6 +358,7 @@
         if (!card?.classList.contains("profile-hidden")) return;
         event.preventDefault();
         window.setDashboardProfile?.("all");
+        window.expandCard?.(card);
         card.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       root.dataset.navigationBound = "true";

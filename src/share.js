@@ -149,6 +149,7 @@
     const card = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
     if (!card?.classList.contains("card")) return;
     if (card.classList.contains("profile-hidden")) window.setDashboardProfile?.("all");
+    window.expandCard?.(card);
     card.scrollIntoView({ block: "center" });
   }
 
