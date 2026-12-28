@@ -137,15 +137,15 @@ function chartBlock(wages){
     <div class="wg-k">Mínimo vs médio · €/mês brutos</div>
     <svg class="wg-chart" viewBox="0 0 ${W} ${H+14}" role="img" aria-label="Evolução do salário mínimo e do salário médio de ${first.y} a ${last.y}">
       <polyline points="${line("avg")}" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <polyline points="${line("min")}" fill="none" stroke="#10B981" stroke-width="2"/>
+      <polyline points="${line("min")}" fill="none" stroke="var(--c-green)" stroke-width="2"/>
       ${s.map((r,i)=>r.avg?`<circle cx="${px(i)}" cy="${py(r.avg)}" r="${r.partial?3:2}" fill="${r.partial?"var(--bg,#111)":"var(--accent)"}" stroke="var(--accent)" stroke-width="1.2"><title>${r.y}${r.partial?" (últimos 12 meses)":""}: médio ${r.avg} € · mínimo ${r.min} € (${r.ratio}%)</title></circle>`:"").join("")}
-      ${s.map((r,i)=>`<circle cx="${px(i)}" cy="${py(r.min)}" r="2" fill="#10B981"><title>${r.y}: mínimo ${r.min} €/mês (×14/12)</title></circle>`).join("")}
+      ${s.map((r,i)=>`<circle cx="${px(i)}" cy="${py(r.min)}" r="2" fill="var(--c-green)"><title>${r.y}: mínimo ${r.min} €/mês (×14/12)</title></circle>`).join("")}
       <text x="${px(0)}" y="${H+12}" font-size="8" fill="var(--t3)">${s[0].y}</text>
       <text x="${px(s.length-1)}" y="${H+12}" font-size="8" fill="var(--t3)" text-anchor="end">${s.at(-1).y}</text>
       <text x="${lastX}" y="${Math.max(9,py(last.avg)-6)}" font-size="8" fill="var(--accent)" text-anchor="end">${last.avg} €</text>
-      <text x="${px(s.length-1)}" y="${py(s.at(-1).min)+12}" font-size="8" fill="#10B981" text-anchor="end">${s.at(-1).min} €</text>
+      <text x="${px(s.length-1)}" y="${py(s.at(-1).min)+12}" font-size="8" fill="var(--c-green)" text-anchor="end">${s.at(-1).min} €</text>
     </svg>
-    <div class="wg-legend"><span><i style="background:var(--accent)"></i>médio (INE, média anual)</span><span><i style="background:#10B981"></i>mínimo ×14/12</span></div>
+    <div class="wg-legend"><span><i style="background:var(--accent)"></i>médio (INE, média anual)</span><span><i style="background:var(--c-green)"></i>mínimo ×14/12</span></div>
     <div class="wg-ratio">O mínimo vale <b>${last.ratio}%</b> do salário médio${last!==s.at(-1)?` em ${last.y}`:""}${first.y!==last.y?` (${first.ratio}% em ${first.y})`:""}.</div>
   </div>`;
 }
@@ -198,11 +198,11 @@ function render(el){
         <div class="wg-sub wg-up">▲ ${window.nfr(yoy)}% vs ${window.nfr(prev.y)} (${window.nfr(prev.v)}€) · 14 pagamentos/ano</div>
         ${status?`<div class="wg-sub" style="color:var(--amber)">${status}</div>`:""}
         <svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:${H+10}px;margin-top:5px" aria-hidden="true">
-          <polygon points="${fill}" fill="#10B98118"/>
-          <polyline points="${pts}" fill="none" stroke="#10B981" stroke-width="1.8"/>
-          <circle cx="${px(vals.length-1)}" cy="${py(smn)}" r="3" fill="#10B981"/>
+          <polygon points="${fill}" fill="color-mix(in srgb, var(--c-green) 9%, transparent)"/>
+          <polyline points="${pts}" fill="none" stroke="var(--c-green)" stroke-width="1.8"/>
+          <circle cx="${px(vals.length-1)}" cy="${py(smn)}" r="3" fill="var(--c-green)"/>
           <text x="1" y="${H+9}" font-size="7" fill="#4A526A">${window.nfr(start.y)}: ${window.nfr(start.v)}€</text>
-          <text x="${W}" y="${H+9}" font-size="7" fill="#10B981" text-anchor="end">${window.nfr(year)}: ${window.nfr(smn)}€</text>
+          <text x="${W}" y="${H+9}" font-size="7" fill="var(--c-green)" text-anchor="end">${window.nfr(year)}: ${window.nfr(smn)}€</text>
         </svg>
         <div class="wg-sub">+${window.nfr(Math.round((smn-start.v)/start.v*100))}% em ${window.nfr(year-start.y)} anos</div>
       </div>

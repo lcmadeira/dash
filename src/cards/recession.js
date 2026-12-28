@@ -78,7 +78,7 @@ async function loadRec(force=false){
   const prev=view[view.length-2]?.[1]??cur;
   const delta=cur-prev;
   const isInv=cur<0;
-  const col=isInv?"#EF4444":cur<0.3?"#F59E0B":"#10B981";
+  const col=isInv?"var(--c-red)":cur<0.3?"var(--c-amber)":"var(--c-green)";
   const signal=isInv?"⚠ INVERTIDA":"✓ Normal";
   const signalSub=isInv?"sinal histórico de recessão":"sem sinal de recessão";
   const lastDate=view[view.length-1][0];
@@ -147,8 +147,8 @@ async function loadRec(force=false){
     <clipPath id="clip-neg"><rect x="0" y="${clipY}" width="${W}" height="${H+2-clipY}"/></clipPath>
     <!-- Área positiva (acima de zero) -->
     <clipPath id="clip-pos"><rect x="0" y="0" width="${W}" height="${clipY}"/></clipPath>
-    <polygon points="${fill}" fill="#EF444415" clip-path="url(#clip-neg)"/>
-    <polygon points="${fill}" fill="#10B98115" clip-path="url(#clip-pos)"/>
+    <polygon points="${fill}" fill="color-mix(in srgb, var(--c-red) 8%, transparent)" clip-path="url(#clip-neg)"/>
+    <polygon points="${fill}" fill="color-mix(in srgb, var(--c-green) 8%, transparent)" clip-path="url(#clip-pos)"/>
     <!-- Linha zero -->
     ${showZero?`<line x1="0" y1="${zeroLineY}" x2="${W}" y2="${zeroLineY}"
           stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4,3"/>
@@ -181,7 +181,7 @@ async function loadRec(force=false){
   </div>
 
   <!-- Contexto histórico -->
-    <div style="background:${col}11;border-left:3px solid ${col};border-radius:0 5px 5px 0;
+    <div style="background:color-mix(in srgb, ${col} 7%, transparent);border-left:3px solid ${col};border-radius:0 5px 5px 0;
        padding:6px 10px;font-size:.74rem;color:var(--t2);line-height:1.5">
     ${isInv
       ? `<b style="color:${col}">Curva invertida em ${window.nfr(longestRun)} leituras consecutivas.</b> Este indicador é historicamente associado a períodos de recessão.`

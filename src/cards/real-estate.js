@@ -57,7 +57,7 @@ async function loadImob(force=false){
     if(src){
       const badge=d.isLive
         ?`<span style="color:var(--green);border-radius:3px;padding:1px 6px;font-size:.74rem">● ${d.auto?"atualizado automaticamente":"INE API live"}</span>`
-        :`<span style="color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:.74rem">⚠ estático · ref. Q3 2025</span>`;
+        :`<span style="color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:.74rem">⚠ estático · ref. Q3 2025</span>`;
       src.innerHTML=d.auto
         ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações e regiões: ref. Q3 2025`
         :`✦ INE · Estatísticas Preços Habitação · ${d.periodFull||d.period} ${badge}`;
@@ -132,7 +132,7 @@ window.switchImob=function(f,btn){
   if(btn)btn.classList.add("on");
   IMOB_FILTER=f;renderImob();
 };
-function barColor(chg){return chg>=18?"#ef4444":chg>=15?"#f59e0b":chg>=10?"#10b981":"#0ea5e9";}
+function barColor(chg){return chg>=18?"var(--c-red)":chg>=15?"var(--c-amber)":chg>=10?"var(--c-green)":"#0ea5e9";}
 function renderImob(){
   const el=document.getElementById("imob-body");if(!el)return;
   if(IMOB_FILTER==="regioes")renderRegioes(el);

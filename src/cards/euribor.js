@@ -136,13 +136,13 @@ async function fetchBCEseries(fullKey, nObs=9){
 /* ── Carregar todas as maturidades em paralelo ───────────────── */
 async function loadEuriborFromBCE(){
   const SERIES=[
-    {term:"1M",  termFull:"1 M\u00eas",    key:"EURIBOR1MD_",color:"#22D3EE",hipot:false,
+    {term:"1M",  termFull:"1 M\u00eas",    key:"EURIBOR1MD_",color:"var(--c-sky)",hipot:false,
      desc:"Ref. produtos curtos, tesouraria"},
-    {term:"3M",  termFull:"3 Meses",  key:"EURIBOR3MD_",color:"#3B82F6",hipot:true,
+    {term:"3M",  termFull:"3 Meses",  key:"EURIBOR3MD_",color:"var(--c-blue)",hipot:true,
      desc:"Cr\u00e9dito habita\u00e7\u00e3o revis\u00e3o trimestral"},
-    {term:"6M",  termFull:"6 Meses",  key:"EURIBOR6MD_",color:"#8B5CF6",hipot:true,
+    {term:"6M",  termFull:"6 Meses",  key:"EURIBOR6MD_",color:"var(--c-violet)",hipot:true,
      desc:"Cr\u00e9dito habita\u00e7\u00e3o revis\u00e3o semestral"},
-    {term:"12M", termFull:"12 Meses", key:"EURIBOR1YD_",color:"#A855F7",hipot:true,
+    {term:"12M", termFull:"12 Meses", key:"EURIBOR1YD_",color:"var(--c-purple)",hipot:true,
      desc:"Cr\u00e9dito habita\u00e7\u00e3o revis\u00e3o anual"},
   ];
 
@@ -238,7 +238,7 @@ function renderEuribor(){
   const sx=i=>PAD.l+Math.round(i/(histRev.length-1)*cw);
   const sy=v=>PAD.t+Math.round((1-(v-vmin)/vr)*ch);
 
-  const lineColors=["#3B82F6","#8B5CF6","#A855F7"];
+  const lineColors=["var(--c-blue)","var(--c-violet)","var(--c-purple)"];
   const lineLabels=["3M","6M","12M"];
   const lines=lineColors.map((_,ci)=>
     histRev.map((row,i)=>row[ci+1]!==null?`${sx(i)},${sy(row[ci+1])}`:null)
@@ -285,10 +285,10 @@ function renderEuribor(){
   const expColor=!showExpectations?"var(--b2)":bce.expectativa==="Corte"?"var(--green)":bce.expectativa==="Subida"?"var(--red)":"var(--amber)";
 
   const sourceTag=d.partial
-    ?`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 BCE parcial \u00b7 ${window.nfr(d.updated)}</span>`
+    ?`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 6px">\u26a0 BCE parcial \u00b7 ${window.nfr(d.updated)}</span>`
     :d._source==="bce_live"
-    ?`<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 6px">\u25CF BCE live \u00b7 ${window.nfr(d.updated)}</span>`
-    :`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 6px">\u26a0 BCE \u00b7 m\u00e9dias mensais (ref. est\u00e1tica) \u00b7 ${window.nfr(d.updated)}</span>`;
+    ?`<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">\u25CF BCE live \u00b7 ${window.nfr(d.updated)}</span>`
+    :`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 6px">\u26a0 BCE \u00b7 m\u00e9dias mensais (ref. est\u00e1tica) \u00b7 ${window.nfr(d.updated)}</span>`;
 
   const periodoGraf=d.hist.length>0
     ?`${d.hist[d.hist.length-1][0]} \u2192 ${d.hist[0][0]}`:"—";
@@ -298,7 +298,7 @@ function renderEuribor(){
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:8px">
     ${d.rates.map(r=>{
       const diff=r.val-r.prev;
-      const dCol=diff<0?"#10B981":"#EF4444";
+      const dCol=diff<0?"var(--c-green)":"var(--c-red)";
       return`<div style="background:var(--surface);border:1px solid var(--b);border-radius:6px;padding:5px 4px;text-align:center">
         <div style="font-size:.74rem;color:var(--t3);font-weight:600">${window.nfr(r.term)}</div>
         <div style="font-family:var(--mono);font-size:.85rem;font-weight:700;
@@ -355,9 +355,9 @@ function renderEuribor(){
     </div>
     ${showExpectations?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px">
       ${[
-        {label:"Corte \u221225bp",prob:bce.probCorte,col:"#10B981"},
-        {label:"Pausa",           prob:bce.probPausa, col:"#F59E0B"},
-        {label:"Subida",          prob:bce.probSubida,col:"#EF4444"},
+        {label:"Corte \u221225bp",prob:bce.probCorte,col:"var(--c-green)"},
+        {label:"Pausa",           prob:bce.probPausa, col:"var(--c-amber)"},
+        {label:"Subida",          prob:bce.probSubida,col:"var(--c-red)"},
       ].map(b=>`<div>
         <div style="display:flex;justify-content:space-between;margin-bottom:2px">
           <span style="font-size:.74rem;color:var(--t3)">${b.label}</span>
@@ -376,9 +376,9 @@ function renderEuribor(){
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:5px">
       ${[
-        {label:"Spread m\u00edn.",   val:sp.min,    col:"#10B981"},
-        {label:"Spread t\u00edpico", val:sp.tipico, col:"#F59E0B"},
-        {label:"Spread m\u00e1x.",   val:sp.max,    col:"#EF4444"},
+        {label:"Spread m\u00edn.",   val:sp.min,    col:"var(--c-green)"},
+        {label:"Spread t\u00edpico", val:sp.tipico, col:"var(--c-amber)"},
+        {label:"Spread m\u00e1x.",   val:sp.max,    col:"var(--c-red)"},
       ].map(s=>`<div style="text-align:center">
         <div style="font-size:.74rem;font-weight:700;color:${s.col}">${window.nf(s.val, 2)}%</div>
         <div style="font-size:.74rem;color:var(--t3)">${s.label}</div>
@@ -391,7 +391,7 @@ function renderEuribor(){
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">
       ${d.rates.filter(r=>r.hipot).map(r=>`
         <div style="background:var(--surface);border-radius:5px;padding:4px 6px;text-align:center;
-             border:1px solid ${r.color}33">
+             border:1px solid color-mix(in srgb, ${r.color} 20%, transparent)">
           <div style="font-size:.74rem;color:var(--t3)">Euribor ${window.nfr(r.termFull)}</div>
           <div style="font-size:.75rem;font-weight:700;color:${r.color}">
             ${window.nf(r.val+sp.tipico, 3)}%</div>

@@ -23,7 +23,7 @@ async function loadMarketStats(force=false){
       {sym:"si.f", yf:"SI=F",  label:"Prata",     sub:"USD / oz · COMEX",     col:"#C0C0C0",       unit:"$", dec:3},
       {sym:"^spx", yf:"^GSPC", label:"S&P 500",   sub:"Índice americano",     col:"var(--blue)",   unit:"",  dec:2},
       {sym:"cl.f", yf:"CL=F",  label:"Petróleo",  sub:"USD / barril · WTI",   col:"var(--orange)", unit:"$", dec:2},
-      {sym:"ng.f", yf:"NG=F",  label:"Gás Nat.",  sub:"USD / MMBtu · NYMEX",  col:"#3B82F6",       unit:"$", dec:3},
+      {sym:"ng.f", yf:"NG=F",  label:"Gás Nat.",  sub:"USD / MMBtu · NYMEX",  col:"var(--c-blue)",       unit:"$", dec:3},
     ];
 
     /* Fonte: gateway (Yahoo). O Stooq deixou de responder em 2026 e foi retirado. */
@@ -67,15 +67,15 @@ async function loadMarketStats(force=false){
   const liveCount=cache.items.filter(x=>x.data?.live).length;
   const liveSrc="Yahoo";
   const liveTag=liveCount>0
-    ?`<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 5px">\u25CF ${liveSrc} ${window.nfr(liveCount)}/6</span>`
-    :`<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 5px">\u26A0 sem dados live</span>`;
+    ?`<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 5px">\u25CF ${liveSrc} ${window.nfr(liveCount)}/6</span>`
+    :`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">\u26A0 sem dados live</span>`;
 
   /* Formato português com casas decimais fixas (vírgula decimal, agrupamento pt-PT). */
   const fmt=(v,dec)=>Number(v).toLocaleString("pt-PT",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 
   function miniChg(chg){
     if(chg === null || chg === undefined) return `<span style="color:var(--t3);font-size:.74rem">\u2014</span>`;
-    const col=chg>=0?"#10B981":"#EF4444";
+    const col=chg>=0?"var(--c-green)":"var(--c-red)";
     const arr=chg>=0?"\u25b2":"\u25bc";
     return `<span style="font-family:var(--mono);font-size:.74rem;font-weight:600;color:${col}">${window.nfr(arr)} ${fmt(Math.abs(chg),2)}%</span>`;
   }

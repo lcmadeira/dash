@@ -160,8 +160,8 @@ function renderInflation(){
   const ptC  = 'var(--accent)', euC = 'var(--blue)';
 
   const sourceTag = source === 'eurostat_live'
-    ? `<span style="font-size:.74rem;color:var(--green);background:#10B98115;border-radius:3px;padding:1px 6px">● Eurostat · ${window.nfr(data[0].m)}</span>`
-    : `<span style="font-size:.74rem;color:var(--amber);background:#F59E0B15;border-radius:3px;padding:1px 5px">⚠ estático · ${window.nfr(data[0].m)}</span>`;
+    ? `<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">● Eurostat · ${window.nfr(data[0].m)}</span>`
+    : `<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">⚠ estático · ${window.nfr(data[0].m)}</span>`;
 
   el.innerHTML = `
     <div style="display:flex;justify-content:flex-end;margin-bottom:6px">${window.nfr(sourceTag)}</div>

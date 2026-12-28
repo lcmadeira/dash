@@ -78,12 +78,12 @@ async function loadAgri(force=false){
     const chg=q.chg;
     const hi=q.hi, lo=q.lo;
     const hasChange=chg!==null&&chg!==undefined;
-    const col=!hasChange?"var(--t2)":chg>=0?"#10B981":"#EF4444";
-    const bgCol=!hasChange?"var(--b2)":chg>=0?"#10B98110":"#EF444410";
+    const col=!hasChange?"var(--t2)":chg>=0?"var(--c-green)":"var(--c-red)";
+    const bgCol=!hasChange?"var(--b2)":chg>=0?"color-mix(in srgb, var(--c-green) 6%, transparent)":"color-mix(in srgb, var(--c-red) 6%, transparent)";
     const arr=!hasChange?"":chg>=0?"▲":"▼";
     const fmt=v=>v!==null&&v!==undefined?window.nf(v,v>100?1:2):"—";
     return `<div style="background:${bgCol};border-radius:8px;padding:10px 12px;
-                 border:1px solid ${!hasChange?"var(--b)":chg>=0?"#10B98130":"#EF444430"};
+                 border:1px solid ${!hasChange?"var(--b)":chg>=0?"color-mix(in srgb, var(--c-green) 19%, transparent)":"color-mix(in srgb, var(--c-red) 19%, transparent)"};
                  display:flex;flex-direction:column;gap:2px">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:1.3rem">${s.ico}</span>

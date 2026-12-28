@@ -33,11 +33,11 @@ const AQ_CITY_COORDS = {
 
 /* Limites European AQI (EEA) */
 const AQI_EU = [
-  {max:20,  label:"Bom",          col:"#10B981", bg:"#10B98115", desc:"Qualidade excelente. Ideal para actividades ao ar livre."},
-  {max:40,  label:"Razoável",     col:"#84CC16", bg:"#84CC1615", desc:"Qualidade aceitável. Grupos sensíveis podem sentir leve desconforto."},
-  {max:60,  label:"Moderado",     col:"#F59E0B", bg:"#F59E0B15", desc:"Grupos sensíveis devem reduzir esforço prolongado ao ar livre."},
-  {max:80,  label:"Mau",          col:"#F97316", bg:"#F9731615", desc:"Evitar exercício prolongado ao ar livre. Crianças e idosos em risco."},
-  {max:100, label:"Muito mau",    col:"#EF4444", bg:"#EF444415", desc:"Evitar actividades ao ar livre. Manter janelas fechadas."},
+  {max:20,  label:"Bom",          col:"var(--c-green)", bg:"color-mix(in srgb, var(--c-green) 8%, transparent)", desc:"Qualidade excelente. Ideal para actividades ao ar livre."},
+  {max:40,  label:"Razoável",     col:"var(--c-lime)", bg:"color-mix(in srgb, var(--c-lime) 8%, transparent)", desc:"Qualidade aceitável. Grupos sensíveis podem sentir leve desconforto."},
+  {max:60,  label:"Moderado",     col:"var(--c-amber)", bg:"color-mix(in srgb, var(--c-amber) 8%, transparent)", desc:"Grupos sensíveis devem reduzir esforço prolongado ao ar livre."},
+  {max:80,  label:"Mau",          col:"var(--c-orange)", bg:"color-mix(in srgb, var(--c-orange) 8%, transparent)", desc:"Evitar exercício prolongado ao ar livre. Crianças e idosos em risco."},
+  {max:100, label:"Muito mau",    col:"var(--c-red)", bg:"color-mix(in srgb, var(--c-red) 8%, transparent)", desc:"Evitar actividades ao ar livre. Manter janelas fechadas."},
   {max:999, label:"Extremamente mau", col:"#9B1C1C", bg:"#7F1D1D20", desc:"Permanecer no interior. Usar máscara FFP2 se sair."},
 ];
 
@@ -58,9 +58,9 @@ const AQ_POLS = [
 function polColor(key, val) {
   const p = AQ_POLS.find(x => x.key === key);
   if (!p) return "var(--t2)";
-  if (val <= p.good) return "#10B981";
-  if (val <= p.mod)  return "#F59E0B";
-  if (val <= p.bad)  return "#EF4444";
+  if (val <= p.good) return "var(--c-green)";
+  if (val <= p.mod)  return "var(--c-amber)";
+  if (val <= p.bad)  return "var(--c-red)";
   return "#9B1C1C";
 }
 
@@ -97,8 +97,8 @@ const POLLEN = [
   { key: "ragweed_pollen", label: "Ambrósia",  limits: [5, 25, 100] },
 ];
 const POLLEN_LEVELS = [
-  { label: "baixo", col: "#10B981" }, { label: "moderado", col: "#F59E0B" },
-  { label: "alto", col: "#F97316" }, { label: "muito alto", col: "#EF4444" },
+  { label: "baixo", col: "var(--c-green)" }, { label: "moderado", col: "var(--c-amber)" },
+  { label: "alto", col: "var(--c-orange)" }, { label: "muito alto", col: "var(--c-red)" },
 ];
 
 /** Máximo de cada pólen nas horas pedidas, com nível. null quando a série não existe (fora da zona CAMS). */
@@ -122,7 +122,7 @@ function renderPollen(hourly, from) {
   if (!active.length) return `${title}<div class="aqi-pollen-note">Níveis muito baixos (fora da época de polinização).</div>`;
   return `${title}<div class="aqi-pollen">${active.map(r => {
     const lv = POLLEN_LEVELS[r.level];
-    return `<span class="aqi-pollen-chip" style="color:${lv.col};border-color:${lv.col}44;background:${lv.col}12">${r.label} · ${lv.label} <small>${window.nf(r.max, 0)}</small></span>`;
+    return `<span class="aqi-pollen-chip" style="color:${lv.col};border-color:color-mix(in srgb, ${lv.col} 27%, transparent);background:color-mix(in srgb, ${lv.col} 7%, transparent)">${r.label} · ${lv.label} <small>${window.nf(r.max, 0)}</small></span>`;
   }).join("")}</div>`;
 }
 
@@ -221,7 +221,7 @@ async function loadAirQuality(force=false) {
   if (badge) {
     badge.textContent = `AQI ${aqiIsEstimated ? "~" : ""}${aqi} · ${info.label}`;
     badge.style.color = info.col;
-    badge.style.borderColor = info.col + "44";
+    badge.style.borderColor = `color-mix(in srgb, ${info.col} 27%, transparent)`;
     badge.style.background = info.bg;
   }
 
@@ -270,17 +270,17 @@ async function loadAirQuality(force=false) {
   let uvLabel = null, uvCol = null;
   if (uv !== null && uv !== undefined && Number.isFinite(uv)) {
     uvLabel = uv <= 2 ? "Baixo" : uv <= 5 ? "Moderado" : uv <= 7 ? "Alto" : uv <= 10 ? "Muito alto" : "Extremo";
-    uvCol = uv <= 2 ? "#10B981" : uv <= 5 ? "#F59E0B" : uv <= 7 ? "#F97316" : "#EF4444";
+    uvCol = uv <= 2 ? "var(--c-green)" : uv <= 5 ? "var(--c-amber)" : uv <= 7 ? "var(--c-orange)" : "var(--c-red)";
   }
-  const uvLine = (uvLabel && uvCol) ? `<span style="font-size:.74rem;color:${uvCol};background:${uvCol}15;
-      border-radius:4px;padding:2px 8px;border:1px solid ${uvCol}44">☀️ UV ${window.nf(uv, 1)} · ${uvLabel}</span>` : "";
+  const uvLine = (uvLabel && uvCol) ? `<span style="font-size:.74rem;color:${uvCol};background:color-mix(in srgb, ${uvCol} 8%, transparent);
+      border-radius:4px;padding:2px 8px;border:1px solid color-mix(in srgb, ${uvCol} 27%, transparent)">☀️ UV ${window.nf(uv, 1)} · ${uvLabel}</span>` : "";
 
   const updTime = now.toLocaleTimeString("pt-PT", {hour:"2-digit", minute:"2-digit"});
 
   el.innerHTML = `
   <!-- Hero: AQI + cidade -->
   <div style="display:flex;align-items:center;gap:12px;background:${info.bg};
-       border:1px solid ${info.col}33;border-radius:10px;padding:10px 14px;margin-bottom:10px">
+       border:1px solid color-mix(in srgb, ${info.col} 20%, transparent);border-radius:10px;padding:10px 14px;margin-bottom:10px">
     <div style="text-align:center;min-width:60px">
       <div style="font-size:2.6rem;font-weight:900;color:${info.col};
            line-height:1;letter-spacing:-2px">${window.nfr(aqi)}</div>
@@ -292,7 +292,7 @@ async function loadAirQuality(force=false) {
     <div style="flex:1">
       <div style="font-size:.9rem;font-weight:700;color:${info.col}">
         ${info.label}
-        ${aqiIsEstimated ? `<span style="font-family:var(--mono);font-size:.74rem;color:${info.col};background:${info.col}12;border:1px solid ${info.col}33;border-radius:999px;padding:1px 7px;margin-left:6px">est.</span>` : ""}
+        ${aqiIsEstimated ? `<span style="font-family:var(--mono);font-size:.74rem;color:${info.col};background:color-mix(in srgb, ${info.col} 7%, transparent);border:1px solid color-mix(in srgb, ${info.col} 20%, transparent);border-radius:999px;padding:1px 7px;margin-left:6px">est.</span>` : ""}
       </div>
       <div style="font-size:.74rem;color:var(--t2);margin-top:2px">${coords.name} · ${updTime}</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
@@ -327,7 +327,7 @@ async function loadAirQuality(force=false) {
   ${renderPollen(hourly, hIdx)}
 
   <!-- Conselho de saúde -->
-  <div class="aqi-health" style="color:${info.col};border-color:${info.col}33;background:${info.bg}">
+  <div class="aqi-health" style="color:${info.col};border-color:color-mix(in srgb, ${info.col} 20%, transparent);background:${info.bg}">
     💬 ${info.desc}
   </div>`;
 }

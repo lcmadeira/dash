@@ -12,11 +12,11 @@ const ORMUZ_URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/ser
   + "&orderByFields=" + encodeURIComponent("date DESC")
   + "&resultRecordCount=400&f=json";
 const ORMUZ_TYPES = [
-  { key: "tanker",  label: "Petroleiros e outros tanques", col: "#EF4444", ico: "🛢️" },
-  { key: "bulk",    label: "Graneleiros",                  col: "#10B981", ico: "🚢" },
-  { key: "cont",    label: "Porta-contentores",            col: "#3B82F6", ico: "📦" },
-  { key: "general", label: "Carga geral",                  col: "#F59E0B", ico: "🚢" },
-  { key: "roro",    label: "Ro-ro",                        col: "#8B5CF6", ico: "🚗" },
+  { key: "tanker",  label: "Petroleiros e outros tanques", col: "var(--c-red)", ico: "🛢️" },
+  { key: "bulk",    label: "Graneleiros",                  col: "var(--c-green)", ico: "🚢" },
+  { key: "cont",    label: "Porta-contentores",            col: "var(--c-blue)", ico: "📦" },
+  { key: "general", label: "Carga geral",                  col: "var(--c-amber)", ico: "🚢" },
+  { key: "roro",    label: "Ro-ro",                        col: "var(--c-violet)", ico: "🚗" },
 ];
 const DAY_MS = 24 * 60 * 60 * 1000;
 

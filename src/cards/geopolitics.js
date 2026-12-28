@@ -3,9 +3,9 @@
 // O GDELT saiu a 26-11-2026: recusava a Cloudflare desde 20-11 e passou a recusar também pedidos
 // isolados de outros IPs (429). Os três feeds são pedidos em paralelo, até 8 artigos de cada.
 const GEO_FEEDS = [
-  { id: "icg", label: "Crisis Group", color: "#EF4444", url: "https://www.crisisgroup.org/rss/139", proxy: true },
-  { id: "gpf", label: "Geop. Futures", color: "#F59E0B", url: "https://geopoliticalfutures.com/feed/", proxy: true },
-  { id: "fa", label: "BBC World", color: "#8B5CF6", url: "https://feeds.bbci.co.uk/news/world/rss.xml", proxy: true },
+  { id: "icg", label: "Crisis Group", color: "var(--c-red)", url: "https://www.crisisgroup.org/rss/139", proxy: true },
+  { id: "gpf", label: "Geop. Futures", color: "var(--c-amber)", url: "https://geopoliticalfutures.com/feed/", proxy: true },
+  { id: "fa", label: "BBC World", color: "var(--c-violet)", url: "https://feeds.bbci.co.uk/news/world/rss.xml", proxy: true },
 ];
 const GEO_PER_FEED = 8;
 let GEO_DATA = [];
@@ -120,7 +120,7 @@ function renderGeo() {
     const title = escapeHTML(item.title);
     const url = escapeHTML(item.link);
     return `<a class="geo-item" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Abrir artigo ${escapeHTML(feed.label)}: ${title}">
-      <span class="geo-src-tag" style="color:${feed.color};border-color:${feed.color}44;background:${feed.color}11">${escapeHTML(feed.label)}</span>
+      <span class="geo-src-tag" style="color:${feed.color};border-color:color-mix(in srgb, ${feed.color} 27%, transparent);background:color-mix(in srgb, ${feed.color} 7%, transparent)">${escapeHTML(feed.label)}</span>
       <div class="geo-title">${title}</div>
       <div class="geo-date">${fmtAgo(item.dt)}</div></a>`;
   }).join("");

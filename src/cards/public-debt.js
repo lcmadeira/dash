@@ -117,7 +117,7 @@ function renderDiv(){
         <polyline points="${pts}" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
         ${DIV_TREND.map((x,i)=>`
           <circle cx="${px(i)}" cy="${py(x.v)}" r="3" style="fill:var(--accent)"/>
-          <text x="${px(i)}" y="${H+14}" font-size="8" fill="#6E7A96" text-anchor="middle">${window.nfr(x.y)}</text>
+          <text x="${px(i)}" y="${H+14}" font-size="8" fill="var(--c-slate)" text-anchor="middle">${window.nfr(x.y)}</text>
           <text x="${px(i)}" y="${py(x.v)-5}" font-size="8" style="fill:var(--text)" text-anchor="middle">${window.nfr(x.v)}</text>
         `).join("")}
       </svg>

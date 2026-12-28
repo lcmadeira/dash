@@ -125,7 +125,7 @@ function renderCO2(el, m) {
     </div>
     <div style="font-size:.74rem;font-weight:600;color:var(--t2);margin-bottom:6px">Produção elétrica por fonte · Portugal · ${label}</div>
     ${m.mix.map(x => {
-      const fcCol = x.f === null ? "var(--t3)" : x.f === 0 ? "#10B981" : x.f < 300 ? "#84CC16" : x.f < 450 ? "#F59E0B" : "#EF4444";
+      const fcCol = x.f === null ? "var(--t3)" : x.f === 0 ? "var(--c-green)" : x.f < 300 ? "var(--c-lime)" : x.f < 450 ? "var(--c-amber)" : "var(--c-red)";
       return `<div style="display:flex;align-items:center;gap:7px;margin:4px 0">
         <div style="font-size:.8rem;width:18px">${x.ico}</div>
         <div style="font-size:.74rem;color:var(--t2);width:90px;white-space:nowrap;overflow:hidden">${x.n}</div>

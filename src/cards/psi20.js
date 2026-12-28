@@ -93,7 +93,7 @@ async function loadPSI20Trend(force = false) {
 
     renderTrendChart(canvas, view, {
       label: 'PSI 20',
-      borderColor: '#10B981',
+      borderColor: 'var(--c-green)',
       backgroundColor: 'rgba(16,185,129,0.10)',
       unit: '',
       decimals: 0
@@ -205,7 +205,7 @@ async function loadPSI20Trend(force = false) {
   const psi=cache.indices[0];
   try{ addToHistory('psi20_index', psi.price); }catch{}
   const psiChg=psi.chg||0;
-  const psiCol=psiChg>=0?"#10B981":"#EF4444";
+  const psiCol=psiChg>=0?"var(--c-green)":"var(--c-red)";
   const psiArr=psiChg>=0?"▲":"▼";
   const trendPref = getPSI20TrendPref();
 
@@ -226,7 +226,7 @@ async function loadPSI20Trend(force = false) {
   /* Barra divergente: eixo ao centro, comprimento proporcional à variação (±3% = meia largura).
      Cores por style= porque variáveis CSS não funcionam em atributos de apresentação SVG. */
   function miniBar(chg, w=64, h=12){
-    const col=chg>=0?"#10B981":"#EF4444";
+    const col=chg>=0?"var(--c-green)":"var(--c-red)";
     const half=w/2;
     const len=chg===0?0:Math.max(2, Math.min(Math.abs(chg)/3,1)*half);
     const x=chg>=0?half:half-len;
@@ -289,8 +289,8 @@ async function loadPSI20Trend(force = false) {
     ${PSI20_CONST.map((s,i)=>{
       const q=cache.stocks[i];
       const c=q.chg>=0?"var(--green)":"var(--red)";
-      const bg=q.chg>=0?"#10B98108":"#EF444408";
-      return `<div style="background:${bg};border-radius:7px;padding:7px 8px;border:1px solid ${c}15">
+      const bg=q.chg>=0?"color-mix(in srgb, var(--c-green) 3%, transparent)":"color-mix(in srgb, var(--c-red) 3%, transparent)";
+      return `<div style="background:${bg};border-radius:7px;padding:7px 8px;border:1px solid color-mix(in srgb, ${c} 8%, transparent)">
         <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px">
           <span style="font-size:.9rem">${s.ico}</span>
           <div style="flex:1">

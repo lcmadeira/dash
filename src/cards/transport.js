@@ -116,16 +116,16 @@ function loadTransp(_force){
   /* Ligações CP — tarifas dependem do serviço, classe e data de compra
      Horário Linha do Alentejo em vigor desde 14 Dez 2025 */
   const LIGACOES=[
-    {orig:"Lisboa Or.",dest:"Porto Camp.",  dur:"2h55",tipo:"Alfa",col:"#3B82F6"},
-    {orig:"Lisboa Or.",dest:"Faro",         dur:"2h45",tipo:"IC",  col:"#10B981"},
-    {orig:"Lisboa Or.",dest:"Coimbra B",    dur:"1h30",tipo:"Alfa",col:"#3B82F6"},
-    {orig:"Porto Camp.",dest:"Vigo",        dur:"1h10",tipo:"Int.",col:"#8B5CF6"},
-    {orig:"Lisboa S.Ap.",dest:"Cascais",    dur:"0h40",tipo:"Urb.",col:"#F59E0B"},
-    {orig:"Lisboa Rossio",dest:"Sintra",    dur:"0h40",tipo:"Urb.",col:"#F59E0B"},
-    {orig:"Lisboa Or.",dest:"Évora",        dur:"1h33",tipo:"IC",  col:"#F59E0B"},
-    {orig:"Évora",dest:"Lisboa Or.",        dur:"1h30",tipo:"IC",  col:"#F59E0B"},
-    {orig:"Évora",dest:"Faro",             dur:"3h20",tipo:"IC",  col:"#10B981"},
-    {orig:"Évora",dest:"Porto Camp.",      dur:"4h25",tipo:"IC",  col:"#3B82F6"},
+    {orig:"Lisboa Or.",dest:"Porto Camp.",  dur:"2h55",tipo:"Alfa",col:"var(--c-blue)"},
+    {orig:"Lisboa Or.",dest:"Faro",         dur:"2h45",tipo:"IC",  col:"var(--c-green)"},
+    {orig:"Lisboa Or.",dest:"Coimbra B",    dur:"1h30",tipo:"Alfa",col:"var(--c-blue)"},
+    {orig:"Porto Camp.",dest:"Vigo",        dur:"1h10",tipo:"Int.",col:"var(--c-violet)"},
+    {orig:"Lisboa S.Ap.",dest:"Cascais",    dur:"0h40",tipo:"Urb.",col:"var(--c-amber)"},
+    {orig:"Lisboa Rossio",dest:"Sintra",    dur:"0h40",tipo:"Urb.",col:"var(--c-amber)"},
+    {orig:"Lisboa Or.",dest:"Évora",        dur:"1h33",tipo:"IC",  col:"var(--c-amber)"},
+    {orig:"Évora",dest:"Lisboa Or.",        dur:"1h30",tipo:"IC",  col:"var(--c-amber)"},
+    {orig:"Évora",dest:"Faro",             dur:"3h20",tipo:"IC",  col:"var(--c-green)"},
+    {orig:"Évora",dest:"Porto Camp.",      dur:"4h25",tipo:"IC",  col:"var(--c-blue)"},
   ];
   /* Horários CP Lisboa↔Évora — em vigor desde 14 Dez 2025 · Fonte: cp.pt */
   const HORARIOS_LX_EV=[
@@ -165,11 +165,11 @@ function loadTransp(_force){
     const [ph,pm]=t.p.split(":").map(Number);
     const isPast=(ph*60+pm)<cur;
     const isNext=t===nextT;
-    const tipoCol=t.tipo==="IC"?"#3B82F6":"#10B981";
+    const tipoCol=t.tipo==="IC"?"var(--c-blue)":"var(--c-green)";
     return `<div style="display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:5px;margin-bottom:2px;`
-      +(isNext?`background:${accentCol}18;border:1px solid ${accentCol}44;`:isPast?`opacity:.38;`:`background:var(--b2);`)+`">
+      +(isNext?`background:color-mix(in srgb, ${accentCol} 9%, transparent);border:1px solid color-mix(in srgb, ${accentCol} 27%, transparent);`:isPast?`opacity:.38;`:`background:var(--b2);`)+`">
       <span style="font-family:var(--mono);font-size:.74rem;font-weight:${isNext?700:400};color:${isPast?"var(--t3)":isNext?accentCol:"var(--text)"};min-width:38px">${window.nfr(t.p)}</span>
-      <span style="font-size:.74rem;background:${tipoCol}22;color:${tipoCol};border-radius:3px;padding:1px 4px">${window.nfr(t.tipo)}</span>
+      <span style="font-size:.74rem;background:color-mix(in srgb, ${tipoCol} 13%, transparent);color:${tipoCol};border-radius:3px;padding:1px 4px">${window.nfr(t.tipo)}</span>
       <span style="font-size:.74rem;color:var(--t3);flex:1">${window.nfr(t.obs)}</span>
       <span style="font-size:.74rem;color:var(--t3)">${window.nfr(t.c)}</span>
       ${isNext?`<span style="font-size:.74rem;color:${accentCol};font-weight:600">▶</span>`:""}
@@ -191,7 +191,7 @@ function loadTransp(_force){
             <div style="font-size:1.1rem;font-weight:800;color:var(--green);white-space:nowrap">${window.nfr(p.preco)}<span style="font-size:.74rem;color:var(--t3)"> €/mês</span></div>
           </div></div>`).join("")}
         <div style="font-size:.74rem;color:var(--t3);margin:4px 0 6px">Preços municipais e metropolitano mantidos em ${ANO}. A oferta regional no Alentejo varia por percurso e operador.</div>
-        <div style="background:#3B82F611;border-radius:6px;padding:6px 9px;margin-top:5px;font-size:.74rem;color:var(--t2);line-height:1.5">
+        <div style="background:color-mix(in srgb, var(--c-blue) 7%, transparent);border-radius:6px;padding:6px 9px;margin-top:5px;font-size:.74rem;color:var(--t2);line-height:1.5">
           💡 <b style="color:var(--green)">Passe Metropolitano (40€/mês)</b> = ~25 viagens. Compensa a partir do 13.º dia útil com ida+volta.
         </div>
       </div>
@@ -229,12 +229,12 @@ function loadTransp(_force){
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
       <div>
         <div style="font-size:.74rem;font-weight:600;color:var(--amber);margin-bottom:4px">Lisboa Or. → Évora</div>
-        ${HORARIOS_LX_EV.map(t=>trainRow(t,nextLX,"#F59E0B")).join("")}
+        ${HORARIOS_LX_EV.map(t=>trainRow(t,nextLX,"var(--c-amber)")).join("")}
         <div style="font-size:.74rem;color:var(--t3);margin-top:3px">chegada Évora</div>
       </div>
       <div>
         <div style="font-size:.74rem;font-weight:600;color:var(--green);margin-bottom:4px">Évora → Lisboa Or.</div>
-        ${HORARIOS_EV_LX.map(t=>trainRow(t,nextEV,"#10B981")).join("")}
+        ${HORARIOS_EV_LX.map(t=>trainRow(t,nextEV,"var(--c-green)")).join("")}
         <div style="font-size:.74rem;color:var(--t3);margin-top:3px">chegada Lisboa</div>
       </div>
     </div>

@@ -131,7 +131,7 @@
       ? `${history.length} dia${history.length === 1 ? "" : "s"} observado${history.length === 1 ? "" : "s"} neste browser · último: ${window.nf(Number(last.value), 1)} €/MWh`
       : "Histórico local começa a acumular com as próximas visitas.";
     if (history.length) renderTrendChart(canvas, history, {
-      label: "Média diária OMIE PT", borderColor: "#10B981", backgroundColor: "rgba(16,185,129,.12)", unit: " €/MWh", decimals: 1,
+      label: "Média diária OMIE PT", borderColor: "var(--c-green)", backgroundColor: "rgba(16,185,129,.12)", unit: " €/MWh", decimals: 1,
     });
     else if (canvas._chart) { canvas._chart.destroy(); canvas._chart = null; }
   }
@@ -199,7 +199,7 @@
       const current = periodIndex === null ? null : today.periods[periodIndex]?.priceMwh ?? null;
       const cheapest = findCheapestWindow(today.periods);
       const priceTomorrow = tomorrow ? average(tomorrow.periods.map((item) => item.priceMwh)) : null;
-      const avgColor = "#3B82F6";
+      const avgColor = "var(--c-blue)";
 
       addToHistory(TREND_KEY, avg);
       let trendDays = 30;
@@ -223,13 +223,13 @@
       const maxHourly = Math.max(...priceSeries);
       const hourlyBars = priceSeries.map((value, hour) => {
         const progress = (value - minHourly) / (maxHourly - minHourly || 1);
-        const color = progress >= .75 ? "#EF4444" : progress >= .4 ? "#F59E0B" : "#10B981";
+        const color = progress >= .75 ? "var(--c-red)" : progress >= .4 ? "var(--c-amber)" : "var(--c-green)";
         const bestStartHour = cheapest ? Math.floor(cheapest.start / cheapest.periodsPerHour) : -1;
         const bestEndHour = cheapest ? Math.ceil(cheapest.end / cheapest.periodsPerHour) : -1;
         const selected = hour >= bestStartHour && hour < bestEndHour;
         const marketPeriods = today.periods.length >= 90 ? 96 : 24;
         const start = marketPeriodTime(hour * (marketPeriods / 24), today.periods.length);
-        return `<div title="${window.nfr(start)} hora de mercado: ${window.nf(value, 1)} €/MWh · média horária" style="flex:1;height:${Math.max(3, Math.round((value - Math.min(0, minHourly)) / (maxHourly - Math.min(0, minHourly) || 1) * 100))}%;background:${selected ? "#10B981" : color};border-radius:1px 1px 0 0;opacity:.85"></div>`;
+        return `<div title="${window.nfr(start)} hora de mercado: ${window.nf(value, 1)} €/MWh · média horária" style="flex:1;height:${Math.max(3, Math.round((value - Math.min(0, minHourly)) / (maxHourly - Math.min(0, minHourly) || 1) * 100))}%;background:${selected ? "var(--c-green)" : color};border-radius:1px 1px 0 0;opacity:.85"></div>`;
       }).join("");
 
       const prefs = estimatePrefs();
@@ -238,7 +238,7 @@
       body.innerHTML = `
         ${window.nfr(staleNotice)}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
-          <div style="background:${avgColor}18;border:1px solid ${avgColor}44;border-radius:10px;padding:10px 12px">
+          <div style="background:color-mix(in srgb, ${avgColor} 9%, transparent);border:1px solid color-mix(in srgb, ${avgColor} 27%, transparent);border-radius:10px;padding:10px 12px">
             <div style="font-size:.74rem;color:var(--t3);text-transform:uppercase;letter-spacing:.4px">OMIE · zona portuguesa · dia de mercado ${periodDateLabel(date)}</div>
             <div style="display:flex;align-items:flex-end;gap:5px;margin-top:5px"><strong style="font-size:1.8rem;color:${current === null ? avgColor : avgColor};line-height:1">${window.nf(current ?? avg, 1)}</strong><span style="font-size:.74rem;color:var(--t3);margin-bottom:3px">€/MWh</span></div>
             <div style="font-size:.74rem;color:var(--t2);margin-top:5px">${current === null ? "média diária · hora de mercado" : `período atual · ${currentMarketTime} hora de mercado`}</div>

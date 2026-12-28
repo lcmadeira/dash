@@ -42,12 +42,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261221-2"/>
+<meta name="theme-color" content="#0C0E13"/>
+<script src="src/theme.js?v=20261228-4"></script>
+<link rel="stylesheet" href="styles.css?v=20261228-4"/>
 <!-- [html-validate-disable require-sri] -->
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="alternate" type="application/atom+xml" title="Portugal hoje · o que mudou" href="./data/feed.xml"/>
 <!-- [html-validate-enable require-sri] -->
-<meta name="theme-color" content="#0C0E13"/>
 </head>
 <body>
 <!-- Container de Toast Notifications -->
@@ -275,6 +276,20 @@
             <div class="comfort-seg" role="group" aria-label="Densidade">
               <button type="button" class="comfort-seg-btn" data-density="compact" onclick="setComfortDensity('compact')">Compacto</button>
               <button type="button" class="comfort-seg-btn" data-density="comfortable" onclick="setComfortDensity('comfortable')">Confortável</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="comfort-group">
+          <div class="comfort-row">
+            <div>
+              <div class="comfort-label">Tema</div>
+              <div class="comfort-desc">Automático segue o sistema. Ao guardar um tema diferente, a página recarrega.</div>
+            </div>
+            <div class="comfort-seg" role="group" aria-label="Tema">
+              <button type="button" class="comfort-seg-btn" data-theme-pref="auto" onclick="setComfortTheme('auto')">Automático</button>
+              <button type="button" class="comfort-seg-btn" data-theme-pref="dark" onclick="setComfortTheme('dark')">Escuro</button>
+              <button type="button" class="comfort-seg-btn" data-theme-pref="light" onclick="setComfortTheme('light')">Claro</button>
             </div>
           </div>
         </div>
@@ -1152,7 +1167,7 @@
   <p>Projeto pessoal de <a href="https://lcmadeira.github.io/" target="_blank" rel="noopener">Luís Carlos Madeira</a>, com o código aberto no <a href="https://github.com/lcmadeira/dash" target="_blank" rel="noopener">GitHub</a>.</p>
 </footer>
 </div><!-- /wrap -->
-<script src="src/config.js?v=20261228-3"></script>
+<script src="src/config.js?v=20261228-4"></script>
  <script src="src/core.js?v=20261123-30"></script>
  <script src="src/cache.js?v=20261216-5"></script>
  <script src="src/fetch.js?v=20261123-26"></script>
@@ -1162,7 +1177,7 @@
  <script src="src/cards/ahead.js?v=20261217-1"></script>
  <script src="src/cards/briefing.js?v=20261217-4" integrity="sha384-k4cRCXzOZL3NvmRgt7pzOUOeIw3K7DQuvFBIzx+61Xk7tfbMSeQxMaExUFt7pLUD"></script>
  <script src="src/offline.js?v=20261029-2" integrity="sha384-xNxRTbPSnEkNtZ0nSqscdT5Ia0+/d6RqzHXkt4ZjcJTGqMhlUOtZye07+aYT/v71"></script>
- <script src="src/cards/elec.js?v=20261123-22"></script>
+ <script src="src/cards/elec.js?v=20261228-4"></script>
  <script src="src/cards/news.js?v=20261216-7"></script>
  <script src="src/cards/seis.js?v=20261216-7"></script>
  <script src="src/cards/civil-protection.js?v=20261127-32" integrity="sha384-QmOTVKJY8sTbVOuYIdkV836INX7AcVcVmXpiC6FoiOFnldJ2w7Qghc8jxer1x1H1"></script>
@@ -1170,37 +1185,37 @@
  <script src="src/cards/fuel.js?v=20261210-2"></script>
  <script src="src/cards/weather.js?v=20261216-5"></script>
  <script src="src/cards/holidays.js?v=20261127-30"></script>
- <script src="src/cards/air-quality.js?v=20261127-30"></script>
- <script src="src/cards/market-stats.js?v=20261123-26"></script>
- <script src="src/cards/real-estate.js?v=20261123-22"></script>
- <script src="src/cards/fear-greed.js?v=20261123-22"></script>
- <script src="src/cards/agriculture.js?v=20261123-26"></script>
+ <script src="src/cards/air-quality.js?v=20261228-4"></script>
+ <script src="src/cards/market-stats.js?v=20261228-4"></script>
+ <script src="src/cards/real-estate.js?v=20261228-4"></script>
+ <script src="src/cards/fear-greed.js?v=20261228-4"></script>
+ <script src="src/cards/agriculture.js?v=20261228-4"></script>
  <script src="src/cards/exports.js?v=20261123-29"></script>
- <script src="src/cards/public-debt.js?v=20261123-25"></script>
- <script src="src/cards/recession.js?v=20261216-6"></script>
+ <script src="src/cards/public-debt.js?v=20261228-4"></script>
+ <script src="src/cards/recession.js?v=20261228-4"></script>
  <script src="src/cards/air-traffic.js?v=20261123-22"></script>
- <script src="src/cards/ormuz.js?v=20261203-2"></script>
- <script src="src/cards/co2.js?v=20261123-32"></script>
- <script src="src/cards/transport.js?v=20261228-2"></script>
- <script src="src/cards/press.js?v=20261123-22"></script>
+ <script src="src/cards/ormuz.js?v=20261228-4"></script>
+ <script src="src/cards/co2.js?v=20261228-4"></script>
+ <script src="src/cards/transport.js?v=20261228-4"></script>
+ <script src="src/cards/press.js?v=20261228-4"></script>
  <script src="src/cards/aforro.js?v=20261216-5" integrity="sha384-13LfDsfdoeiqQJqti5i+OSkyXJnuE8sp7gHSuDxV3gSNE17L1eFiqVnky+hKyUUE"></script>
  <script src="src/cards/lottery.js?v=20261221-2"></script>
  <script src="src/cards/jobs-gdp.js?v=20261216-5"></script>
  <script src="src/cards/sea.js?v=20261216-7"></script>
  <script src="src/cards/tax-calendar.js?v=20261216-7"></script>
- <script src="src/cards/smn.js?v=20261228-2"></script>
- <script src="src/cards/inflation.js?v=20261123-22"></script>
- <script src="src/cards/euribor.js?v=20261218-2"></script>
+ <script src="src/cards/smn.js?v=20261228-4"></script>
+ <script src="src/cards/inflation.js?v=20261228-4"></script>
+ <script src="src/cards/euribor.js?v=20261228-4"></script>
  <script src="src/cards/fx.js?v=20261123-22"></script>
- <script src="src/cards/crypto.js?v=20261127-24"></script>
- <script src="src/cards/psi20.js?v=20261123-26"></script>
- <script src="src/cards/geopolitics.js?v=20261126-4"></script>
- <script src="src/cards/gas-markets.js?v=20261228-3"></script>
- <script src="src/widgets/economic-calendar.js?v=20261217-3"></script>
+ <script src="src/cards/crypto.js?v=20261228-4"></script>
+ <script src="src/cards/psi20.js?v=20261228-4"></script>
+ <script src="src/cards/geopolitics.js?v=20261228-4"></script>
+ <script src="src/cards/gas-markets.js?v=20261228-4"></script>
+ <script src="src/widgets/economic-calendar.js?v=20261228-4"></script>
  <script src="src/export-data.js?v=20261228-2" integrity="sha384-YSBb3VJh1b6F82MeLg2rPc2/q4qPMDuKTAX4gWw7d/z26kCN5B6KY8CupbsEfP0w"></script>
  <!-- Atualizar a versão para invalidar caches após alterações nestes scripts clássicos. -->
  <script src="src/widgets/market-clock.js?v=20261013-5"></script>
-<script src="src/app.js?v=20261228-1"></script>
+<script src="src/app.js?v=20261228-4"></script>
 <script src="src/layout.js?v=20261127-20" integrity="sha384-MvHLZ8K+C4rjxBSa0DVwZtlMW6IeZtgM/9mAt9RDxH45tatrzhbW05YrBeih11AY"></script>
 <script src="src/share.js?v=20261216-15"></script>
 <script src="src/webmcp.js?v=20261216-6" integrity="sha384-//Tdi1n1NrzUmf7mmks3bv/t6MbToSvyScqdaJ60CEH3SQ5r5h6zq+Uvz9xz+48b"></script>
