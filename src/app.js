@@ -41,8 +41,11 @@ function mountLazyTradingView(host, scriptUrl, config, height = 0) {
   if (config.colorTheme) config = { ...config, colorTheme: pageTheme };
   if (config.theme) config = { ...config, theme: pageTheme }; // gráfico avançado
   if (config.gridColor && pageTheme === 'light') config = { ...config, gridColor: 'rgba(227,231,239,1)' };
-  // A legenda do gráfico usa a cor de fundo mesmo quando é transparente.
-  if (config.backgroundColor && pageTheme === 'light') config = { ...config, backgroundColor: 'rgba(255,255,255,1)' };
+  // A legenda do gráfico usa a cor de fundo mesmo quando é transparente: dar-lhe a do card.
+  if (config.backgroundColor) {
+    const card = window.getComputedStyle(document.documentElement).getPropertyValue('--card').trim();
+    if (card) config = { ...config, backgroundColor: card };
+  }
 
   const cardIdOf = () => {
     const card = host.closest('.card, .tv-chart-card');
