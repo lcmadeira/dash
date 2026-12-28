@@ -67,14 +67,12 @@
 
 ## ✨ 3. Novas Funcionalidades
 
-### 3.1 Modo Claro/Escuro
+### 3.1 Modo Claro/Escuro → ✅ **CONCLUÍDO** (28/12/2026)
 
-- [ ] Criar paleta de cores para light mode
-- [ ] Toggle switch no header
-- [ ] Guardar preferência no localStorage
-- [ ] Detetar preferência do sistema (`prefers-color-scheme`)
-
-> ⚠️ Dado o design muito denso do painel, o light mode exige trabalho cuidado. Adiar para v2.0.
+- [x] Criar paleta de cores para light mode
+- [x] Escolha «Automático / Escuro / Claro» em «Personalizar» (em vez de um botão no cabeçalho)
+- [x] Guardar preferência no localStorage
+- [x] Detetar preferência do sistema (`prefers-color-scheme`)
 
 #### 3.2 Personalização → ✅ **CONCLUÍDO** (25/03/2026)
 
