@@ -242,7 +242,7 @@ async function loadPSI20Trend(force = false) {
     : `<span class="badge warn">⚠ ${window.getLisbonMarketContext?.()?.label || "Sem cotação atual"}</span>`;
 
   el.innerHTML=`
-  <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;margin-bottom:8px;align-items:start">
+  <div class="psi-top">
     <div style="background:var(--surface);border:1px solid var(--b);border-radius:10px;padding:10px 14px;min-width:160px">
       <div style="font-size:.74rem;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">PSI 20 · Lisboa</div>
       <div style="font-size:2rem;font-weight:900;color:var(--green);line-height:1;letter-spacing:-1px">${psi.live ? window.nf(psi.price, 0) : "—"}</div>
@@ -256,7 +256,7 @@ async function loadPSI20Trend(force = false) {
 
     <div>
       <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:4px">🌍 Bolsas europeias</div>
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px">
+      <div class="psi-eu">
         ${EU_INDICES.slice(1).map((idx,i)=>{
           const q=cache.indices[i+1];
           const c=q.chg>=0?"var(--green)":"var(--red)";
@@ -285,7 +285,7 @@ async function loadPSI20Trend(force = false) {
   </div>
 
   <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">🏢 Constituintes · cotações do dia</div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px">
+  <div class="psi-const">
     ${PSI20_CONST.map((s,i)=>{
       const q=cache.stocks[i];
       const c=q.chg>=0?"var(--green)":"var(--red)";
