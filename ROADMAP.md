@@ -562,7 +562,13 @@
 - ✅ Workflows com as ações atuais e Node 24 (#120).
 - ✅ Documentação revista face ao estado do projeto (#118 e esta revisão).
 
+### 28/12/2026 — Gás, telemóvel e abertura
+
+- ✅ Preço diário do gás no MIBGAS (`data/mibgas.json`) em vez da estimativa a partir do TTF (#133).
+- ✅ No telemóvel os cards recolhem ao cabeçalho: a 390 px a página passou de cerca de 29 000 para 8 500 px (#134).
+- ✅ Chart.js e tipo de letra deixam de bloquear a primeira pintura (#135).
+
 ---
 
-**Última atualização**: 21 de Dezembro de 2026
+**Última atualização**: 28 de Dezembro de 2026
 **Mantido por**: LCMadeira
