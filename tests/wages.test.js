@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
 import "./nf-context.js";
+import { dateAt } from "./fixed-date.js";
 import { quarterCodes, fetchIneWages, quarterFromLabel, parseIneWages, summarizeWages } from "../scripts/lib/ine-wages.mjs";
 
 const plain = v => JSON.parse(JSON.stringify(v));
@@ -49,11 +50,11 @@ test("INE wages: 12-month average, year-on-year change and full-year averages", 
   assert.deepEqual(parseIneWages({}), []);
 });
 
-async function loadCard() {
+async function loadCard(now = "2026-12-28T12:00:00Z") {
   const body = { innerHTML: "" };
   const compare = { innerHTML: "" };
   const store = {};
-  const context = vm.createContext({ Date, Math, JSON, String, Number, Object, Array, Promise, URL, console });
+  const context = vm.createContext({ Date: dateAt(now), Math, JSON, String, Number, Object, Array, Promise, URL, console });
   context.window = context;
   context.localStorage = { getItem: k => store[k] ?? null };
   context.document = { getElementById: id => (id === "smn-body" ? body : id === "smn-compare" ? compare : null) };
@@ -101,4 +102,26 @@ test("wage card helpers: series ratio, real change and Eurostat parsing", async 
   }));
   assert.deepEqual(eu, { year: 2025, values: { PT: 26202, LU: null } });
   assert.equal(context.parseEuAverageWages({}), null);
+});
+
+test("from 1 January 2027 (Lisbon) the minimum wage is 970 and the average stays in 2026", async () => {
+  const before = await loadCard("2026-12-31T23:59:00Z");
+  before.context.loadSMN();
+  assert.match(before.body.innerHTML, /SMN legal Portugal 2026[\s\S]*?<b>920<\/b>/);
+  assert.doesNotMatch(before.body.innerHTML, /aguarda publicação/);
+
+  const { context, body, store } = await loadCard("2027-01-01T00:00:00Z");
+  store.salarios_v1 = JSON.stringify({ d: {
+    latest: { q: "2026-Q3", total: 1696, yoy: 4.9 }, avg12m: 1759, avg12mFrom: "2025-Q4",
+    annual: [{ y: 2017, avg: 1215 }, { y: 2025, avg: 1695 }],
+  } });
+  context.loadSMN();
+  assert.match(body.innerHTML, /SMN legal Portugal 2027[\s\S]*?<b>970<\/b>/);
+  assert.match(body.innerHTML, /▲ 5\.4% vs 2026 \(920€\)|▲ 5,4% vs 2026 \(920€\)/);
+  assert.match(body.innerHTML, /aprovado, aguarda publicação/);
+  assert.match(body.innerHTML, /970€ × 14[\s\S]*?1132€ brutos\/mês/);
+  assert.match(body.innerHTML, /\+74% em 10 anos/);
+  assert.match(body.innerHTML, /do salário médio em 2026/);
+  const series = plain(context.smnWageSeries(JSON.parse(store.salarios_v1).d));
+  assert.deepEqual(series.slice(-2).map(r => [r.y, r.avg]), [[2026, 1759], [2027, null]]);
 });

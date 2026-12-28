@@ -15,4 +15,6 @@ test("Lisbon market context uses local time, weekends, session bounds and Eurone
   assert.equal(context.getLisbonMarketContext(new Date("2026-04-03T10:00:00Z")).state, "closed");
   assert.equal(context.getLisbonMarketContext(new Date("2026-12-25T10:00:00Z")).state, "closed");
   assert.equal(context.getLisbonMarketContext(new Date("2026-12-24T10:00:00Z")).state, "special-session");
+  assert.equal(context.getLisbonMarketContext(new Date("2027-12-31T10:00:00Z")).state, "special-session");
+  assert.equal(context.getLisbonMarketContext(new Date("2027-03-26T10:00:00Z")).state, "closed");
 });

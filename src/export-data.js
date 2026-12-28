@@ -177,7 +177,10 @@
     },
 
     smn(ctx) {
-      const rows = [{ indicator: "Salário mínimo 2026 (14 meses)", value: 920, unit: "€/mês", source: "Decreto-Lei n.º 139/2025", observedAt: "2026-01-01" }];
+      const from2027 = new Date(ctx.now).toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" }) >= "2027-01-01";
+      const rows = [from2027
+        ? { indicator: "Salário mínimo 2027 (14 meses)", value: 970, unit: "€/mês", source: "Conselho de Ministros de 16-12-2026 (aguarda publicação)", observedAt: "2027-01-01" }
+        : { indicator: "Salário mínimo 2026 (14 meses)", value: 920, unit: "€/mês", source: "Decreto-Lei n.º 139/2025", observedAt: "2026-01-01" }];
       const w = ctx.read("salarios_v1")?.d;
       if (num(w?.avg12m) !== null) rows.push({ indicator: `Salário médio bruto · média de 12 meses até ${w.latest?.q || "?"}`, value: num(w.avg12m), unit: "€/mês", source: "INE", observedAt: w._meta?.observedAt || "" });
       if (num(w?.latest?.total) !== null) rows.push({ indicator: `Salário médio bruto · ${w.latest.q}`, value: num(w.latest.total), unit: "€/mês", source: "INE", observedAt: w._meta?.observedAt || "" });

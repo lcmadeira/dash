@@ -104,10 +104,14 @@ function loadTransp(_force){
     {nome:"Navegante Municipal Porto",preco:30,ico:"🟣",desc:"Metro+STCP+CP dentro do Porto"},
     {nome:"Intermodal Porto (AMP)",  preco:40,ico:"🟡",desc:"Área Metropolitana do Porto"},
   ];
+  /* 2027: metrolisboa.pt/2026/12/18/novas-tarifas-2027, tabela da CP em vigor a 1-1-2027 e
+     andante.pt/noticias/andante-mantem-o-valor-dos-passes-em-2027 (lidos a 28-12-2026). Passes sem alteração. */
+  const from2027=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Lisbon"}) >= "2027-01-01";
+  const ANO=from2027?2027:2026;
   const BILHETES=[
-    {op:"Carris/Metro Lisboa",simples:1.90,diario:7.25},
-    {op:"CP Urbanos Lisboa · zona 1",simples:1.50,diario:6.70},
-    {op:"Andante AMP · Z2",simples:1.40,diario:5.35},
+    {op:"Carris/Metro Lisboa",simples:from2027?2.00:1.90,diario:from2027?7.55:7.25},
+    {op:"CP Urbanos Lisboa · zona 1",simples:from2027?1.55:1.50,diario:from2027?6.90:6.70},
+    {op:"Andante AMP · Z2",simples:from2027?1.45:1.40,diario:from2027?5.55:5.35},
   ];
   /* Ligações CP — tarifas dependem do serviço, classe e data de compra
      Horário Linha do Alentejo em vigor desde 14 Dez 2025 */
@@ -179,20 +183,20 @@ function loadTransp(_force){
   const htmlPasses=`
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px">
       <div>
-        <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">🎫 Passe Navegante 2026</div>
+        <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">🎫 Passe Navegante ${ANO}</div>
         ${PASSES.map(p=>`<div style="background:var(--b2);border-radius:7px;padding:7px 9px;margin-bottom:4px">
           <div style="display:flex;justify-content:space-between;align-items:flex-start">
             <div><div style="font-size:.74rem;font-weight:600;color:var(--text)">${p.ico} ${window.nfr(p.nome)}</div>
               <div style="font-size:.74rem;color:var(--t3);margin-top:1px">${p.desc}</div></div>
             <div style="font-size:1.1rem;font-weight:800;color:var(--green);white-space:nowrap">${window.nfr(p.preco)}<span style="font-size:.74rem;color:var(--t3)"> €/mês</span></div>
           </div></div>`).join("")}
-        <div style="font-size:.74rem;color:var(--t3);margin:4px 0 6px">Preços municipais e metropolitano mantidos em 2026. A oferta regional no Alentejo varia por percurso e operador.</div>
+        <div style="font-size:.74rem;color:var(--t3);margin:4px 0 6px">Preços municipais e metropolitano mantidos em ${ANO}. A oferta regional no Alentejo varia por percurso e operador.</div>
         <div style="background:#3B82F611;border-radius:6px;padding:6px 9px;margin-top:5px;font-size:.74rem;color:var(--t2);line-height:1.5">
           💡 <b style="color:var(--green)">Passe Metropolitano (40€/mês)</b> = ~25 viagens. Compensa a partir do 13.º dia útil com ida+volta.
         </div>
       </div>
       <div>
-        <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">🎟 Tarifas urbanas 2026</div>
+        <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">🎟 Tarifas urbanas ${ANO}</div>
         <table class="tbl">
           <thead>
             <tr><td>Operador</td><td class="r">Simples</td><td class="r">Diário</td></tr>
@@ -211,7 +215,7 @@ function loadTransp(_force){
             <span style="font-size:.74rem;color:var(--t3);margin-left:4px">${window.nfr(l.tipo)} · ${window.nfr(l.dur)}</span></div>
           <div style="font-size:.74rem;font-weight:600;color:var(--accent)">Consultar CP</div>
         </div>`).join("")}
-        <div style="font-size:.74rem;color:var(--t3);margin-top:5px">Tarifários ocasionais 2026. CP Lisboa: preço simples para zona 1; o total depende das zonas. <a href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">Consultar CP</a> · <a href="https://www.metrolisboa.pt/2025/12/19/novas-tarifas-2026/" target="_blank" rel="noopener noreferrer">Metro Lisboa</a> · <a href="https://andante.pt/comprar/andante-azul/" target="_blank" rel="noopener noreferrer">Andante</a></div>
+        <div style="font-size:.74rem;color:var(--t3);margin-top:5px">Tarifários ocasionais ${ANO}. CP Lisboa: preço simples para zona 1; o total depende das zonas. <a href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">Consultar CP</a> · <a href="https://www.metrolisboa.pt/2025/12/19/novas-tarifas-2026/" target="_blank" rel="noopener noreferrer">Metro Lisboa</a> · <a href="https://andante.pt/comprar/andante-azul/" target="_blank" rel="noopener noreferrer">Andante</a></div>
         <div style="background:var(--b2);border-radius:5px;padding:5px 7px;margin-top:6px;font-size:.74rem;color:var(--t2)">O estado operacional e os avisos de greve da CP e do Metro não são consultados em direto; os alertas da Carris Metropolitana estão no separador ⚠ Alertas. Confirme junto dos operadores.</div>
       </div>
     </div>`;

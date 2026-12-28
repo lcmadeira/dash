@@ -44,7 +44,8 @@
       return { state: "closed", date, label: "Mercado encerrado (fim de semana/feriado)" };
     }
 
-    const shortDay = year === 2026 && (date === "2026-12-24" || date === "2026-12-31");
+    /* Vésperas de Natal e de Ano Novo com meia sessão (calendários Euronext de 2026 e 2027). */
+    const shortDay = ["2026-12-24", "2026-12-31", "2027-12-24", "2027-12-31"].includes(date);
     if (shortDay && minute >= 8 * 60) return { state: "special-session", date, label: "Dia de sessão curta (fecho a confirmar)" };
     if (minute >= 8 * 60 && minute < 16 * 60 + 30) return { state: "open", date, label: "Sessão normal aberta" };
     return { state: "outside-session", date, label: "Fora do horário de negociação" };
