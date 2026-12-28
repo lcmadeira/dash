@@ -11,6 +11,12 @@ const SMN_HIST=[
   {y:2021,v:665},{y:2022,v:705},{y:2023,v:760},{y:2024,v:820},
   {y:2025,v:870},{y:2026,v:920},
 ];
+/* 2027: aprovado em Conselho de Ministros a 16-12-2026; a 28-12 ainda não estava em Diário da República.
+   Depois de publicado, mudar SMN_2027_STATUS para "" e a origem em export-data.js e config.js. */
+const SMN_2027={y:2027,v:970};
+const SMN_2027_STATUS="aprovado, aguarda publicação";
+const isFrom2027=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Lisbon"}) >= "2027-01-01";
+const smnHistory=()=>isFrom2027()?[...SMN_HIST,SMN_2027]:SMN_HIST;
 
 /* Eurostat earn_mw_cur, equivalência mensal bruta em jan. 2026. */
 /* Espanha: último valor disponível, referente a 2025. */
@@ -34,7 +40,6 @@ const AVG_EU_FALLBACK={ year:2025, values:{ EU27_2020:41464, LU:85609, DE:56360,
 const EU_URL="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_fte?unit=EUR&format=JSON&lang=EN&sinceTimePeriod=2022"
   + ["EU27_2020", ...SMN_EU.map(r=>r.geo)].map(g=>`&geo=${g}`).join("");
 
-const SMN=920, SMN_PREV=870;
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let compareMode="min";
 
@@ -66,11 +71,13 @@ function realChange(nominal, inflation){
 /** Mínimo (×14/12, como o Eurostat) e médio por ano; médio do ano corrente = últimos 12 meses. */
 function wageSeries(wages){
   const avgByYear=new Map((wages?.annual||[]).map(r=>[r.y,r.avg]));
-  const lastYear=SMN_HIST.at(-1).y;
-  if(Number.isFinite(wages?.avg12m) && !avgByYear.has(lastYear)) avgByYear.set(lastYear, wages.avg12m);
-  return SMN_HIST.map(r=>{
+  const history=smnHistory();
+  /* A média de 12 meses conta no ano do último trimestre do INE, não no ano do último mínimo. */
+  const avgYear=Number(/^(\d{4})-Q/.exec(wages?.latest?.q||"")?.[1]) || history.at(-1).y;
+  if(Number.isFinite(wages?.avg12m) && !avgByYear.has(avgYear)) avgByYear.set(avgYear, wages.avg12m);
+  return history.map(r=>{
     const min=Math.round(r.v*14/12), avg=avgByYear.get(r.y)??null;
-    return { y:r.y, min, avg, ratio: avg ? Math.round(min/avg*100) : null, partial: r.y===lastYear && !(wages?.annual||[]).some(a=>a.y===r.y) };
+    return { y:r.y, min, avg, ratio: avg ? Math.round(min/avg*100) : null, partial: r.y===avgYear && !(wages?.annual||[]).some(a=>a.y===r.y) };
   });
 }
 
@@ -125,7 +132,7 @@ function chartBlock(wages){
   const px=i=>Math.round(P+i/(s.length-1)*(W-2*P));
   const py=v=>Math.round(H-(v-lo)/(hi-lo)*H);
   const line=key=>s.map((r,i)=>r[key]?`${px(i)},${py(r[key])}`:null).filter(Boolean).join(" ");
-  const first=withAvg[0], last=withAvg.at(-1);
+  const first=withAvg[0], last=withAvg.at(-1), lastX=px(s.indexOf(last));
   return `<div class="wg-box">
     <div class="wg-k">Mínimo vs médio · €/mês brutos</div>
     <svg class="wg-chart" viewBox="0 0 ${W} ${H+14}" role="img" aria-label="Evolução do salário mínimo e do salário médio de ${first.y} a ${last.y}">
@@ -135,11 +142,11 @@ function chartBlock(wages){
       ${s.map((r,i)=>`<circle cx="${px(i)}" cy="${py(r.min)}" r="2" fill="#10B981"><title>${r.y}: mínimo ${r.min} €/mês (×14/12)</title></circle>`).join("")}
       <text x="${px(0)}" y="${H+12}" font-size="8" fill="var(--t3)">${s[0].y}</text>
       <text x="${px(s.length-1)}" y="${H+12}" font-size="8" fill="var(--t3)" text-anchor="end">${s.at(-1).y}</text>
-      <text x="${px(s.length-1)}" y="${Math.max(9,py(last.avg)-6)}" font-size="8" fill="var(--accent)" text-anchor="end">${last.avg} €</text>
+      <text x="${lastX}" y="${Math.max(9,py(last.avg)-6)}" font-size="8" fill="var(--accent)" text-anchor="end">${last.avg} €</text>
       <text x="${px(s.length-1)}" y="${py(s.at(-1).min)+12}" font-size="8" fill="#10B981" text-anchor="end">${s.at(-1).min} €</text>
     </svg>
     <div class="wg-legend"><span><i style="background:var(--accent)"></i>médio (INE, média anual)</span><span><i style="background:#10B981"></i>mínimo ×14/12</span></div>
-    <div class="wg-ratio">O mínimo vale <b>${last.ratio}%</b> do salário médio${first.y!==last.y?` (${first.ratio}% em ${first.y})`:""}.</div>
+    <div class="wg-ratio">O mínimo vale <b>${last.ratio}%</b> do salário médio${last!==s.at(-1)?` em ${last.y}`:""}${first.y!==last.y?` (${first.ratio}% em ${first.y})`:""}.</div>
   </div>`;
 }
 
@@ -169,9 +176,12 @@ function compareBlock(){
 
 function render(el){
   const wages=cached(WAGES_CK);
-  const yoy=((SMN-SMN_PREV)/SMN_PREV*100).toFixed(1);
-  const smnEurostat=Math.round(SMN*14/12);
-  const vals=SMN_HIST.map(x=>x.v);
+  const history=smnHistory();
+  const {y:year,v:smn}=history.at(-1), prev=history.at(-2), start=history[0];
+  const status=year===SMN_2027.y?SMN_2027_STATUS:"";
+  const yoy=((smn-prev.v)/prev.v*100).toFixed(1);
+  const smnEurostat=Math.round(smn*14/12);
+  const vals=history.map(x=>x.v);
   const mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;
   const W=180,H=40;
   const px=i=>Math.round(i/(vals.length-1)*W);
@@ -183,17 +193,18 @@ function render(el){
   <div class="wg-grid">
     <div>
       <div class="wg-box">
-        <div class="wg-k">SMN legal Portugal 2026 · bruto</div>
-        <div class="wg-hero wg-min"><b>${window.nfr(SMN)}</b><span>€/mês</span></div>
-        <div class="wg-sub wg-up">▲ ${window.nfr(yoy)}% vs 2025 (870€) · 14 pagamentos/ano</div>
+        <div class="wg-k">SMN legal Portugal ${window.nfr(year)} · bruto</div>
+        <div class="wg-hero wg-min"><b>${window.nfr(smn)}</b><span>€/mês</span></div>
+        <div class="wg-sub wg-up">▲ ${window.nfr(yoy)}% vs ${window.nfr(prev.y)} (${window.nfr(prev.v)}€) · 14 pagamentos/ano</div>
+        ${status?`<div class="wg-sub" style="color:var(--amber)">${status}</div>`:""}
         <svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:${H+10}px;margin-top:5px" aria-hidden="true">
           <polygon points="${fill}" fill="#10B98118"/>
           <polyline points="${pts}" fill="none" stroke="#10B981" stroke-width="1.8"/>
-          <circle cx="${px(vals.length-1)}" cy="${py(SMN)}" r="3" fill="#10B981"/>
-          <text x="1" y="${H+9}" font-size="7" fill="#4A526A">2017: 557€</text>
-          <text x="${W}" y="${H+9}" font-size="7" fill="#10B981" text-anchor="end">2026: ${window.nfr(SMN)}€</text>
+          <circle cx="${px(vals.length-1)}" cy="${py(smn)}" r="3" fill="#10B981"/>
+          <text x="1" y="${H+9}" font-size="7" fill="#4A526A">${window.nfr(start.y)}: ${window.nfr(start.v)}€</text>
+          <text x="${W}" y="${H+9}" font-size="7" fill="#10B981" text-anchor="end">${window.nfr(year)}: ${window.nfr(smn)}€</text>
         </svg>
-        <div class="wg-sub">+65% em 9 anos</div>
+        <div class="wg-sub">+${window.nfr(Math.round((smn-start.v)/start.v*100))}% em ${window.nfr(year-start.y)} anos</div>
       </div>
       ${avgBlock(wages)}
       <div id="smn-compare">${compareBlock()}</div>
@@ -204,7 +215,7 @@ function render(el){
       <div class="wg-k" style="margin:2px 0 5px">Como comparar os valores</div>
       <div class="wg-note">
         Em Portugal, o salário mínimo é pago em 14 prestações anuais. O valor legal de
-        <b>920€ × 14</b> corresponde a
+        <b>${window.nfr(smn)}€ × 14</b> corresponde a
         <b class="wg-up">${window.nfr(smnEurostat)}€ brutos/mês</b> quando distribuído por 12 meses,
         como faz o Eurostat para comparar países.
       </div>

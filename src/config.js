@@ -12,6 +12,8 @@ const CFG = {
 
 /* Períodos de referência dos fallbacks; rever quando os valores abaixo forem atualizados.
    `euribor` e `inf` são reescritos por scripts/update-fallbacks.mjs. */
+/* Valores de 2027 (salário mínimo e transportes) só a partir de 1-1-2027, hora de Lisboa. */
+const FROM_2027 = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" }) >= "2027-01-01";
 const STATIC_REFERENCE_POLICY = {
   euribor: { source: "BCE · médias mensais", observedAt: "2026-11-30", maxAgeDays: 75 },
   inf: { source: "INE/Eurostat · IHPC", observedAt: "2026-11-30", maxAgeDays: 120 },
@@ -24,10 +26,12 @@ const STATIC_REFERENCE_POLICY = {
   exp: { source: "INE/AICEP · jan–nov 2024", observedAt: "2024-11-30", maxAgeDays: 400 },
   co2: { source: "DGEG/REN · relatório 2024", observedAt: "2024-12-31", maxAgeDays: 455 },
   conflicts: { source: "ACLED/CFR/Crisis Group · revisto nov 2026", observedAt: "2026-11-23", maxAgeDays: 120 },
-  smn: { source: "DL 139/2025 · SMN 2026", observedAt: "2026-01-01", maxAgeDays: 395 },
+  smn: FROM_2027
+    ? { source: "SMN 2027 · aguarda publicação", observedAt: "2027-01-01", maxAgeDays: 395 }
+    : { source: "DL 139/2025 · SMN 2026", observedAt: "2026-01-01", maxAgeDays: 395 },
   /* Calendário: datas fixas Fed/BCE até 16-12-2027 (src/widgets/economic-calendar.js), revistas a 27-11-2026; fica "antiga" a 16-12-2027. observedAt nunca no futuro (dá "data inválida"). */
   cal: { source: "datas oficiais Fed, BCE e INE", observedAt: "2026-11-27", maxAgeDays: 384 },
-  transp: { source: "Tarifas de 2026", observedAt: "2026-01-01", maxAgeDays: 395 },
+  transp: { source: `Tarifas de ${FROM_2027 ? 2027 : 2026}`, observedAt: `${FROM_2027 ? 2027 : 2026}-01-01`, maxAgeDays: 395 },
   tax: { source: "Portal das Finanças · prazos de 2027", observedAt: "2026-12-16", maxAgeDays: 400 },
   press: { source: "RSF 2026 · EIU", observedAt: "2026-05-01", maxAgeDays: 400 },
 };

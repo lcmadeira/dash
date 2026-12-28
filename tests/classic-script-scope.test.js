@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
+import { dateAt } from "./fixed-date.js";
 import { nf } from "./nf-context.js";
 
-function createBrowserContext() {
+function createBrowserContext(now) {
   const sandbox = {
     document: { getElementById: () => null },
     Intl,
-    Date,
+    Date: now ? dateAt(now) : Date,
     Object,
     parseInt,
   };
@@ -733,7 +734,7 @@ test("CO2 card estimates intensity, mix and EU rank from Eurostat monthly produc
 });
 
 test("transport card shows current urban reference fares and avoids claiming live service status", async () => {
-  const context = createBrowserContext();
+  const context = createBrowserContext("2026-12-28T12:00:00Z");
   vm.runInContext("function loadTransp() {} function switchTr() {}", context);
   const body = { innerHTML: "" };
   const passes = { style: {} };
@@ -797,7 +798,7 @@ test("press card renders RSF 2026 separately from historical EIU data and avoids
 });
 
 test("minimum wage card uses comparable 2026 Eurostat amounts and explains Portugal's 14 payments", async () => {
-  const context = createBrowserContext();
+  const context = createBrowserContext("2026-12-28T12:00:00Z");
   vm.runInContext('const SMN_HIST = ["cached app"]; const SMN_EU = ["cached app"]; const IPC = ["cached app"];', context);
   const body = { innerHTML: "" };
   context.document = { getElementById: id => id === "smn-body" ? body : null };
@@ -2026,4 +2027,20 @@ test("every card script is covered by ESLint (package.json lint list and eslint.
   const config = await readFile("eslint.config.js", "utf8");
   const cards = (await readdir("src/cards")).filter(name => name.endsWith(".js")).map(name => `src/cards/${name}`);
   assert.deepEqual(cards.filter(card => !lint.includes(card) || !config.includes(`"${card}"`)), []);
+});
+
+test("transport fares change on 1 January 2027", async () => {
+  const source = await readFile("src/cards/transport.js", "utf8");
+  const render = now => {
+    const context = createBrowserContext(now);
+    const body = { innerHTML: "" };
+    context.document = { getElementById: id => (id === "transp-body" ? body : null), querySelectorAll: () => [] };
+    vm.runInContext(source, context);
+    context.loadTransp();
+    return body.innerHTML;
+  };
+  assert.match(render("2026-12-31T23:59:00Z"), /Tarifas urbanas 2026[\s\S]*?1,90€[\s\S]*?7,25€/);
+  const after = render("2027-01-01T00:00:00Z");
+  assert.match(after, /Passe Navegante 2027/);
+  assert.match(after, /Tarifas urbanas 2027[\s\S]*?2,00€[\s\S]*?7,55€[\s\S]*?1,55€[\s\S]*?6,90€[\s\S]*?1,45€[\s\S]*?5,55€/);
 });

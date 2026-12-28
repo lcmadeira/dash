@@ -76,3 +76,10 @@ test("minimum and average wage export rows", async () => {
   assert.equal(rows[1].observedAt, "2026-09-30T00:00:00.000Z");
   assert.equal(rows[1].origin, "dados");
 });
+
+test("the minimum wage export row changes with the year", async () => {
+  const w = await load();
+  const row = now => plain(w.buildExportRows([{ id: "smn", name: "Salários", section: "Economia" }], { ...ctx, read: () => null, now: Date.parse(now) }))[0];
+  assert.deepEqual([row("2026-12-31T23:59:00Z").value, row("2027-01-01T00:00:00Z").value], [920, 970]);
+  assert.match(row("2027-01-01T00:00:00Z").source, /aguarda publicação/);
+});
