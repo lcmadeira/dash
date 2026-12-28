@@ -10,6 +10,7 @@ const files = {
   "treasury.json": { rows: [["2026-12-18", 0.17]] },
   "fuel-forecast.json": { forecast: { week: "2026-12-21" } },
   "feed-entries.json": [{ updated: "2026-12-17" }, { updated: "2026-12-21" }],
+  "mibgas.json": { latest: { date: "2026-12-20" } },
   "dams.json": { period: "2026-11" },
   "aforro.json": { latest: { month: "2026-12" } },
   "exports.json": { period: { to: "2026-10" } },

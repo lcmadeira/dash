@@ -456,7 +456,7 @@ const AUTO_REFRESH_CARDS = [
   { id: "air",        key: "air_v9",      load: () => loadAir(true) },
   { id: "anpc",       key: "anpc_active_v1", load: () => loadCivilProtection(true) },
   { id: "gas-eu",     key: "ttf_live_v1", load: () => loadTTF(true) },
-  { id: "gas-pt",     key: "ttf_live_v1", load: () => loadGasPT(true) },
+  { id: "gas-pt",     key: "mibgas_v1", load: () => loadGasPT(true) },
   { id: "news-pt",    key: "rss_pt",      load: () => loadNews("pt", true) },
   { id: "news-world", key: "rss_world",   load: () => loadNews("world", true) },
 ];
@@ -1102,7 +1102,7 @@ const DEFAULT_CONFIG = {
     { id: 'cabaz',      name: 'Cabaz Alimentar',           desc: '63 produtos essenciais · DECO PROteste',      visible: true, icon: '🛒' },
     { id: 'oil',        name: 'Petróleo',                  desc: 'Brent & WTI · TradingView live',              visible: true, icon: '🛢️' },
     { id: 'gas-eu',     name: 'Gás Natural EU',            desc: 'TTF (Yahoo Finance) · hubs europeus de referência',          visible: true, icon: '🔥' },
-    { id: 'gas-pt',     name: 'Gás Natural PT',            desc: 'MIBGAS estimado · tarifas ERSE 2026-2027',             visible: true, icon: '🇵🇹' },
+    { id: 'gas-pt',     name: 'Gás Natural PT',            desc: 'MIBGAS diário · tarifas ERSE 2026-2027',             visible: true, icon: '🇵🇹' },
     { id: 'elec',       name: 'Eletricidade',              desc: 'Preço OMIE · mix energético · tarifas',      visible: true, icon: '⚡' },
     { id: 'airquality', name: 'Qualidade do Ar',           desc: 'CAMS/Copernicus · 5 poluentes + UV',          visible: true, icon: '🌬️' },
     { id: 'anpc',       name: 'Proteção Civil',            desc: 'Ocorrências ANEPC e risco de incêndio · API Aberta', visible: true, icon: '🚒' },

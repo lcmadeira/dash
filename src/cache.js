@@ -25,6 +25,7 @@
     air_: 3 * 60 * 1000, // 3 min (tráfego aéreo; o gateway também guarda 3 min)
     div_eurostat: 24 * 60 * 60 * 1000, // 24h (dívida pública anual, Eurostat)
     exp_ine: 24 * 60 * 60 * 1000, // 24h (exportações, data/exports.json mensal)
+    mibgas_: 6 * 60 * 60 * 1000, // 6h (gás no MIBGAS, data/mibgas.json diário)
     aforro_: 12 * 60 * 60 * 1000, // 12h (Certificados de Aforro, data/aforro.json mensal)
     jobsgdp_: 24 * 60 * 60 * 1000, // 24h (Emprego e PIB, Eurostat)
     sea_: 60 * 60 * 1000, // 1h (Mar e marés, Open-Meteo Marine)
@@ -45,6 +46,7 @@
     fx: 4 * 24 * 60 * 60 * 1000,
     euribor_live_v1: 75 * 24 * 60 * 60 * 1000,
     inflation_eurostat_v2: 120 * 24 * 60 * 60 * 1000,
+    mibgas_v1: 5 * 24 * 60 * 60 * 1000, // diário
     ormuz_v3: 16 * 24 * 60 * 60 * 1000, // publicação semanal, com alguns dias de atraso
     salarios_v1: 200 * 24 * 60 * 60 * 1000, // trimestral, publicado ~45 dias depois do fim do trimestre
   };

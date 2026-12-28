@@ -106,6 +106,36 @@ async function loadTTFTrend(force = false) {
   }
 }
 
+/* MIBGAS diário (data/mibgas.json, scripts/update-mibgas.mjs): PVB, a referência ibérica. */
+const MIBGAS_KEY = "mibgas_v1";
+let _mibgasPromise = null;
+let _mibgasData = null; /* último valor lido, para desenhar sem esperar */
+function isValidMibgas(d) {
+  return Number.isFinite(d?.latest?.value) && Number.isFinite(d?.previous?.value) && d.previous.value > 0
+    && /^\d{4}-\d{2}-\d{2}$/.test(d.latest.date) && Array.isArray(d.series) && d.series.length >= 2;
+}
+function fetchMibgas(force = false) {
+  if (!force && _mibgasPromise) return _mibgasPromise;
+  _mibgasPromise = (async () => {
+    try {
+      const url = new URL("data/mibgas.json", window.location.href).href;
+      const res = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(8000) });
+      const data = res.ok ? await res.json() : null;
+      if (!isValidMibgas(data)) throw new Error("data/mibgas.json inválido");
+      _mibgasData = data;
+      lsSet(MIBGAS_KEY, data, { source: "MIBGAS · PVB D+1", state: "live", observedAt: data.latest.date });
+      return data;
+    } catch {
+      _mibgasPromise = null;
+      const cached = lsGet(MIBGAS_KEY);
+      if (isValidMibgas(cached)) _mibgasData = cached;
+      return _mibgasData;
+    }
+  })();
+  return _mibgasPromise;
+}
+const mibgasDay = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
 function loadTTF(force=false){
   const el=document.getElementById("ttf-body");
   if(!el) return;
@@ -135,19 +165,19 @@ function loadTTF(force=false){
   /* Outros hubs europeus — estáticos, sem fonte pública gratuita */
   const HUBS_STATIC=[
     {name:"NBP",    country:"🇬🇧",full:"National Balancing Point",
-     price:74.5,prev:51.2,col:"var(--c-violet)",
+     price:74.5,col:"var(--c-violet)",
      desc:"Hub britânico. Spread vs TTF reflecte isolamento pós-Brexit."},
     {name:"MIBGAS", country:"🇪🇸🇵🇹",full:"Mercado Ibérico do Gás",
-     price:81.2,prev:57.3,col:"var(--c-orange)",
+     price:81.2,col:"var(--c-orange)",
      desc:"Hub ibérico (PT+ES). Inclui terminais GNL de Sines, Huelva, Bilbau."},
     {name:"PEG",    country:"🇫🇷",full:"Point d'Échange de Gaz",
-     price:77.8,prev:52.1,col:"var(--c-amber)",
+     price:77.8,col:"var(--c-amber)",
      desc:"Hub francês (GRTgaz). Muito próximo do TTF pelo interligador."},
     {name:"THE",    country:"🇩🇪",full:"Trading Hub Europe",
-     price:79.2,prev:53.4,col:"var(--c-red)",
+     price:79.2,col:"var(--c-red)",
      desc:"Hub alemão (fusão Gaspool+NCG). Grande liquidez, próximo TTF."},
     {name:"VTP",    country:"🇦🇹",full:"Virtual Trading Point",
-     price:79.8,prev:54.0,col:"var(--c-orange)",
+     price:79.8,col:"var(--c-orange)",
      desc:"Hub austríaco. Ponto de entrada do gás russo/azeri via Turquia."},
   ];
 
@@ -197,6 +227,8 @@ function loadTTF(force=false){
     }catch{}
     return null;
   }
+
+  let mibgas = null;
 
   /* ── Render com dados TTF (live ou estático) ─────────────── */
   function render(ttfData, sourceLabel){
@@ -287,7 +319,7 @@ function loadTTF(force=false){
     <!-- Tabela hubs (TTF live + restantes estáticos) -->
     <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
       🌍 Hubs europeus · referências históricas
-      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · TTF ${isLive ? "live" : `ref. ${staticLatest[0]}`} · outros: snapshot ${window.nfr(STATIC_HUBS_REF)}</span>
+      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · TTF ${isLive ? "live" : `ref. ${staticLatest[0]}`} · ${mibgas ? `MIBGAS ${window.nfr(mibgasDay(mibgas.latest.date))} · ` : ""}outros: snapshot ${window.nfr(STATIC_HUBS_REF)}</span>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px">
       <!-- TTF com dados live -->
@@ -306,8 +338,13 @@ function loadTTF(force=false){
       </div>
       <!-- Hubs estáticos -->
       ${HUBS_STATIC.map(hub=>{
-        const hChg=((hub.price-hub.prev)/hub.prev*100);
-        const hCol=hChg>=0?"var(--c-red)":"var(--c-green)";
+        /* Só o MIBGAS tem valor diário; os outros são uma referência antiga, sem variação. */
+        const daily = hub.name === "MIBGAS" ? mibgas : null;
+        const price = daily ? daily.latest.value : hub.price;
+        const hChg = daily ? (price - daily.previous.value) / daily.previous.value * 100 : null;
+        const note = daily
+          ? `<div style="font-size:.74rem;color:${hChg>=0?"var(--c-red)":"var(--c-green)"}">${hChg>=0?"▲":"▼"}${window.nf(Math.abs(hChg), 1)}%</div>`
+          : `<div style="font-size:.74rem;color:var(--t3)">${window.nfr(STATIC_HUBS_REF)}</div>`;
         return `<div style="background:var(--surface);border:1px solid var(--b);border-radius:7px;padding:6px 8px">
           <div style="display:flex;justify-content:space-between;align-items:flex-start">
             <div>
@@ -315,8 +352,8 @@ function loadTTF(force=false){
               <div style="font-size:.74rem;color:var(--t3);margin-top:1px">${window.nfr(hub.full)}</div>
             </div>
             <div style="text-align:right">
-              <div style="font-size:.75rem;font-weight:700;color:var(--text)">${window.nf(hub.price, 1)}</div>
-              <div style="font-size:.74rem;color:${hCol}">${hChg>=0?"▲":"▼"}${window.nf(Math.abs(hChg), 1)}%</div>
+              <div style="font-size:.75rem;font-weight:700;color:var(--text)">${window.nf(price, 1)}</div>
+              ${note}
             </div>
           </div>
         </div>`;
@@ -347,6 +384,8 @@ function loadTTF(force=false){
 
   /* ── Inicialização: cache → fallback → fetch live ───────── */
   async function init(){
+    mibgas = await fetchMibgas(force);
+
     /* 1. Cache válido */
     if(!force){
       const cached=lsGet(CK);
@@ -393,9 +432,16 @@ function loadTTF(force=false){
 }
 
 
-function loadGasPT(_force=false){
+function loadGasPT(force=false){
+  renderGasPT();
+  const shown = _mibgasData;
+  return fetchMibgas(force).then(data => { if (data !== shown) renderGasPT(); });
+}
+
+function renderGasPT(){
   const el=document.getElementById("gaspt-body");
   if(!el) return;
+  const mibgas = _mibgasData;
 
   const GASPT_SPREAD_MENSAL=[
     18.5, // Jan — pico Inverno
@@ -445,9 +491,9 @@ function loadGasPT(_force=false){
     _setOnByDataAttr(daysEl, 'data-days', pref.days);
     statusEl.textContent = 'A carregar tendência...';
 
+    const serieLabel = mibgas ? 'MIBGAS' : 'MIBGAS est.';
     try {
-      const ttf = await fetchTTFDailySeries(forceTrend);
-      const mib = ttf.map(p => {
+      const mib = mibgas ? mibgas.series.map(([date, value]) => ({ date, value })) : (await fetchTTFDailySeries(forceTrend)).map(p => {
         const m = new Date(p.date + 'T00:00:00').getMonth();
         const spread = GASPT_SPREAD_MENSAL[m] ?? 0;
         return { date: p.date, timestamp: p.timestamp, value: Number(p.value) + spread };
@@ -462,7 +508,7 @@ function loadGasPT(_force=false){
       const sign = pct > 0 ? '+' : '';
 
       renderTrendChart(canvas, view, {
-        label: 'MIBGAS est.',
+        label: `${serieLabel} EUR/MWh`,
         borderColor: 'var(--c-orange)',
         backgroundColor: 'rgba(249,115,22,0.12)',
         unit: ' €/MWh',
@@ -471,7 +517,7 @@ function loadGasPT(_force=false){
 
       statusEl.innerHTML = `
         <span style="font-family:var(--mono);font-size:.74rem;color:var(--t3);text-transform:uppercase;letter-spacing:.5px">
-          ${window.nfr(pref.days)}D · MIBGAS est.
+          ${window.nfr(pref.days)}D · ${serieLabel}
         </span>
         <span style="font-family:var(--mono);font-size:.74rem;color:${pct >= 0 ? 'var(--green)' : 'var(--red)'};margin-left:8px">
           ${window.nfr(sign)}${window.nf(pct, 1)}%
@@ -520,11 +566,10 @@ function loadGasPT(_force=false){
   window.gasErseHtml = gasErseHtml;
 
   /* ══════════════════════════════════════════════════════════════
-     GÁS NATURAL PT — MIBGAS estimado via TTF live + spread sazonal
+     GÁS NATURAL PT — MIBGAS diário (PVB), com o TTF ao lado
+     Fonte MIBGAS: data/mibgas.json (scripts/update-mibgas.mjs)
      Fonte TTF : gateway v1/ttf (Yahoo TTF=F), cache ttf_live_v1
-     Metodologia: MIBGAS ≈ TTF + spread sazonal
-       O spread reflecte: custo GNL ibérico (Sines/Huelva/Bilbau),
-       capacidade interligação França, sazonalidade inverno/verão.
+     Sem MIBGAS: estimativa TTF + spread sazonal, rotulada como tal.
      Tarifas ERSE: ano gás 2026-2027 (config.js GAS_TARIFAS.erse)
      ══════════════════════════════════════════════════════════════ */
 
@@ -541,17 +586,18 @@ function loadGasPT(_force=false){
   const ttfPrev  =isLive?ttfCache.prev:null;
   const ttfSrc   =isLive?ttfCache.src:null;
 
-  /* MIBGAS estimado */
+  /* MIBGAS diário; sem ele, estimativa a partir do TTF */
   const mibSpot = G.mibgasSpot || 50;
   const mibEst =ttfPrice !== null?+(ttfPrice+spreadActual).toFixed(2):null;
   const mibPrev=ttfPrev !== null?+(ttfPrev +spreadActual).toFixed(2):(G.mibgasPrev || mibSpot);
-  const mibRef =mibEst??mibSpot;
-  if(isLive){
+  const mibRef =mibgas?.latest.value ?? mibEst ?? mibSpot;
+  if(!mibgas && isLive){
     try{ if (Number.isFinite(mibRef)) addToHistory('gaspt_mibgas_est', mibRef); }catch{}
   }
 
   /* Variações */
-  const mibChg=mibPrev ? ((mibRef-mibPrev)/mibPrev*100) : 0;
+  const mibBase=mibgas?.previous.value ?? mibPrev;
+  const mibChg=mibBase ? ((mibRef-mibBase)/mibBase*100) : 0;
   const ttfChg=ttfPrice&&ttfPrev?((ttfPrice-ttfPrev)/ttfPrev*100):0;
   const mibCol=mibChg>=0?"var(--c-red)":"var(--c-green)";
   const ttfCol=ttfChg>=0?"var(--c-red)":"var(--c-green)";
@@ -562,24 +608,30 @@ function loadGasPT(_force=false){
       : (mibSpot - Number(G.ttfSpot || 0)).toFixed(2);
 
   /* Badge de fonte */
-  const sourceBadge=isLive
+  const spreadSign=Number(spread)>=0?"+":"\u2212";
+  const mibLate=mibgas && Date.now()-Date.parse(mibgas.latest.date) > 5*24*60*60*1000;
+  const sourceBadge=mibgas
+    ?`<span style="font-size:.74rem;color:var(--${mibLate?"amber":"green"});background:color-mix(in srgb, var(--c-${mibLate?"amber":"green"}) 8%, transparent);border-radius:3px;padding:1px 6px">${mibLate?"\u26a0":"\u25cf"} MIBGAS \u00b7 ${window.nfr(mibgasDay(mibgas.latest.date))}</span>`
+    :isLive
     ?`<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">\u25cf ${ttfSrc||"Yahoo"} live \u00b7 est.</span>`
     :`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">\u26a0 ref. est\u00e1tica · Set 2026</span>`;
 
-  const mibLabel=isLive
+  const mibLabel=mibgas
+    ?"PVB (Espanha), referência ibérica \u00b7 entrega no dia seguinte"
+    :isLive
     ?`MIBGAS est. (TTF+${window.nf(spreadActual, 1)}\u20ac/MWh spread ${MESES[mes]})`
     :`MIBGAS ref. Set 2026`;
 
   const trendPref = getGasPTTrendPref();
   el.innerHTML=`
-  <!-- KPIs: MIBGAS estimado + TTF -->
+  <!-- KPIs: MIBGAS + TTF -->
   <div style="display:grid;grid-template-columns:1fr 1px 1fr;
        background:var(--b2);border-radius:10px;overflow:hidden;margin-bottom:10px">
     <!-- MIBGAS -->
     <div style="padding:10px 12px">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
         <div style="font-size:.74rem;color:var(--t3);text-transform:uppercase;
-             letter-spacing:.5px">MIBGAS \u00b7 Spot D
+             letter-spacing:.5px">MIBGAS \u00b7 Diário
           <span style="font-size:.74rem;background:color-mix(in srgb, var(--c-orange) 13%, transparent);color:var(--amber);
                 border-radius:3px;padding:1px 4px;margin-left:3px">PT/ES</span>
         </div>
@@ -592,7 +644,7 @@ function loadGasPT(_force=false){
       </div>
       <div style="font-size:.74rem;color:var(--t3);margin-top:1px">${mibLabel}</div>
       <div style="font-size:.74rem;font-weight:700;color:${mibCol};margin-top:3px">
-        ${mibChg>=0?"\u25b2":"\u25bc"} ${window.nf(Math.abs(mibChg), 1)}% ${isLive ? "vs fecho ant." : "vs ref. anterior"}
+        ${mibChg>=0?"\u25b2":"\u25bc"} ${window.nf(Math.abs(mibChg), 1)}% ${mibgas ? "vs dia anterior" : isLive ? "vs fecho ant." : "vs ref. anterior"}
       </div>
     </div>
     <div style="background:var(--b)"></div>
@@ -608,17 +660,17 @@ function loadGasPT(_force=false){
           ${ttfPrice !== null?window.nf(ttfPrice, 2):window.nf(G.ttfSpot, 2)}</div>
         <div style="font-size:.74rem;color:var(--t3);margin-bottom:3px">\u20ac/MWh</div>
       </div>
-      <div style="font-size:.74rem;font-weight:700;color:${ttfCol};margin-top:2px">
-        ${ttfChg>=0?"\u25b2":"\u25bc"} ${window.nf(Math.abs(ttfChg), 1)}% ${isLive ? "vs fecho ant." : "vs ref. anterior"}
+      <div style="font-size:.74rem;font-weight:700;color:${isLive?ttfCol:"var(--t3)"};margin-top:2px">
+        ${isLive ? `${ttfChg>=0?"\u25b2":"\u25bc"} ${window.nf(Math.abs(ttfChg), 1)}% vs fecho ant.` : "referência de Set 2026"}
       </div>
-      <div style="font-size:.74rem;color:var(--amber);margin-top:1px">
-        Spread MIBGAS\u2212TTF: +${window.nfr(spread)} \u20ac/MWh
-        <span class="help-tip" title="Spread MIBGAS-TTF: diferença entre o preço ibérico estimado e o hub europeu TTF; reflete custos regionais.">?</span>
-      </div>
+      ${mibgas && !isLive ? "" : `<div style="font-size:.74rem;color:var(--amber);margin-top:1px">
+        Spread MIBGAS\u2212TTF: ${window.nfr(spreadSign)}${window.nf(Math.abs(Number(spread)), 2)} \u20ac/MWh
+        <span class="help-tip" title="Spread MIBGAS-TTF: diferença entre o preço ibérico e o hub europeu TTF; reflete custos regionais.">?</span>
+      </div>`}
     </div>
   </div>
 
-  ${!isLive?`<div style="font-size:.74rem;color:var(--amber);background:var(--b2);border-radius:7px;padding:8px 10px;margin-bottom:10px">
+  ${!mibgas && !isLive?`<div style="font-size:.74rem;color:var(--amber);background:var(--b2);border-radius:7px;padding:8px 10px;margin-bottom:10px">
     Referências MIBGAS e TTF de setembro de 2026; sem observações recentes disponíveis.
   </div>`:""}
 
@@ -636,8 +688,7 @@ function loadGasPT(_force=false){
     </div>
   </div>
 
-  <!-- Spread sazonal visual -->
-  <div style="background:var(--b2);border-radius:8px;padding:8px 10px;margin-bottom:10px">
+  ${mibgas ? "" : `<div style="background:var(--b2);border-radius:8px;padding:8px 10px;margin-bottom:10px">
     <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
       \uD83D\uDCCA Spread sazonal de referência MIBGAS\u2212TTF
     </div>
@@ -661,7 +712,7 @@ function loadGasPT(_force=false){
       Spread inclui: terminais GNL Sines/Huelva/Bilbau + custo transporte ibérico.
       Inverno: maior procura \u2192 spread alto. Verão: armazenamento alto \u2192 spread baixo.
     </div>
-  </div>
+  </div>`}
 
   <!-- Tarifas ERSE (mercado regulado) -->
   ${gasErseHtml(G.erse)}`;
