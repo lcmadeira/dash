@@ -817,6 +817,19 @@ test("minimum wage card uses comparable 2026 Eurostat amounts and explains Portu
   assert.doesNotThrow(() => vm.runInContext("const APP_SMN_HIST = SMN_HIST; const APP_SMN_EU = SMN_EU;", context));
 });
 
+test("minimum wage footer stops citing the 2026 decree once the card shows 2027", async () => {
+  const source = await readFile("src/cards/smn.js", "utf8");
+  for (const [now, cites] of [["2026-12-31T12:00:00Z", true], ["2027-01-01T09:00:00Z", false]]) {
+    const context = createBrowserContext(now);
+    const body = { innerHTML: "" };
+    const law = { textContent: "RMMG legal: Decreto-Lei n.º 139/2025", removeAttribute() {} };
+    context.document = { getElementById: id => id === "smn-body" ? body : id === "smn-lei" ? law : null };
+    vm.runInContext(source, context);
+    context.loadSMN();
+    assert.equal(/139\/2025/.test(law.textContent), cites, now);
+  }
+});
+
 test("inflation card renders a valid cache without recursively invoking its loader", async () => {
   const context = createBrowserContext();
   const body = { innerHTML: "" };
