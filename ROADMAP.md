@@ -393,7 +393,7 @@
 - [ ] Cotações PSI: selecionar uma fonte estável e confirmar por escrito a licença de exibição pública antes de ativar preços dinâmicos.
 - [ ] Push em background: desenhar e operar agendamento, subscrições e gestão de chaves VAPID; as notificações atuais dependem da página aberta.
 - [ ] Briefing editorial: gerar destaques interpretativos apenas quando existirem observações comparáveis, atuais e com fonte identificada. A vista atual limita-se a resumir valores observados e comparações simples.
-- [ ] Imobiliário: automatizar também transações e regiões NUTS III (outros indicadores INE); hoje são referência do 3.º trimestre de 2025.
+- [ ] Imobiliário: automatizar transações (INE 0012785 número, 0012786 valor; hoje fixas no 3.º trimestre de 2026, em `real-estate.js` e `index.html`) e regiões NUTS III (referência do 3.º trimestre de 2025).
 - [x] Atualizadores de `data/`: correm no portátil e também no homeserver, para não depender de o portátil estar ligado. ✅ (10/12/2026)
 - [x] Tráfego aéreo: a adsb.lol responde 429 aos IPs partilhados da Cloudflare; o homeserver passou a retransmitir os dados ao gateway, das 07:00 às 23:00 (17/12/2026). Fora desse horário, ou com o servidor desligado, o card pode ficar atrasado ou indisponível.
 - [ ] Telemóvel: rever os cards novos e a janela de partilha em largura de telemóvel, e experimentar o menu de partilha num aparelho.

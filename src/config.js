@@ -17,7 +17,7 @@ const FROM_2027 = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Lis
 const STATIC_REFERENCE_POLICY = {
   euribor: { source: "BCE · médias mensais", observedAt: "2026-11-30", maxAgeDays: 75 },
   inf: { source: "INE/Eurostat · IHPC", observedAt: "2026-11-30", maxAgeDays: 120 },
-  imob: { source: "INE · preços da habitação", observedAt: "2025-09-30", maxAgeDays: 540 },
+  imob: { source: "INE · preços da habitação", observedAt: "2026-06-30", maxAgeDays: 540 },
   agri: { source: "Referência agrícola", observedAt: "2026-03-01", maxAgeDays: 120 },
   rec: { source: "FRED · spread 10Y–2Y", observedAt: "2026-03-10", maxAgeDays: 45 },
   "gas-eu": { source: "Yahoo · referência TTF", observedAt: "2026-11-30", maxAgeDays: 90 },
