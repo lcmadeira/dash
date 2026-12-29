@@ -569,7 +569,17 @@
 - ✅ Chart.js e tipo de letra deixam de bloquear a primeira pintura (#135).
 - ✅ O card do tráfego aéreo liga aos quadros de partidas e chegadas da ANA em Lisboa, Porto e Faro.
 
+### 29/12/2026 — Valores fixos, placar e reservas de gás
+
+- ✅ Card da habitação com as transações do 3.º trimestre e as regiões, municípios e tendência IPHab do trimestre certo (#139, #141).
+- ✅ A vigia diária passa a avisar também quando os valores fixos do código ficam para trás (#142).
+- ✅ Ensaio da viragem do ano: o rodapé do salário mínimo citava o decreto de 2026 para o valor de 2027 (#143).
+- ✅ Placar «Acertámos?» da previsão dos combustíveis (#145).
+- ✅ Verificador de factos semanal (#146). Na primeira corrida encontrou as reservas de gás fixas erradas (#147).
+- ✅ Saem as reservas e os hubs fixos (#148); as reservas voltam automáticas, pela GIE AGSI (#149).
+- ⏳ Transações automáticas e mapa de preços por concelho: a API do INE não respondeu a 29/12.
+
 ---
 
-**Última atualização**: 28 de Dezembro de 2026
+**Última atualização**: 29 de Dezembro de 2026
 **Mantido por**: LCMadeira
