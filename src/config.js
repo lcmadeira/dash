@@ -40,9 +40,6 @@ const STATIC_REFERENCE_POLICY = {
    a vigia diária (scripts/lib/data-freshness.mjs) lê daqui. */
 const IMOB_REFERENCE_PERIODS = Object.freeze({ transactions: "Q3 2026", regions: "Q2 2026", municipalities: "Q2 2026", trend: "Q3 2026" });
 
-/* Mês dos preços dos hubs e das reservas europeias, fixos em src/cards/gas-markets.js. Vigiado como o anterior. */
-const GAS_HUBS_REF_MONTH = "2026-09";
-
 /* Contratos da observação do fornecedor, separados da validade da cache local. */
 const DATA_SOURCE_CONTRACTS = Object.freeze({
   ipma: { label: "IPMA", card: "weather", keyPrefix: "ipma_", maxObservationAgeMs: 36 * 60 * 60 * 1000 },
@@ -236,7 +233,6 @@ const wxIPMA = (id) => IPMA_WX[id] || ["🌤️","—"];
 window.CFG = CFG;
 window.STATIC_REFERENCE_POLICY = STATIC_REFERENCE_POLICY;
 window.IMOB_REFERENCE_PERIODS = IMOB_REFERENCE_PERIODS;
-window.GAS_HUBS_REF_MONTH = GAS_HUBS_REF_MONTH;
 window.DATA_SOURCE_CONTRACTS = DATA_SOURCE_CONTRACTS;
 window.REF_DATE = REF_DATE;
 window.EURIBOR_FALLBACK = EURIBOR_FALLBACK;

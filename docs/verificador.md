@@ -16,11 +16,10 @@ Instruções para um agente que corre uma vez por semana. A vigia (`scripts/chec
 | Transações de casas (número, variação, valor) | `FALLBACK.transactions` em `src/cards/real-estate.js` e o HTML do card em `index.html` | INE, índice de preços da habitação |
 | Preço por sub-região e município | `IMOB_REGIOES`, `IMOB_MUNIC` | INE, preços ao nível local (só o trimestre) |
 | Variação homóloga do IPHab | `IMOB_TREND` | INE |
-| Preços dos hubs e reservas de gás | `HUBS_STATIC`, `RESERVAS`, `EU_AVG`, `EU_PREV` em `src/cards/gas-markets.js` | GIE AGSI (reservas), bolsas ou notícias (preços) |
 | Salário mínimo e estado da publicação | `src/cards/smn.js` | Diário da República |
 | Preços dos passes | `src/cards/transport.js` | operadores e Diário da República |
 
-Os períodos de referência estão em `IMOB_REFERENCE_PERIODS` e `GAS_HUBS_REF_MONTH` (`src/config.js`).
+Os períodos de referência estão em `IMOB_REFERENCE_PERIODS` (`src/config.js`).
 
 Se a fonte já tiver um período **mais recente** do que o do painel, assinalar também, à parte.
 

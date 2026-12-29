@@ -61,12 +61,11 @@ test("the basket tolerates one week without a published value, not two", () => {
 
 test("fixed values in the code are flagged once their quarter or review date gets old", () => {
   const config = {
-    gasHubsMonth: "2026-09",
     periods: { transactions: "Q3 2026", regions: "Q2 2026", municipalities: "Q2 2026", trend: "Q3 2026" },
     policy: Object.fromEntries(["conflicts", "smn", "transp", "tax", "press", "cal"].map(k => [k, { observedAt: "2026-12-01", maxAgeDays: 200 }])),
   };
   assert.deepEqual(checkStatic(config, NOW).filter(r => r.late), []);
   const late = checkStatic(config, Date.parse("2027-04-15T12:00:00Z")).filter(r => r.late).map(r => r.file);
-  assert.deepEqual(late, ["fixo: hubs e reservas de gás", "fixo: transações de casas", "fixo: preços por região", "fixo: preços por município", "fixo: tendência IPHab"]);
+  assert.deepEqual(late, ["fixo: transações de casas", "fixo: preços por região", "fixo: preços por município", "fixo: tendência IPHab"]);
   assert.ok(checkStatic({}, NOW).every(r => r.late));
 });

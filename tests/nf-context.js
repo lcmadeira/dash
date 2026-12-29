@@ -18,19 +18,14 @@ const periods = /const IMOB_REFERENCE_PERIODS = Object\.freeze\((\{[^}]*\})\);/.
 if (!periods) throw new Error("IMOB_REFERENCE_PERIODS não encontrado em src/config.js");
 export const IMOB_REFERENCE_PERIODS = vm.runInNewContext(`(${periods[1]})`);
 
-const hubs = /const GAS_HUBS_REF_MONTH = "(\d{4}-\d{2})";/.exec(config);
-if (!hubs) throw new Error("GAS_HUBS_REF_MONTH não encontrado em src/config.js");
-
 const createContext = vm.createContext.bind(vm);
 vm.createContext = (sandbox = {}, ...rest) => {
   if (sandbox && typeof sandbox === "object") {
     if (!("nf" in sandbox)) Object.assign(sandbox, { nf, nfr });
     sandbox.IMOB_REFERENCE_PERIODS ??= IMOB_REFERENCE_PERIODS;
-    sandbox.GAS_HUBS_REF_MONTH ??= hubs[1];
     if (sandbox.window && typeof sandbox.window === "object" && !("nf" in sandbox.window)) Object.assign(sandbox.window, { nf, nfr });
     if (sandbox.window && typeof sandbox.window === "object") {
       sandbox.window.IMOB_REFERENCE_PERIODS ??= IMOB_REFERENCE_PERIODS;
-      sandbox.window.GAS_HUBS_REF_MONTH ??= hubs[1];
     }
   }
   return createContext(sandbox, ...rest);
