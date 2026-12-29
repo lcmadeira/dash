@@ -17,6 +17,7 @@ async function get(query) {
   return body;
 }
 
-const storage = await collectStorage(get);
+const levels = await collectStorage(get);
+const storage = { ...levels, _meta: { source: "GIE AGSI", state: "live", observedAt: levels.date, url: "https://agsi.gie.eu" } };
 await writeFile(new URL("../data/gas-storage.json", import.meta.url), `${JSON.stringify(storage, null, 1)}\n`);
 console.log(`data/gas-storage.json: UE ${storage.eu.full}% em ${storage.date}.`);

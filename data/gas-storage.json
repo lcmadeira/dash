@@ -47,5 +47,11 @@
    "full": 81.21,
    "yearAgo": 84.9
   }
- ]
+ ],
+ "_meta": {
+  "source": "GIE AGSI",
+  "state": "live",
+  "observedAt": "2026-12-27",
+  "url": "https://agsi.gie.eu"
+ }
 }
