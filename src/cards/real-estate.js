@@ -6,7 +6,7 @@
    Preço: INE 0012234, valor mediano das vendas nos últimos 12 meses (€/m², total/novos/existentes),
    lido por scripts/update-imob.mjs (cron no portátil) para data/imob.json.
    Transações: campo "transactions" de data/imob.json, com período próprio; sem ele, a reserva abaixo.
-   Regiões NUTS III e municípios continuam como referência Q3 2025 (outros indicadores).
+   Regiões, municípios e tendência IPHab: valores fixos, mais abaixo (outros indicadores).
    ══════════════════════════════════════════════════════════════ */
 async function loadImob(force=false){
   const CK="imob_ine_v2";
@@ -73,7 +73,7 @@ async function loadImob(force=false){
         ?`<span style="color:var(--green);border-radius:3px;padding:1px 6px;font-size:.74rem">● ${d.auto?"atualizado automaticamente":"INE API live"}</span>`
         :`<span style="color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:.74rem">⚠ estático · ref. ${d.period}</span>`;
       src.innerHTML=d.auto
-        ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações: ${t.period} · regiões: ref. Q3 2025`
+        ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações: ${t.period} · regiões: Q2 2026`
         :`✦ INE · Estatísticas Preços Habitação · ${d.periodFull||d.period} ${badge}`;
     }
 
@@ -117,28 +117,25 @@ async function loadImob(force=false){
 }
 
 (function(){
+/* Mediana €/m² só do trimestre (o preço no topo do cartão é de 12 meses). Sem chg: variação não publicada.
+   Fontes: Forbes Portugal, Kinvest e Observador, 23 a 26-10-2026, a partir do INE. */
 const IMOB_REGIOES=[
-  {r:"Grande Lisboa",        v:4792,chg:18.2,col:"var(--data)"},
-  {r:"Algarve",              v:3556,chg:15.4,col:"var(--data)"},
-  {r:"R.A. Madeira",         v:3193,chg:14.8,col:"var(--data)"},
-  {r:"Área Metro. Porto",    v:2740,chg:21.3,col:"var(--data)"},
-  {r:"Península de Setúbal", v:2371,chg:19.6,col:"var(--data)"},
-  {r:"R.A. Açores",          v:1650,chg:11.2,col:"var(--data)"},
-  {r:"Alentejo Litoral",     v:1944,chg:13.8,col:"var(--data)"},
-  {r:"Centro",               v:1320,chg: 9.1,col:"var(--data)"},
-  {r:"Norte (exc. Porto)",   v:1280,chg: 8.7,col:"var(--data)"},
+  {r:"Grande Lisboa",        v:4030,chg:18.4},
+  {r:"Algarve",              v:3500},
+  {r:"Península de Setúbal", v:3069,chg:22.2},
+  {r:"R.A. Madeira",         v:2816},
+  {r:"Área Metro. Porto",    v:2669},
 ];
+/* IPHab, variação homóloga (%). Até Q4 25: boletim AICCOPN de 23-03-2026; 2026: DGE, Observador e Diário de Leiria. */
 const IMOB_TREND=[
-  {q:"Q1 23",v:7.6},{q:"Q2 23",v:9.0},{q:"Q3 23",v:7.8},{q:"Q4 23",v:5.2},
-  {q:"Q1 24",v:5.0},{q:"Q2 24",v:6.6},{q:"Q3 24",v:10.8},{q:"Q4 24",v:13.4},
-  {q:"Q1 25",v:18.7},{q:"Q2 25",v:17.2},{q:"Q3 25",v:17.7},
+  {q:"Q1 24",v:7.0},{q:"Q2 24",v:7.8},{q:"Q3 24",v:9.8},{q:"Q4 24",v:11.6},
+  {q:"Q1 25",v:16.3},{q:"Q2 25",v:17.2},{q:"Q3 25",v:17.7},{q:"Q4 25",v:18.9},
+  {q:"Q1 26",v:17.8},{q:"Q2 26",v:16.5},{q:"Q3 26",v:15.2},
 ];
 const IMOB_MUNIC=[
-  {m:"Lisboa",  v:4321,chg:16.1},{m:"Cascais",  v:3980,chg:18.4},
-  {m:"Oeiras",  v:3640,chg:17.9},{m:"Porto",    v:3120,chg:22.1},
-  {m:"Almada",  v:2540,chg:20.3},{m:"Braga",    v:2010,chg:19.8},
-  {m:"Coimbra", v:1870,chg:15.2},{m:"Setúbal",  v:1750,chg:18.7},
-  {m:"Funchal", v:2490,chg:13.5},{m:"Évora",    v:1480,chg:12.8},
+  {m:"Lisboa",  v:5299,chg:8.9},{m:"Cascais", v:5200},
+  {m:"Oeiras",  v:4704,chg:13},{m:"Funchal", v:3636,chg:24.2},
+  {m:"Braga",   v:2417,chg:21.6},
 ];
 let IMOB_FILTER="regioes";
 window.switchImob=function(f,btn){
@@ -153,19 +150,23 @@ function renderImob(){
   else if(IMOB_FILTER==="tendencia")renderTrend(el);
   else renderMunic(el);
 }
-function renderRegioes(el){
-  const max=IMOB_REGIOES[0].v;
-  el.innerHTML='<div class="imob-bar-wrap"><div class="imob-bar-title">Preço mediano €/m² por NUTS III (Q3 2025)</div>'
-    +IMOB_REGIOES.map(function(r){
-      return'<div class="imob-bar-row"><div class="imob-bar-lbl">'+r.r+'</div>'
-        +'<div class="imob-bar-track"><div class="imob-bar-fill" style="width:'+Math.round(r.v/max*100)+'%;background:'+r.col+'"></div></div>'
-        +'<div class="imob-bar-num">'+r.v.toLocaleString("pt-PT")+'€ <span style="color:'+barColor(r.chg)+'">+'+window.nfr(r.chg)+'%</span></div></div>';
-    }).join("")+'</div>';
+const chgText=(chg)=>Number.isFinite(chg)?(chg>=0?"+":"")+window.nf(chg,1)+"%":"—";
+function renderBars(el,rows,title){
+  const max=Math.max.apply(null,rows.map(function(r){return r.v;}));
+  el.innerHTML='<div class="imob-bar-wrap"><div class="imob-bar-title">'+title+' · 2.º trimestre de 2026</div>'
+    +rows.map(function(r){
+      const col=Number.isFinite(r.chg)?barColor(r.chg):"var(--t3)";
+      return'<div class="imob-bar-row"><div class="imob-bar-lbl">'+(r.r||r.m)+'</div>'
+        +'<div class="imob-bar-track"><div class="imob-bar-fill" style="width:'+Math.round(r.v/max*100)+'%;background:var(--data)"></div></div>'
+        +'<div class="imob-bar-num">'+r.v.toLocaleString("pt-PT")+'€ <span style="color:'+col+'">'+chgText(r.chg)+'</span></div></div>';
+    }).join("")
+    +'<div style="font-family:var(--mono);font-size:.74rem;color:var(--t3);margin-top:4px">Só o trimestre; o preço no topo é de 12 meses · INE, via imprensa</div></div>';
 }
+function renderRegioes(el){ renderBars(el,IMOB_REGIOES,"Preço mediano €/m² por sub-região"); }
 function renderTrend(el){
   const W=el.offsetWidth||360,H=90,pad=30,bw=Math.max(2,Math.floor((W-pad*2)/IMOB_TREND.length)-3);
   const vals=IMOB_TREND.map(function(t){return t.v;});
-  const minV=Math.min.apply(null,vals),maxV=Math.max.apply(null,vals);
+  const minV=0,maxV=Math.max.apply(null,vals);
   const yScale=function(v){return H-10-Math.round((v-minV)/(maxV-minV)*(H-20));};
   let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" class="imob-chart">';
   [5,10,15,20].forEach(function(g){
@@ -178,21 +179,12 @@ function renderTrend(el){
     svg+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+barH+'" fill="'+col+'" opacity=".85" rx="1"/>';
     svg+='<text x="'+(x+bw/2)+'" y="'+(H-2)+'" font-size="5.5" fill="#6b7280" text-anchor="middle">'+t.q+'</text>';
     if(i===IMOB_TREND.length-1)
-      svg+='<text x="'+(x+bw/2)+'" y="'+(y-3)+'" font-size="6.5" fill="'+col+'" text-anchor="middle" font-weight="bold">'+t.v+'%</text>';
+      svg+='<text x="'+(x+bw/2)+'" y="'+(y-3)+'" font-size="6.5" fill="'+col+'" text-anchor="middle" font-weight="bold">'+window.nf(t.v,1)+'%</text>';
   });
   el.innerHTML='<div class="imob-svg-wrap">'+svg+'</svg></div>'
     +'<div style="font-family:var(--mono);font-size:.74rem;color:var(--t3);margin-top:4px">IPHab · Variação homóloga trimestral (%) · Fonte: INE</div>';
 }
-function renderMunic(el){
-  const max=IMOB_MUNIC[0].v;
-  el.innerHTML='<div class="imob-bar-wrap"><div class="imob-bar-title">Preço mediano €/m² — 12m até Q3 2025</div>'
-    +IMOB_MUNIC.map(function(r){
-      const col=barColor(r.chg);
-      return'<div class="imob-bar-row"><div class="imob-bar-lbl">'+r.m+'</div>'
-        +'<div class="imob-bar-track"><div class="imob-bar-fill" style="width:'+Math.round(r.v/max*100)+'%;background:'+col+'"></div></div>'
-        +'<div class="imob-bar-num">'+r.v.toLocaleString("pt-PT")+'€ <span style="color:'+col+'">+'+window.nfr(r.chg)+'%</span></div></div>';
-    }).join("")+'</div>';
-}
+function renderMunic(el){ renderBars(el,IMOB_MUNIC,"Preço mediano €/m² por município"); }
 document.addEventListener("DOMContentLoaded",renderImob);
 setTimeout(renderImob,300);
 })();
