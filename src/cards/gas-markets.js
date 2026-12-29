@@ -192,8 +192,9 @@ function loadTTF(force=false){
     {c:"🇵🇱",name:"Polónia", pct:88.5,col:"var(--c-green)"},
   ];
   const EU_AVG=68, EU_PREV=85;
-  /* Hubs e reservas: valores de setembro de 2026 (os preços coincidem com TTF Set 26 = 78,5 e MIBGAS Set 2026 = 81,2 em config.js) */
-  const STATIC_HUBS_REF = "Set 2026";
+  /* Hubs e reservas: o mês destes valores está em GAS_HUBS_REF_MONTH (src/config.js); setembro de 2026 (os preços coincidem com TTF Set 26 = 78,5 e MIBGAS Set 2026 = 81,2 em config.js) */
+  const [hubsYear, hubsMonth] = window.GAS_HUBS_REF_MONTH.split("-");
+  const STATIC_HUBS_REF = `${["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][hubsMonth - 1]} ${hubsYear}`;
 
   /* ── Fetch TTF via gateway próprio (Yahoo Finance TTF=F no servidor, com cópia de reserva) ── */
   async function fetchTTFGateway(){
