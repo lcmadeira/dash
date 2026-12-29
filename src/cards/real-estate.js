@@ -5,21 +5,34 @@
    IMOBILIÁRIO PT
    Preço: INE 0012234, valor mediano das vendas nos últimos 12 meses (€/m², total/novos/existentes),
    lido por scripts/update-imob.mjs (cron no portátil) para data/imob.json.
-   Transações e regiões NUTS III continuam como referência Q3 2025 (outros indicadores).
+   Transações: campo "transactions" de data/imob.json, com período próprio; sem ele, a reserva abaixo.
+   Regiões NUTS III e municípios continuam como referência Q3 2025 (outros indicadores).
    ══════════════════════════════════════════════════════════════ */
 async function loadImob(force=false){
-  const CK="imob_ine_v1";
+  const CK="imob_ine_v2";
 
-  /* Fallback estático — valores Q3 2025 confirmados nos destaques INE */
+  /* Fallback estático, dos destaques do INE: preço Q2 2026, transações Q3 2026. */
   const FALLBACK={
-    price:2111, prevPrice:2065,
-    chgQoQ:2.23, chgYoY:17.7,
-    period:"Q3 2025", periodFull:"3.º Trimestre de 2025",
-    transactions:42481, transChgYoY:3.8,
-    salesBn:10.5,
-    newChgYoY:14.1, existChgYoY:19.1,
+    price:2264,
+    chgYoY:17.7,
+    period:"Q2 2026", periodFull:"2.º Trimestre de 2026",
+    newChgYoY:9.2, existChgYoY:19.9,
+    transactions:{period:"Q3 2026", count:41575, chgYoY:-2.1, valueBn:11.2, valueChgYoY:6.9},
     isLive:false
   };
+
+  const validTrans=t=>!!t&&Number.isFinite(t.count)&&t.count>0&&Number.isFinite(t.chgYoY)
+    &&Number.isFinite(t.valueBn)&&/^Q[1-4] \d{4}$/.test(t.period||"");
+  const dec=v=>Math.abs(v).toFixed(1).replace(".",",");
+  const pct=v=>`${v>=0?"+":"-"}${dec(v)}%`;
+  const thousands=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+
+  /* Seta, sinal e cor seguem o valor. */
+  function setChange(el,v){
+    if(!el||!Number.isFinite(v)) return;
+    el.style.color=v>=0?"var(--green)":"var(--red)";
+    el.textContent=`${v>=0?"▲":"▼"} ${pct(v)} homólogo`;
+  }
 
   /* ── Actualizar KPIs no DOM com dados live ───────────────── */
   function updateDOM(d){
@@ -31,17 +44,18 @@ async function loadImob(force=false){
     const sub3 =$("imobSub3");
     const newVal=$("imob-new-val");
     const existVal=$("imob-exist-val");
-    const pct=v=>`${v>=0?"+":""}${v.toFixed(1).replace(".",",")}%`;
     const src  =$("imobRefSrc");
 
     if(preco) preco.innerHTML=`${d.price.toLocaleString("pt-PT")} <span style="font-size:.74rem;font-weight:500;color:var(--t2)">€/m²</span>`;
 
-    if(chg){
-      const yoyStr=d.chgYoY!=null?`+${window.nf(d.chgYoY, 1)}%`:"+17,7%";
-      const col=d.chgYoY>0?"var(--green)":"var(--red)";
-      chg.style.color=col;
-      chg.textContent=`▲ ${yoyStr} homólogo`;
-    }
+    setChange(chg,d.chgYoY);
+
+    const t=validTrans(d.transactions)?d.transactions:FALLBACK.transactions;
+    const transVal=$("imob-trans-val");
+    const transSub=$("imob-trans-sub");
+    if(transVal) transVal.textContent=thousands(t.count);
+    setChange($("imob-trans-chg"),t.chgYoY);
+    if(transSub) transSub.textContent=`€ ${dec(t.valueBn)} mil M vendas${Number.isFinite(t.valueChgYoY)?` (${pct(t.valueChgYoY)})`:""} · ${t.period}`;
 
     if(ref) ref.textContent=`INE · ${d.period}`;
     if(sub1) sub1.textContent=`${d.period} · famílias`;
@@ -57,9 +71,9 @@ async function loadImob(force=false){
     if(src){
       const badge=d.isLive
         ?`<span style="color:var(--green);border-radius:3px;padding:1px 6px;font-size:.74rem">● ${d.auto?"atualizado automaticamente":"INE API live"}</span>`
-        :`<span style="color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:.74rem">⚠ estático · ref. Q3 2025</span>`;
+        :`<span style="color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:.74rem">⚠ estático · ref. ${d.period}</span>`;
       src.innerHTML=d.auto
-        ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações e regiões: ref. Q3 2025`
+        ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações: ${t.period} · regiões: ref. Q3 2025`
         :`✦ INE · Estatísticas Preços Habitação · ${d.periodFull||d.period} ${badge}`;
     }
 
@@ -97,7 +111,7 @@ async function loadImob(force=false){
       return;
     }
   }catch(e){
-    console.info("ℹ️ Imobiliário: data/imob.json indisponível, a usar referência Q3 2025:",e?.message||e);
+    console.info("ℹ️ Imobiliário: data/imob.json indisponível, a usar a referência estática:",e?.message||e);
   }
   updateDOM(FALLBACK);
 }

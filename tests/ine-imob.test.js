@@ -50,6 +50,6 @@ test("real-estate card shows the automatic INE median with its quarter", async (
   assert.match(elements.get("imob-preco-val").innerHTML, new RegExp(data.latest.price.toLocaleString("pt-PT")));
   assert.match(elements.get("imobRefSrc").innerHTML, /últimos 12 meses/);
   assert.match(elements.get("imob-new-val").textContent, /^[+-]\d+,\d%$/);
-  assert.equal(saved.key, "imob_ine_v1");
+  assert.equal(saved.key, "imob_ine_v2");
   assert.ok(Number.isFinite(Date.parse(saved.meta.observedAt)));
 });

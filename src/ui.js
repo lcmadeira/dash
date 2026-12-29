@@ -549,7 +549,7 @@
       tax: null,
       sea: "sea_v1",
       jobs: "jobsgdp_v1",
-      imob: "imob_ine_v1",
+      imob: "imob_ine_v2",
       fng: "fng_v4",
       rec: "rec_v5",
       agri: "agri_v3",
