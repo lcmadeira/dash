@@ -136,6 +136,46 @@ function fetchMibgas(force = false) {
 }
 const mibgasDay = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
+/* Reservas de gás (data/gas-storage.json, scripts/update-gas-storage.mjs): GIE AGSI, percentagem de enchimento. */
+const GAS_STORAGE_KEY = "gasres_v1";
+const GAS_COUNTRIES = { DE: ["🇩🇪", "Alemanha"], IT: ["🇮🇹", "Itália"], FR: ["🇫🇷", "França"], NL: ["🇳🇱", "Países Baixos"], ES: ["🇪🇸", "Espanha"], AT: ["🇦🇹", "Áustria"], PL: ["🇵🇱", "Polónia"] };
+function isValidGasStorage(d) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(d?.date) && Number.isFinite(d?.eu?.full)
+    && Array.isArray(d.countries) && d.countries.every(c => GAS_COUNTRIES[c?.code] && Number.isFinite(c.full));
+}
+async function fetchGasStorage() {
+  try {
+    const url = new URL("data/gas-storage.json", window.location.href).href;
+    const res = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(8000) });
+    const data = res.ok ? await res.json() : null;
+    if (!isValidGasStorage(data)) throw new Error("data/gas-storage.json inválido");
+    lsSet(GAS_STORAGE_KEY, data, { source: "GIE AGSI", state: "live", observedAt: data.date });
+    return data;
+  } catch {
+    const cached = lsGet(GAS_STORAGE_KEY);
+    return isValidGasStorage(cached) ? cached : null;
+  }
+}
+function gasStorageHtml(d) {
+  if (!d) return "";
+  const pct = v => `${window.nf(v, 1)}%`;
+  const before = v => (Number.isFinite(v) ? `há um ano ${pct(v)}` : "");
+  return `<div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
+      🏭 Reservas de gás · UE ${pct(d.eu.full)}
+      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · ${before(d.eu.yearAgo)} · ${mibgasDay(d.date)}</span>
+    </div>
+    ${d.countries.map(c => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+        <div style="min-width:22px;font-size:.75rem">${GAS_COUNTRIES[c.code][0]}</div>
+        <div style="min-width:76px;font-size:.74rem;color:var(--t2)">${GAS_COUNTRIES[c.code][1]}</div>
+        <div style="flex:1;background:var(--b2);border-radius:3px;height:7px;overflow:hidden">
+          <div style="width:${Math.min(c.full, 100)}%;height:100%;background:var(--c-blue);border-radius:3px"></div>
+        </div>
+        <div style="min-width:42px;text-align:right;font-size:.74rem;font-weight:600;color:var(--text)">${pct(c.full)}</div>
+        <div style="min-width:42px;text-align:right;font-size:.74rem;color:var(--t3)">${Number.isFinite(c.yearAgo) ? pct(c.yearAgo) : "—"}</div>
+      </div>`).join("")}
+    <div style="font-size:.74rem;color:var(--t3);margin:4px 0 8px">A cinzento, o mesmo dia um ano antes · Fonte: GIE AGSI</div>`;
+}
+
 function loadTTF(force=false){
   const el=document.getElementById("ttf-body");
   if(!el) return;
@@ -196,6 +236,7 @@ function loadTTF(force=false){
   }
 
   let mibgas = null;
+  let storage = null;
 
   /* ── Render com dados TTF (live ou estático) ─────────────── */
   function render(ttfData, sourceLabel){
@@ -320,14 +361,15 @@ function loadTTF(force=false){
           </div>
         </div>
       </div>
-    </div>`;
+    </div>
+    ${gasStorageHtml(storage)}`;
 
     loadTTFTrend(false).catch(()=>{});
   }
 
   /* ── Inicialização: cache → fallback → fetch live ───────── */
   async function init(){
-    mibgas = await fetchMibgas(force);
+    [mibgas, storage] = await Promise.all([fetchMibgas(force), fetchGasStorage()]);
 
     /* 1. Cache válido */
     if(!force){
