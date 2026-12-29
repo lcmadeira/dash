@@ -73,7 +73,7 @@ test("WebMCP: get_portugal_dataset returns data with source and date; rejects un
 test("openapi.json describes exactly the WebMCP datasets", async () => {
   const context = await load({ baseURI: BASE });
   const spec = JSON.parse(await readFile("openapi.json", "utf8"));
-  const fromSpec = Object.keys(spec.paths).map(p => p.replace(/^\/(data\/\w+\.json)$/, "$1")).sort();
+  const fromSpec = Object.keys(spec.paths).map(p => p.replace(/^\/(data\/[\w-]+\.json)$/, "$1")).sort();
   const fromTools = Object.values(context.WEBMCP_DATASETS).map(d => d.file).sort();
   assert.deepEqual(fromSpec, fromTools);
 });

@@ -13,6 +13,8 @@
     salarios: { file: "data/salarios.json", title: "Salário médio (INE)", description: "Remuneração bruta mensal média por trabalhador em Portugal (INE, série 0011130), trimestral desde 2017, com médias anuais e variação homóloga." },
     imob: { file: "data/imob.json", title: "Habitação (INE)", description: "Valor mediano por m2 das vendas de alojamentos familiares nos últimos 12 meses (INE), total, novos e existentes, trimestral." },
     exports: { file: "data/exports.json", title: "Exportações de bens (INE)", description: "Exportações portuguesas de bens nos últimos 12 meses por destino e por grupo de produtos (EUR)." },
+    "gas-storage": { file: "data/gas-storage.json", title: "Reservas de gás na UE (GIE AGSI)", description: "Percentagem de enchimento das reservas de gás natural da UE e de sete países (DE, IT, FR, NL, ES, AT, PL), com o mesmo dia um ano antes. Fonte: GIE AGSI (identificação obrigatória)." },
+    mibgas: { file: "data/mibgas.json", title: "Preço do gás no MIBGAS", description: "Preço diário do gás natural no mercado ibérico (PVB, produto D+1, EUR/MWh), com o dia anterior e a série dos últimos 90 dias." },
   };
 
   // Resultado no formato de conteúdo MCP (texto JSON); o WebMCP serializa qualquer valor JSON.

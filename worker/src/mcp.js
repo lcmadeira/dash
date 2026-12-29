@@ -22,6 +22,8 @@ export const DATASETS = {
   salarios: "Salário médio bruto mensal (INE, trimestral, EUR).",
   imob: "Valor mediano da habitação por m² (INE, trimestral, EUR).",
   exports: "Exportações de bens por destino e produto, últimos 12 meses (INE, EUR).",
+  "gas-storage": "Reservas de gás natural da UE e de sete países (GIE AGSI, diário, %); identificar a GIE como fonte.",
+  mibgas: "Preço diário do gás no mercado ibérico MIBGAS (PVB, D+1, EUR/MWh).",
 };
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
