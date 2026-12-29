@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-27",
+ "eu": {
+  "full": 54.78,
+  "yearAgo": 64.15
+ },
+ "countries": [
+  {
+   "code": "DE",
+   "date": "2026-12-27",
+   "full": 45.71,
+   "yearAgo": 58.72
+  },
+  {
+   "code": "IT",
+   "date": "2026-12-27",
+   "full": 69.8,
+   "yearAgo": 75.13
+  },
+  {
+   "code": "FR",
+   "date": "2026-12-27",
+   "full": 50.44,
+   "yearAgo": 64.59
+  },
+  {
+   "code": "NL",
+   "date": "2026-12-27",
+   "full": 45.46,
+   "yearAgo": 51.03
+  },
+  {
+   "code": "ES",
+   "date": "2026-12-27",
+   "full": 67.89,
+   "yearAgo": 68.81
+  },
+  {
+   "code": "AT",
+   "date": "2026-12-27",
+   "full": 53.38,
+   "yearAgo": 65.72
+  },
+  {
+   "code": "PL",
+   "date": "2026-12-27",
+   "full": 81.21,
+   "yearAgo": 84.9
+  }
+ ]
+}

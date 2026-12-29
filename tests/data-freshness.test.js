@@ -11,6 +11,7 @@ const files = {
   "fuel-forecast.json": { forecast: { week: "2026-12-21" } },
   "feed-entries.json": [{ updated: "2026-12-17" }, { updated: "2026-12-21" }],
   "mibgas.json": { latest: { date: "2026-12-20" } },
+  "gas-storage.json": { date: "2026-12-19" },
   "dams.json": { period: "2026-11" },
   "aforro.json": { latest: { month: "2026-12" } },
   "exports.json": { period: { to: "2026-10" } },

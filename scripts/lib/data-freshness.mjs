@@ -41,6 +41,8 @@ export const RULES = [
   ["feed-entries.json", "feed-entries.json", 4, d => (Array.isArray(d) && d.length ? Math.max(...d.map(e => isoDay(e.updated) ?? 0)) || null : null)],
   // O MIBGAS negoceia todos os dias.
   ["mibgas.json", "mibgas.json", 5, d => isoDay(d.latest?.date)],
+  // A AGSI publica todos os dias, com um a dois dias de atraso.
+  ["gas-storage.json", "gas-storage.json", 5, d => isoDay(d.date)],
   // Boletim do SNIRH: sai no início do mês seguinte.
   ["dams.json", "dams.json", 45, d => { const m = isoMonth(d.period); return m && monthEnd(...m); }],
   // Taxa do mês corrente.
