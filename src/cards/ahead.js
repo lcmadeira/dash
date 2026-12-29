@@ -71,6 +71,34 @@
       <small>Estimativa própria, margem de ±2 cênt.; acertou a direção em ${rate("diesel")} (gasóleo) e ${rate("gasoline95")} (gasolina) das semanas testadas. Não prevê mexidas no ISP.</small>`;
   }
 
+  /** Semanas com preço confirmado: previsto e real em cêntimos, pelas regras de liveAccuracy (scripts/lib/fuel-forecast.mjs). */
+  function scoreRows(data, today, limit = 8) {
+    const price = (week, fuel) => data?.observed?.find(o => o.week === week)?.[fuel];
+    const score = (entry, fuel) => {
+      const now = price(entry.week, fuel), before = price(shift(entry.week, -7), fuel);
+      if (!Number.isFinite(now) || !Number.isFinite(before) || !Number.isFinite(entry[fuel])) return null;
+      const real = Math.round((now - before) * 1000) / 10;
+      const hit = Math.abs((now - before) * 100) < 1 ? null : (real > 0) === (entry[fuel] > 0);
+      return { predicted: entry[fuel], real, hit };
+    };
+    return (data?.history || []).filter(e => e.week < today)
+      .map(e => ({ week: e.week, diesel: score(e, "diesel"), gasoline95: score(e, "gasoline95") }))
+      .filter(r => r.diesel || r.gasoline95).slice(-limit).reverse();
+  }
+
+  function scoreBlock(data, today, open) {
+    const rows = scoreRows(data, today);
+    if (!rows.length) return "";
+    const cents = v => `${v > 0 ? "+" : ""}${String(v.toFixed(1)).replace(".", ",")}`;
+    const cell = s => !s ? "<td>—</td>"
+      : `<td>${cents(s.predicted)} → ${cents(s.real)} <span title="${s.hit === null ? "sem mexida (menos de 1 cênt.)" : s.hit ? "acertou a direção" : "falhou a direção"}">${s.hit === null ? "＝" : s.hit ? "✅" : "❌"}</span></td>`;
+    const day = ymd => `${utc(ymd).getUTCDate()} ${MON[utc(ymd).getUTCMonth()]}`;
+    return `<details class="ahead-score"${open ? " open" : ""}><summary>Acertámos? · ${rows.length} ${rows.length === 1 ? "semana confirmada" : "semanas confirmadas"}</summary>
+      <table><thead><tr><th>Semana</th><th>Gasóleo</th><th>Gasolina 95</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><th>${day(r.week)}</th>${cell(r.diesel)}${cell(r.gasoline95)}</tr>`).join("")}</tbody></table>
+      <small>Previsto → real, em cêntimos por litro. ＝ sem mexida (menos de 1 cênt.), não conta.</small></details>`;
+  }
+
   let forecastData = null, lotteryData = null, tomorrowBlock, loading = null;
   const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
   const euroKwh = priceMwh => (priceMwh / 1000).toFixed(3).replace(".", ",");
@@ -96,6 +124,7 @@
         <a class="ahead-item" href="#elec-card"><b>Luz · amanhã</b>${light}</a>
         <a class="ahead-item" href="#card-fuel">${fuelBlock(forecastData, day)}</a>
       </div>
+      ${scoreBlock(forecastData, day, root.querySelector?.(".ahead-score")?.open)}
       <ul class="ahead-agenda">${agenda.length
     ? agenda.map(i => `<li><time datetime="${i.date}">${esc(when(i.date, day))}</time><a href="${i.href}">${i.icon} ${esc(i.text)}</a></li>`).join("")
     : "<li><span>Sem prazos, feriados ou decisões do BCE nos próximos 7 dias.</span></li>"}</ul>`;
@@ -126,5 +155,5 @@
   }
 
   window.renderAhead = renderAhead;
-  window.aheadHelpers = { cheapestBlock, buildAgenda, fuelPhrase };
+  window.aheadHelpers = { cheapestBlock, buildAgenda, fuelPhrase, scoreRows };
 })();
