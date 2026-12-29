@@ -6,7 +6,7 @@ import { addDays, liveAccuracy, predictCents, recordPrice, targetMonday } from "
 
 const window = {};
 vm.runInNewContext(await readFile(new URL("../src/cards/ahead.js", import.meta.url), "utf8"), { window, document: {} });
-const { cheapestBlock, buildAgenda, fuelPhrase } = window.aheadHelpers;
+const { cheapestBlock, buildAgenda, fuelPhrase, scoreRows } = window.aheadHelpers;
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test("cheapest 3-hour block is reported in Lisbon time (OMIE publishes Madrid time)", () => {
@@ -52,4 +52,20 @@ test("real accuracy uses the price seen from Tuesday on, one per week", () => {
   observed = recordPrice(observed, "2026-12-22", { diesel: 1.95 });
   assert.deepEqual(observed.map(o => o.diesel), [2.00, 1.95]);
   assert.deepEqual(liveAccuracy([{ week: "2026-12-21", diesel: -4 }], observed, "diesel"), { hit: 1, total: 1 });
+});
+
+test("scoreboard compares each confirmed week with the price change and agrees with liveAccuracy", () => {
+  const observed = [{ week: "2026-12-14", diesel: 1.984, gasoline95: 1.889 }, { week: "2026-12-21", diesel: 1.975, gasoline95: 1.885 },
+    { week: "2026-12-28", diesel: 1.987, gasoline95: 1.895 }];
+  const history = [{ week: "2026-12-21", diesel: -3.5, gasoline95: -0.9 }, { week: "2026-12-28", diesel: -1.4, gasoline95: 1.7 },
+    { week: "2027-01-04", diesel: 2, gasoline95: 2 }];
+  const rows = plain(scoreRows({ observed, history }, "2026-12-29"));
+  assert.deepEqual(rows.map(r => r.week), ["2026-12-28", "2026-12-21"]);
+  assert.deepEqual(rows[0].diesel, { predicted: -1.4, real: 1.2, hit: false });
+  assert.deepEqual(rows[0].gasoline95, { predicted: 1.7, real: 1, hit: true });
+  assert.equal(rows[1].diesel.hit, null);
+  for (const fuel of ["diesel", "gasoline95"]) {
+    const counted = rows.filter(r => r[fuel].hit !== null);
+    assert.deepEqual(liveAccuracy(history.slice(0, 2), observed, fuel), { hit: counted.filter(r => r[fuel].hit).length, total: counted.length });
+  }
 });
