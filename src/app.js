@@ -2158,25 +2158,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const euriborRef = document.getElementById('euriborRefDate');
   if (euriborRef) euriborRef.textContent = REF_DATE.full;
   
-  // Imobiliário
-  const imobRef = document.getElementById('imobRefQuarter');
-  const imobSub1 = document.getElementById('imobSub1');
-  const imobSub2 = document.getElementById('imobSub2');
-  const imobSub3 = document.getElementById('imobSub3');
-  const imobSrc = document.getElementById('imobRefSrc');
-  
-  if (imobRef) imobRef.textContent = `INE · ${REF_DATE.prevQuarter}`;
-  if (imobSub1) imobSub1.textContent = `${REF_DATE.prevQuarter} · famílias`;
-  if (imobSub2) imobSub2.textContent = `variação homóloga ${REF_DATE.prevQuarter}`;
-  if (imobSub3) imobSub3.textContent = `variação homóloga ${REF_DATE.prevQuarter}`;
-  if (imobSrc) {
-    // Calcular próxima atualização (INE publica dados com 2 meses de atraso)
-    const nextUpdate = new Date();
-    nextUpdate.setMonth(nextUpdate.getMonth() + 2);
-    const nextMonth = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][nextUpdate.getMonth()];
-    imobSrc.textContent = `✦ INE · Estatísticas Preços Habitação · ${REF_DATE.prevQuarter} · actualizar: ${nextMonth} ${nextUpdate.getFullYear()}`;
-  }
-  
   console.log('📅 Datas de referência atualizadas automaticamente');
   
   // ──────────────────────────────────────────────────────────────

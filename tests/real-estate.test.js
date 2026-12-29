@@ -50,3 +50,26 @@ test("real-estate card prefers valid transactions from the data over the fallbac
   assert.equal(elements.get("imob-trans-chg").textContent, "▲ +1,5% homólogo");
   assert.equal(elements.get("imob-trans-sub").textContent, "€ 12,0 mil M vendas (+8,0%) · Q4 2026");
 });
+
+test("real-estate tabs show confirmed values, with a dash when no change was published", async () => {
+  const body = { offsetWidth: 360, innerHTML: "" };
+  const context = vm.createContext({
+    console, lsGet: () => null, setTimeout() {},
+    document: { getElementById: id => (id === "imob-body" ? body : null), querySelectorAll: () => [], addEventListener() {} },
+  });
+  context.window = context;
+  vm.runInContext(await readFile("src/cards/real-estate.js", "utf8"), context);
+  context.switchImob("regioes");
+  assert.match(body.innerHTML, /2\.º trimestre de 2026/);
+  assert.match(body.innerHTML, /Grande Lisboa.*?4030€.*?\+18,4%/);
+  assert.match(body.innerHTML, /Algarve.*?3500€.*?—/);
+  context.switchImob("municipios");
+  assert.match(body.innerHTML, /Lisboa.*?5299€.*?\+8,9%/);
+  assert.doesNotMatch(body.innerHTML, /undefined|NaN|Évora/);
+  context.switchImob("tendencia");
+  assert.match(body.innerHTML, />15,2%<\/text>/);
+});
+
+test("app.js does not overwrite the housing labels with a guessed quarter", async () => {
+  assert.doesNotMatch(await readFile("src/app.js", "utf8"), /imobRefQuarter|imobSub1/);
+});
