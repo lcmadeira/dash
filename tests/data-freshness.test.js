@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { RULES, checkFreshness, freshnessTable } from "../scripts/lib/data-freshness.mjs";
+import { RULES, checkFreshness, checkStatic, freshnessTable } from "../scripts/lib/data-freshness.mjs";
 
 const NOW = Date.parse("2026-12-21T14:00:00Z");
 const files = {
@@ -57,4 +57,15 @@ test("the basket tolerates one week without a published value, not two", () => {
   const late = day => checkFreshness(files, Date.parse(`${day}T12:00:00Z`)).find(r => r.file === "cabaz.json").late;
   assert.equal(late("2027-01-02"), false);
   assert.equal(late("2027-01-03"), true);
+});
+
+test("fixed values in the code are flagged once their quarter or review date gets old", () => {
+  const config = {
+    periods: { transactions: "Q3 2026", regions: "Q2 2026", municipalities: "Q2 2026", trend: "Q3 2026" },
+    policy: Object.fromEntries(["conflicts", "smn", "transp", "tax", "press", "cal"].map(k => [k, { observedAt: "2026-12-01", maxAgeDays: 200 }])),
+  };
+  assert.deepEqual(checkStatic(config, NOW).filter(r => r.late), []);
+  const late = checkStatic(config, Date.parse("2027-04-15T12:00:00Z")).filter(r => r.late).map(r => r.file);
+  assert.deepEqual(late, ["fixo: transações de casas", "fixo: preços por região", "fixo: preços por município", "fixo: tendência IPHab"]);
+  assert.ok(checkStatic({}, NOW).every(r => r.late));
 });
