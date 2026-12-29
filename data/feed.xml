@@ -2,10 +2,18 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-PT">
   <id>https://lcmadeira.github.io/dash/</id>
   <title>Portugal hoje · o que mudou</title>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-29T00:00:00Z</updated>
   <author><name>Portugal hoje</name></author>
   <link href="https://lcmadeira.github.io/dash/"/>
   <link rel="self" href="https://lcmadeira.github.io/dash/data/feed.xml"/>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-29</id>
+    <title>Eletricidade a 29 dez: mais barata das 09:45 às 12:45</title>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-elec"/>
+    <summary>Preço grossista (OMIE): 0,064 €/kWh, contra 0,135 de média do dia. Só conta em tarifas indexadas.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/eletricidade-2026-12-29.e0651c3a.png"/>
+  </entry>
   <entry>
     <id>https://lcmadeira.github.io/dash/#agenda-2027-01-01</id>
     <title>Feriado a 1 jan: Ano Novo</title>

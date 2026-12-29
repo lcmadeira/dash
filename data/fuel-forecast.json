@@ -12,8 +12,8 @@
         "total": 53
       },
       "live": {
-        "hit": 0,
-        "total": 0
+        "hit": 1,
+        "total": 1
       }
     },
     "gasoline95": {
@@ -22,8 +22,8 @@
         "total": 43
       },
       "live": {
-        "hit": 0,
-        "total": 0
+        "hit": 1,
+        "total": 1
       }
     }
   },
@@ -49,11 +49,16 @@
       "week": "2026-12-21",
       "diesel": 1.975,
       "gasoline95": 1.885
+    },
+    {
+      "week": "2026-12-28",
+      "diesel": 1.987,
+      "gasoline95": 1.895
     }
   ],
   "_meta": {
     "source": "Estimativa própria · Yahoo Finance (HO=F, RB=F, EUR/USD) e API Aberta",
     "state": "live",
-    "observedAt": 1798416000000
+    "observedAt": 1798502400000
   }
 }
