@@ -16,7 +16,8 @@
 - **Resumo de saúde dos dados**: numa linha recolhível por baixo do "Resumo do dia", agrega os cards disponíveis, a carregar e que precisam de atenção; permite saltar diretamente para cards com dados antigos, parciais, de referência ou erro. Quando os metadados existem, mostra também fonte e hora da observação. Para IPMA, combustíveis, câmbio, IHPC e Euribor, limites de idade da observação são avaliados separadamente da idade da cache local. O resumo regista a hora da última verificação e quantos cards reportam erro ou dados antigos; ausência de alertas não equivale a monitorização histórica da fonte.
 - **Histórico local da saúde dos dados**: guarda até 30 resumos diários das visitas deste browser e mostra os últimos sete dias observados. Não faz sondagens em background, não sincroniza dispositivos e não mede disponibilidade contínua dos fornecedores.
 - **Resumo do dia**: mostra primeiro os indicadores; estimativas, alertas e histórico local ficam num bloco recolhido. Síntese personalizável de observações recentes da previsão IPMA, do mar (observação com menos de 6 h, da costa da cidade escolhida), do próximo feriado, do próximo prazo fiscal (só a 45 dias ou menos), da gasolina 95 (com comparação PT/ES quando ambas as fontes são recentes), histórico do cabaz e, quando as fontes live estão disponíveis, IHPC Eurostat e Euribor BCE — sempre com data/fonte e sem tratar cache antiga como dado atual. As preferências ficam neste browser. Inclui uma estimativa opcional de custo mensal de gasolina baseada nos litros indicados na página (só ficam guardados se os puser em «O meu perfil»).
-- **A seguir** (dentro do resumo): as 3 horas seguidas mais baratas de eletricidade amanhã (OMIE, preço grossista, hora de Lisboa), a previsão da mexida dos combustíveis na próxima segunda (estimativa própria, a partir de quinta) e a agenda dos próximos 7 dias (prazos fiscais, BCE, feriados e jackpots acumulados).
+- **A seguir** (dentro do resumo): as 3 horas seguidas mais baratas de eletricidade amanhã (OMIE, preço grossista, hora de Lisboa), a previsão da mexida dos combustíveis na próxima segunda (estimativa própria, a partir de quinta) e a agenda dos próximos 7 dias (prazos fiscais, BCE, feriados e jackpots acumulados). O placar «Acertámos?» compara a previsão dos combustíveis com a mexida real nas semanas já confirmadas.
+- **Gás natural na Europa**: TTF, MIBGAS (preço ibérico diário) e reservas de gás da UE e de sete países, com o valor do mesmo dia um ano antes (GIE AGSI).
 - **Subscrever**: calendário (`data/calendar.ics`, com aviso 2 dias antes dos prazos fiscais) e feed Atom (`data/feed.xml`) com o que mudou (cabaz, combustíveis, eletricidade, Euribor, inflação, barragens, aforro, Euromilhões, casas, salários e o próximo feriado ou prazo fiscal), cada novidade com uma imagem 4:5 para partilhar.
 - **O meu perfil** (opcional): prestação estimada na próxima revisão da Euribor, custo mensal do combustível com a mexida prevista e juros líquidos dos Certificados de Aforro. Os valores ficam só neste browser (`dashProfile`), com botão para os apagar, e não vão em nenhum pedido, imagem partilhada ou exportação.
 - **Páginas por tema** (`combustiveis/`, `luz/`, `euribor/`, `feriados/` e `sitemap.xml`): os números vão no próprio HTML, para a pesquisa e a pré-visualização de links. São gerados por `scripts/update-pages.mjs`; não editar à mão.
@@ -61,7 +62,7 @@
 - **Node 24** — a versão usada no CI e nos workflows
 - **GitHub Actions** — pipeline CI com 6 jobs (ver abaixo)
 - **Verificação agendada da publicação** — confirma diariamente a página GitHub Pages e os recursos críticos, e abre o dashboard em Chromium para verificar a inicialização da UI; também pode ser executada manualmente em Actions.
-- **Workflows de dados** — lotaria ao fim de semana e vigia diária da idade de `data/` (ver «Dados atualizados fora do browser»).
+- **Workflows de dados** — lotaria ao fim de semana, MIBGAS e reservas de gás, e vigia diária da idade de `data/` e dos valores fixos (ver «Dados atualizados fora do browser»).
 
 ## Como executar
 
@@ -127,7 +128,7 @@ Produção: `https://dash-data-gateway.luiscarlosmadeira.workers.dev` (`CFG.DATA
 
 ### Dados atualizados fora do browser (`data/*.json`)
 
-Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demasiado lentas para o browser, mas respondem a um IP doméstico. Para estas, `scripts/update-data.mjs` corre os atualizadores e escreve ficheiros estáticos que o GitHub Pages serve no mesmo domínio:
+Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demasiado lentas para o browser, mas respondem a um IP doméstico. Para estas, `scripts/update-data.mjs` corre os atualizadores e escreve ficheiros estáticos que o GitHub Pages serve no mesmo domínio (as reservas de gás, que precisam de chave, só são atualizadas pelo GitHub Actions):
 
 | Ficheiro | Script | Fonte | Frequência da fonte |
 |---|---|---|---|
@@ -141,6 +142,8 @@ Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demas
 | `data/fuel-forecast.json` | `scripts/update-fuel-forecast.mjs` + `scripts/lib/fuel-forecast.mjs` | Estimativa própria: futuros de gasóleo e gasolina e EUR/USD (Yahoo Finance); acerto medido com a API Aberta. Direção certa em 92 % (gasóleo) e 84 % (gasolina) de 62 semanas testadas contra o Weekly Oil Bulletin da Comissão Europeia; não prevê mexidas no ISP | quinta a segunda |
 | `data/feed.xml`, `data/calendar.ics`, `data/feed-entries.json` | `scripts/update-feeds.mjs` + `scripts/lib/feeds.mjs` | Feed Atom das novidades e calendário com prazos fiscais, BCE, Fed e feriados, para subscrever fora do painel. Corre depois dos outros atualizadores | quando há mudanças |
 | `data/share/*.png` | `scripts/lib/share-images.mjs` (chamado por `update-feeds.mjs`) | Imagem 1080×1350 de cada novidade, fotografada com o Firefox sem janela e ligada no feed (`link rel="enclosure"`). O nome leva um resumo do texto, para nunca mostrar números antigos; são apagadas quando a entrada sai do feed. Sem Firefox, ou com `DASH_SHARE_IMAGES=off`, o feed sai sem imagem (`DASH_FIREFOX` indica outro executável). |
+| `data/mibgas.json` | `scripts/update-mibgas.mjs` + `scripts/lib/mibgas.mjs` | MIBGAS, preço diário do gás (PVB, D+1) | diário |
+| `data/gas-storage.json` | `scripts/update-gas-storage.mjs` + `scripts/lib/gas-storage.mjs` | GIE AGSI, percentagem de enchimento das reservas (UE e sete países). Fora do `update-data.mjs`: corre em `update-gas-storage.yml`, duas vezes por dia | diário |
 | `data/salarios.json` | `scripts/update-wages.mjs` + `scripts/lib/ine-wages.mjs` | INE, remuneração bruta mensal média por trabalhador | trimestral |
 | `combustiveis/`, `luz/`, `euribor/`, `feriados/`, `sitemap.xml` | `scripts/update-pages.mjs` + `scripts/lib/pages.mjs` | Páginas por tema (API Aberta, gateway, date.nager.at). O cron inclui-as no commit, além de `data/` | a cada corrida, se mudarem |
 
@@ -148,7 +151,8 @@ Algumas fontes recusam servidores (Cloudflare e runners do GitHub) ou são demas
 - **Barragens:** enquanto `data/dams.json` tiver o boletim do mês anterior, o SNIRH não é contactado (`scripts/lib/dams-period.mjs`). O SNIRH tem cortes frequentes.
 - **Cabaz:** são lidos os títulos que nomeiam a DECO, os que começam por "Cabaz alimentar sobe/desce…" e os que dizem "cabaz alimentar … sobe/desce para NNN,NN euros" em qualquer ponto (os cabazes da Madeira e dos Açores ficam de fora nesta última forma). Um valor semanal só é aceite se ≥2 jornais derem o mesmo valor sem empate, ou se a variação anunciada num título bater certo, ao cêntimo, com a semana anterior conhecida, ou, quando os títulos não trazem o valor, se ≥2 jornais anunciarem a mesma variação sobre a semana anterior conhecida; uma semana em falta pode ser calculada pela variação da seguinte; saltos > 15 € são rejeitados.
 - **Execução:** cron diário em duas máquinas do mantenedor, com o mesmo script `~/scripts/dash-update-dams.sh`: no portátil às 10:20 e às 21:30, e no homeserver às 11:00 (desde 10/12/2026; costuma estar desligado ao fim de semana). O script usa uma cópia própria do repositório em `~/.local/share/dash-dams-repo`, corre `node scripts/update-data.mjs` e faz commit/push de `data/`, das páginas por tema (`combustiveis/`, `luz/`, `euribor/`, `feriados/`) e de `sitemap.xml` para a `main` só quando há alterações (registo em `~/.local/state/dash-update-dams.log`). Para acrescentar uma fonte nova basta juntá-la à lista em `scripts/update-data.mjs`. Ao sábado e ao domingo, os resultados do Euromilhões e do Totoloto são também atualizados pelo GitHub Actions (`.github/workflows/update-lottery.yml`), porque as duas máquinas podem estar desligadas. O preço do MIBGAS é ainda atualizado todos os dias pelo GitHub Actions (`.github/workflows/update-mibgas.yml`, 18:30 UTC); a execução das 21:30 só acontece se o portátil estiver ligado a essa hora.
-- **Vigia de frescura:** todos os dias às 14:00 UTC, `.github/workflows/data-freshness.yml` compara a data de cada `data/*.json` com a cadência esperada (limites em `scripts/lib/data-freshness.mjs`). Se algo estiver atrasado, abre ou atualiza um issue com a etiqueta `dados-atrasados` e fecha-o quando voltar ao normal. Localmente: `npm run check:freshness`. O painel do homelab (`homelab-scripts`, cartão «Dados do dash») lê esse issue e as execuções do workflow: mudar a etiqueta `dados-atrasados` ou o nome `data-freshness.yml` obriga a mudar o painel.
+- **Vigia de frescura:** todos os dias às 14:00 UTC, `.github/workflows/data-freshness.yml` compara a data de cada `data/*.json` com a cadência esperada, e a dos valores fixos do código com o seu prazo de revisão (limites em `scripts/lib/data-freshness.mjs`). Se algo estiver atrasado, abre ou atualiza um issue com a etiqueta `dados-atrasados` e fecha-o quando voltar ao normal. Localmente: `npm run check:freshness`. O painel do homelab (`homelab-scripts`, cartão «Dados do dash») lê esse issue e as execuções do workflow: mudar a etiqueta `dados-atrasados` ou o nome `data-freshness.yml` obriga a mudar o painel.
+- **Verificador de factos:** a vigia só vê a idade dos valores fixos. Um agente semanal na nuvem (segundas, 08:00 de Lisboa) confere se estão certos, segundo `docs/verificador.md`, e abre um issue `valores-a-rever` quando encontra um errado. Não altera código.
 - Manualmente: `node scripts/update-data.mjs` (ou um dos scripts individuais) e fazer commit dos ficheiros de `data/` alterados.
 
 ### Cache e consola do browser
@@ -165,13 +169,15 @@ Os widgets TradingView são montados quando se aproximam da área visível. As t
 
 A integração com a Twelve Data está desativada. Não coloques chaves API em `src/config.js`, `index.html` ou noutro ficheiro servido ao browser: qualquer visitante pode lê-las. Uma futura integração deve enviar pedidos através de um endpoint de backend que mantenha a credencial no servidor.
 
+As reservas de gás usam uma chave gratuita da AGSI+ (registo em <https://agsi.gie.eu/account>), guardada só no segredo `AGSI_API_KEY` do GitHub Actions; o browser lê apenas `data/gas-storage.json`. A GIE exige que a fonte seja identificada. Para trocar a chave: `gh secret set AGSI_API_KEY`.
+
 ## Fontes de dados (alto nível)
 
-O painel combina fontes públicas sem chave:
+O painel combina fontes públicas, sem chave no browser:
 
 - **IPMA**: previsão (IDs `globalIdLocal` oficiais de `api.ipma.pt/open-data/distrits-islands.json`) e avisos meteorológicos; **date.nager.at** (feriados)
 - **API Aberta** (`api.apiaberta.pt`, CORS para o site e `localhost`, 30 pedidos/min sem chave): combustíveis PT, catálogo sísmico do IPMA, taxas Banco de Portugal (BCE e crédito à habitação), Proteção Civil (ANEPC/fogos.pt e risco IPMA) e alertas da Carris Metropolitana; **MITECO/MINETUR** (combustíveis ES)
-- **BCE** (Euribor, via gateway), **Eurostat** (IHPC `PRC_HICP_MINR`, ECOICOP v2), **Tesouro dos EUA** (curva diária, spread 10Y−2Y), **INE** (habitação 0012234), **SNIRH/APA** (barragens), **DECO PROteste via Lusa** (cabaz)
+- **BCE** (Euribor, via gateway), **Eurostat** (IHPC `PRC_HICP_MINR`, ECOICOP v2), **Tesouro dos EUA** (curva diária, spread 10Y−2Y), **INE** (habitação 0012234), **MIBGAS** (gás ibérico), **GIE AGSI** (reservas de gás), **SNIRH/APA** (barragens), **DECO PROteste via Lusa** (cabaz)
 - **OMIE** (preços do mercado diário, zona portuguesa; ficheiros `MARGINALPDBCPT`)
 - **CoinGecko**, **Binance** (espelho público `data-api.binance.vision`), **Kraken** e **CoinPaprika** (cripto; as três últimas são reservas sem chave, e o CoinPaprika vem por último por precisar de 6 pedidos e ter limite mensal), **Yahoo Finance** (mercados, TTF e agrícolas, via gateway). O **Stooq** deixou de responder em 2026 e foi retirado (23/11/2026).
 - **Open-Meteo (Air Quality / CAMS + UV)** (qualidade do ar), **adsb.lol** (ODbL, tráfego aéreo ADS-B)
@@ -256,13 +262,14 @@ npm run check:gateway     # rotas e CORS do gateway publicado
 - `manifest.webmanifest`, `pwa-icon.svg`, `og.png` (modelo em `scripts/og-image.html`) e `openapi.json`
 - `src/share.js` — botão «Partilhar» nos cards de dados (imagem 4:5 gerada com html2canvas-pro; lista `SHAREABLE`)
 - `src/cards/` — um ficheiro por card (ex.: `tax-calendar.js` com os prazos fiscais, escritos à mão: ver «Manutenção anual»; `sea.js` com ondas e marés da Open-Meteo Marine, `jobs-gdp.js` com desemprego e PIB do Eurostat, `lottery.js` com os sorteios e «A minha aposta», `ahead.js` com «A seguir», `profile.js` com «O meu perfil», `civil-protection.js`, `euribor.js`, `dams.js`, `gas-markets.js` com TTF e gás PT); `src/widgets/` — relógios das praças e calendário económico
-- `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `lottery.json`, `treasury.json`, `fuel-forecast.json`, `feed.xml`, `feed-entries.json`, `calendar.ics`, `share/`, gerados por `scripts/update-data.mjs` (o `lottery.json` também pelo `update-lottery.yml`; não editar à mão, exceto para corrigir)
+- `data/` — `dams.json`, `cabaz.json`, `imob.json`, `exports.json`, `aforro.json`, `salarios.json`, `mibgas.json`, `gas-storage.json`, `lottery.json`, `treasury.json`, `fuel-forecast.json`, `feed.xml`, `feed-entries.json`, `calendar.ics`, `share/`, gerados por `scripts/update-data.mjs` (o `lottery.json` também pelo `update-lottery.yml`, o `mibgas.json` pelo `update-mibgas.yml` e o `gas-storage.json` só pelo `update-gas-storage.yml`; não editar à mão, exceto para corrigir)
 - `scripts/` — atualizadores de `data/` (`update-*.mjs`, `lib/`), `update-fallbacks.mjs` (valores de reserva da Euribor e do IHPC em `src/config.js`, à mão: ver «Manutenção mensal»), `bump-asset-versions.py`, `check-asset-versions.mjs` e `check-data-freshness.mjs`, `mcp-server-card.mjs`, verificações da publicação e do gateway, smoke test em browser
 - `combustiveis/`, `luz/`, `euribor/`, `feriados/` e `sitemap.xml` — páginas por tema geradas por `scripts/update-pages.mjs` (não editar à mão)
 - `worker/` — gateway Cloudflare (rotas, validação, cache na edge, contingência stale); `worker/wrangler.toml` com `DASH_ORIGIN`
 - `dev_server.py` — servidor de desenvolvimento com proxy CORS local
 - `tests/` — testes Node (`npm test`) e Python do servidor de desenvolvimento; `tests/fixtures/` com respostas reais de fontes (INE, Eurostat, Tesouro dos EUA, SNIRH, Google News, IPMA, IGCP, Santa Casa, Open-Meteo Marine)
+- `docs/verificador.md` — instruções do verificador de factos semanal
 - `ROADMAP.md` — plano de evolução e histórico
 - `package.json`, `eslint.config.js`, `.htmlvalidate.json` — ferramentas de lint/validação
-- `.github/workflows/` — `ci.yml` (CI), `published-smoke.yml` (verificação diária da publicação), `deploy-data-gateway.yml` (deploy manual do Worker), `update-lottery.yml` (resultados da lotaria ao fim de semana), `data-freshness.yml` (vigia da idade dos dados)
+- `.github/workflows/` — `ci.yml` (CI), `published-smoke.yml` (verificação diária da publicação), `deploy-data-gateway.yml` (deploy manual do Worker), `update-lottery.yml` (resultados da lotaria ao fim de semana), `update-mibgas.yml` (preço do MIBGAS), `update-gas-storage.yml` (reservas de gás), `data-freshness.yml` (vigia da idade dos dados)
 
