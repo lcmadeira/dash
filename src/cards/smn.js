@@ -179,6 +179,9 @@ function render(el){
   const history=smnHistory();
   const {y:year,v:smn}=history.at(-1), prev=history.at(-2), start=history[0];
   const status=year===SMN_2027.y?SMN_2027_STATUS:"";
+  /* O rodapé do HTML cita o decreto-lei de 2026; enquanto o de 2027 não sai, não o pode citar. */
+  const lei=status?document.getElementById("smn-lei"):null;
+  if(lei){ lei.textContent=`RMMG ${year}: aprovado em Conselho de Ministros (aguarda publicação)`; lei.removeAttribute("href"); }
   const yoy=((smn-prev.v)/prev.v*100).toFixed(1);
   const smnEurostat=Math.round(smn*14/12);
   const vals=history.map(x=>x.v);
