@@ -1101,7 +1101,7 @@ const DEFAULT_CONFIG = {
     { id: 'fuel',       name: 'Combustíveis',              desc: 'Preços gasolina/gasóleo · API Aberta PT',     visible: true, icon: '⛽' },
     { id: 'cabaz',      name: 'Cabaz Alimentar',           desc: '63 produtos essenciais · DECO PROteste',      visible: true, icon: '🛒' },
     { id: 'oil',        name: 'Petróleo',                  desc: 'Brent & WTI · TradingView live',              visible: true, icon: '🛢️' },
-    { id: 'gas-eu',     name: 'Gás Natural EU',            desc: 'TTF (Yahoo Finance) · hubs europeus de referência',          visible: true, icon: '🔥' },
+    { id: 'gas-eu',     name: 'Gás Natural EU',            desc: 'TTF (Yahoo Finance) · MIBGAS diário',          visible: true, icon: '🔥' },
     { id: 'gas-pt',     name: 'Gás Natural PT',            desc: 'MIBGAS diário · tarifas ERSE 2026-2027',             visible: true, icon: '🇵🇹' },
     { id: 'elec',       name: 'Eletricidade',              desc: 'Preço OMIE · mix energético · tarifas',      visible: true, icon: '⚡' },
     { id: 'airquality', name: 'Qualidade do Ar',           desc: 'CAMS/Copernicus · 5 poluentes + UV',          visible: true, icon: '🌬️' },

@@ -64,18 +64,16 @@ export const STATIC_RULES = [
 export const STATIC_POLICY_KEYS = ["conflicts", "smn", "transp", "tax", "press", "cal"];
 
 /**
- * @param {{periods?: Record<string, string>, policy?: Record<string, {observedAt: string, maxAgeDays: number}>, gasHubsMonth?: string}} config De src/config.js.
+ * @param {{periods?: Record<string, string>, policy?: Record<string, {observedAt: string, maxAgeDays: number}>}} config De src/config.js.
  * @returns Linhas com a mesma forma das de checkFreshness.
  */
-export function checkStatic({ periods, policy, gasHubsMonth } = {}, now = Date.now()) {
+export function checkStatic({ periods, policy } = {}, now = Date.now()) {
   const row = (file, ts, limitDays) => {
     if (!ts) return { file, observed: null, limitDays, ageDays: null, late: true, reason: "sem data reconhecível" };
     const ageDays = Math.floor((now - ts) / DAY);
     return { file, observed: new Date(ts).toISOString().slice(0, 10), limitDays, ageDays, late: ageDays > limitDays };
   };
-  const hubs = isoMonth(gasHubsMonth);
   return [
-    row("fixo: hubs e reservas de gás", hubs && monthEnd(...hubs), 150),
     ...STATIC_RULES.map(([file, key, limit]) => row(file, quarterEnd(periods?.[key]), limit)),
     ...STATIC_POLICY_KEYS.map(key => row(`fixo: ${key}`, isoDay(policy?.[key]?.observedAt), policy?.[key]?.maxAgeDays ?? 0)),
   ];

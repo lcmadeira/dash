@@ -162,40 +162,6 @@ function loadTTF(force=false){
     ["Set 26",78.5],["Out 26",86.8],["Nov 26",87.5],
   ];
 
-  /* Outros hubs europeus — estáticos, sem fonte pública gratuita */
-  const HUBS_STATIC=[
-    {name:"NBP",    country:"🇬🇧",full:"National Balancing Point",
-     price:74.5,col:"var(--c-violet)",
-     desc:"Hub britânico. Spread vs TTF reflecte isolamento pós-Brexit."},
-    {name:"MIBGAS", country:"🇪🇸🇵🇹",full:"Mercado Ibérico do Gás",
-     price:81.2,col:"var(--c-orange)",
-     desc:"Hub ibérico (PT+ES). Inclui terminais GNL de Sines, Huelva, Bilbau."},
-    {name:"PEG",    country:"🇫🇷",full:"Point d'Échange de Gaz",
-     price:77.8,col:"var(--c-amber)",
-     desc:"Hub francês (GRTgaz). Muito próximo do TTF pelo interligador."},
-    {name:"THE",    country:"🇩🇪",full:"Trading Hub Europe",
-     price:79.2,col:"var(--c-red)",
-     desc:"Hub alemão (fusão Gaspool+NCG). Grande liquidez, próximo TTF."},
-    {name:"VTP",    country:"🇦🇹",full:"Virtual Trading Point",
-     price:79.8,col:"var(--c-orange)",
-     desc:"Hub austríaco. Ponto de entrada do gás russo/azeri via Turquia."},
-  ];
-
-  /* Reservas EU — estáticas, actualizar mensalmente */
-  const RESERVAS=[
-    {c:"🇩🇪",name:"Alemanha",pct:61.5,col:"var(--c-amber)"},
-    {c:"🇮🇹",name:"Itália",  pct:78.4,col:"var(--c-green)"},
-    {c:"🇫🇷",name:"França",  pct:69.2,col:"var(--c-amber)"},
-    {c:"🇳🇱",name:"Holanda", pct:58.6,col:"var(--c-red)"},
-    {c:"🇪🇸",name:"Espanha", pct:76.8,col:"var(--c-green)"},
-    {c:"🇦🇹",name:"Áustria", pct:72.3,col:"var(--c-green)"},
-    {c:"🇵🇱",name:"Polónia", pct:88.5,col:"var(--c-green)"},
-  ];
-  const EU_AVG=68, EU_PREV=85;
-  /* Hubs e reservas: o mês destes valores está em GAS_HUBS_REF_MONTH (src/config.js); setembro de 2026 (os preços coincidem com TTF Set 26 = 78,5 e MIBGAS Set 2026 = 81,2 em config.js) */
-  const [hubsYear, hubsMonth] = window.GAS_HUBS_REF_MONTH.split("-");
-  const STATIC_HUBS_REF = `${["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][hubsMonth - 1]} ${hubsYear}`;
-
   /* ── Fetch TTF via gateway próprio (Yahoo Finance TTF=F no servidor, com cópia de reserva) ── */
   async function fetchTTFGateway(){
     const url=window.dataApiUrl?.("v1/ttf");
@@ -261,6 +227,11 @@ function loadTTF(force=false){
     const chgCol = ttfChg>=0?"var(--c-red)":"var(--c-green)";
     const chgArr = ttfChg>=0?"▲":"▼";
 
+    const mibgasPct = mibgas ? (mibgas.latest.value - mibgas.previous.value) / mibgas.previous.value * 100 : null;
+    const mibgasChg = mibgas
+      ? `<div style="font-size:.74rem;color:${mibgasPct>=0?"var(--c-red)":"var(--c-green)"}">${mibgasPct>=0?"▲":"▼"}${window.nf(Math.abs(mibgasPct), 1)}%</div>`
+      : "";
+
     const sourceBadge = isLive
       ? `<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">● ${sourceLabel} live</span>`
       : `<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">⚠ estático · ref. ${window.nfr(staticLatest[0])}</span>`;
@@ -317,10 +288,10 @@ function loadTTF(force=false){
       </div>
     </div>
 
-    <!-- Tabela hubs (TTF live + restantes estáticos) -->
+    <!-- TTF e MIBGAS, ambos com cotação diária -->
     <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
-      🌍 Hubs europeus · referências históricas
-      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · TTF ${isLive ? "live" : `ref. ${staticLatest[0]}`} · ${mibgas ? `MIBGAS ${window.nfr(mibgasDay(mibgas.latest.date))} · ` : ""}outros: snapshot ${window.nfr(STATIC_HUBS_REF)}</span>
+      🌍 TTF e MIBGAS
+      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · TTF ${isLive ? "live" : `ref. ${staticLatest[0]}`}${mibgas ? ` · MIBGAS ${window.nfr(mibgasDay(mibgas.latest.date))}` : ""}</span>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px">
       <!-- TTF com dados live -->
@@ -337,47 +308,18 @@ function loadTTF(force=false){
           </div>
         </div>
       </div>
-      <!-- Hubs estáticos -->
-      ${HUBS_STATIC.map(hub=>{
-        /* Só o MIBGAS tem valor diário; os outros são uma referência antiga, sem variação. */
-        const daily = hub.name === "MIBGAS" ? mibgas : null;
-        const price = daily ? daily.latest.value : hub.price;
-        const hChg = daily ? (price - daily.previous.value) / daily.previous.value * 100 : null;
-        const note = daily
-          ? `<div style="font-size:.74rem;color:${hChg>=0?"var(--c-red)":"var(--c-green)"}">${hChg>=0?"▲":"▼"}${window.nf(Math.abs(hChg), 1)}%</div>`
-          : `<div style="font-size:.74rem;color:var(--t3)">${window.nfr(STATIC_HUBS_REF)}</div>`;
-        return `<div style="background:var(--surface);border:1px solid var(--b);border-radius:7px;padding:6px 8px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start">
-            <div>
-              <div style="font-size:.74rem;font-weight:700;color:var(--text)">${window.nfr(hub.country)} ${hub.name}</div>
-              <div style="font-size:.74rem;color:var(--t3);margin-top:1px">${window.nfr(hub.full)}</div>
-            </div>
-            <div style="text-align:right">
-              <div style="font-size:.75rem;font-weight:700;color:var(--text)">${window.nf(price, 1)}</div>
-              ${note}
-            </div>
+      <div style="background:var(--surface);border:1px solid var(--b);border-radius:7px;padding:6px 8px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-size:.74rem;font-weight:700;color:var(--text)">🇪🇸🇵🇹 MIBGAS</div>
+            <div style="font-size:.74rem;color:var(--t3);margin-top:1px">Mercado Ibérico do Gás</div>
           </div>
-        </div>`;
-      }).join("")}
-    </div>
-
-    <!-- Reservas EU -->
-    <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
-      🏭 Reservas de gás · EU · snapshot ${window.nfr(STATIC_HUBS_REF)}
-      <span style="font-size:.74rem;font-weight:400;color:var(--red)"> · médio EU: ${window.nfr(EU_AVG)}% (vs ${window.nfr(EU_PREV)}% ano anterior)</span>
-    </div>
-    ${RESERVAS.map(r=>`
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
-        <div style="min-width:22px;font-size:.75rem">${window.nfr(r.c)}</div>
-        <div style="min-width:55px;font-size:.74rem;color:var(--t2)">${r.name}</div>
-        <div style="flex:1;background:var(--b2);border-radius:3px;height:7px;overflow:hidden">
-          <div style="width:${r.pct}%;height:100%;background:${r.col};border-radius:3px"></div>
+          <div style="text-align:right">
+            <div style="font-size:.75rem;font-weight:700;color:var(--text)">${mibgas ? window.nf(mibgas.latest.value, 1) : "—"}</div>
+            ${mibgasChg}
+          </div>
         </div>
-        <div style="min-width:36px;text-align:right;font-size:.74rem;font-weight:600;
-             color:${r.col}">${window.nfr(r.pct)}%</div>
-      </div>`).join("")}
-    <div style="font-size:.74rem;color:var(--t3);margin-top:4px;line-height:1.4">
-      ⚠️ Valores históricos; não representam níveis atuais de armazenamento.
+      </div>
     </div>`;
 
     loadTTFTrend(false).catch(()=>{});
@@ -579,7 +521,7 @@ function renderGasPT(){
   const spreadActual=GASPT_SPREAD_MENSAL[mes];
   const MESES=GASPT_MESES;
 
-  /* Reutilizar cache TTF (já carregado pelo card Gás Natural · Hubs Europeus) */
+  /* Reutilizar cache TTF (já carregado pelo card Gás Natural · TTF e MIBGAS) */
   const cachedTTF=lsGet("ttf_live_v1");
   const ttfCache=isValidTTFData(cachedTTF)?cachedTTF:null;
   const isLive   =!!(ttfCache?.live);

@@ -19,7 +19,7 @@ for (const name of new Set(RULES.map(r => r[1]))) {
 
 const window = {};
 vm.runInNewContext(await readFile(new URL("../src/config.js", import.meta.url), "utf8"), { window });
-const results = [...checkFreshness(files), ...checkStatic({ periods: window.IMOB_REFERENCE_PERIODS, policy: window.STATIC_REFERENCE_POLICY, gasHubsMonth: window.GAS_HUBS_REF_MONTH })];
+const results = [...checkFreshness(files), ...checkStatic({ periods: window.IMOB_REFERENCE_PERIODS, policy: window.STATIC_REFERENCE_POLICY })];
 const table = freshnessTable(results);
 console.log(table);
 const out = option("--markdown");
