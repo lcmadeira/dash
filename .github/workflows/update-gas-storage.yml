@@ -1,0 +1,46 @@
+# Reservas de gás (GIE AGSI). A chave está no segredo AGSI_API_KEY, por isso corre aqui e não no portátil.
+name: Update gas storage
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+  # Num PR só confirma que a AGSI responde; não publica.
+  pull_request:
+    paths:
+      - .github/workflows/update-gas-storage.yml
+      - scripts/update-gas-storage.mjs
+      - scripts/lib/gas-storage.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-gas-storage
+
+jobs:
+  update-gas-storage:
+    name: Update data/gas-storage.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Fetch storage levels from AGSI
+        env:
+          AGSI_API_KEY: ${{ secrets.AGSI_API_KEY }}
+        run: node scripts/update-gas-storage.mjs
+      - name: Show data
+        run: cat data/gas-storage.json
+      - name: Commit and push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add data/gas-storage.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="lcmadeira" -c user.email="lcmadeira@users.noreply.github.com" \
+            commit -m "Atualizar dados do painel (data/)"
+          git pull --rebase origin main
+          git push origin HEAD:main
