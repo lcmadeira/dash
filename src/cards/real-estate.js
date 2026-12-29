@@ -17,7 +17,7 @@ async function loadImob(force=false){
     chgYoY:17.7,
     period:"Q2 2026", periodFull:"2.º Trimestre de 2026",
     newChgYoY:9.2, existChgYoY:19.9,
-    transactions:{period:"Q3 2026", count:41575, chgYoY:-2.1, valueBn:11.2, valueChgYoY:6.9},
+    transactions:{period:window.IMOB_REFERENCE_PERIODS.transactions, count:41575, chgYoY:-2.1, valueBn:11.2, valueChgYoY:6.9},
     isLive:false
   };
 
@@ -73,7 +73,7 @@ async function loadImob(force=false){
         ?`<span style="color:var(--green);border-radius:3px;padding:1px 6px;font-size:.74rem">● ${d.auto?"atualizado automaticamente":"INE API live"}</span>`
         :`<span style="color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:.74rem">⚠ estático · ref. ${d.period}</span>`;
       src.innerHTML=d.auto
-        ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações: ${t.period} · regiões: Q2 2026`
+        ?`✦ INE · valor mediano das vendas nos últimos 12 meses · ${d.periodFull||d.period} ${badge} · transações: ${t.period} · regiões: ${window.IMOB_REFERENCE_PERIODS.regions}`
         :`✦ INE · Estatísticas Preços Habitação · ${d.periodFull||d.period} ${badge}`;
     }
 
@@ -151,9 +151,10 @@ function renderImob(){
   else renderMunic(el);
 }
 const chgText=(chg)=>Number.isFinite(chg)?(chg>=0?"+":"")+window.nf(chg,1)+"%":"—";
-function renderBars(el,rows,title){
+const longQuarter=(p)=>p.replace(/^Q([1-4]) /,"$1.º trimestre de ");
+function renderBars(el,rows,title,period){
   const max=Math.max.apply(null,rows.map(function(r){return r.v;}));
-  el.innerHTML='<div class="imob-bar-wrap"><div class="imob-bar-title">'+title+' · 2.º trimestre de 2026</div>'
+  el.innerHTML='<div class="imob-bar-wrap"><div class="imob-bar-title">'+title+' · '+longQuarter(period)+'</div>'
     +rows.map(function(r){
       const col=Number.isFinite(r.chg)?barColor(r.chg):"var(--t3)";
       return'<div class="imob-bar-row"><div class="imob-bar-lbl">'+(r.r||r.m)+'</div>'
@@ -162,7 +163,7 @@ function renderBars(el,rows,title){
     }).join("")
     +'<div style="font-family:var(--mono);font-size:.74rem;color:var(--t3);margin-top:4px">Só o trimestre; o preço no topo é de 12 meses · INE, via imprensa</div></div>';
 }
-function renderRegioes(el){ renderBars(el,IMOB_REGIOES,"Preço mediano €/m² por sub-região"); }
+function renderRegioes(el){ renderBars(el,IMOB_REGIOES,"Preço mediano €/m² por sub-região",window.IMOB_REFERENCE_PERIODS.regions); }
 function renderTrend(el){
   const W=el.offsetWidth||360,H=90,pad=30,bw=Math.max(2,Math.floor((W-pad*2)/IMOB_TREND.length)-3);
   const vals=IMOB_TREND.map(function(t){return t.v;});
@@ -184,7 +185,7 @@ function renderTrend(el){
   el.innerHTML='<div class="imob-svg-wrap">'+svg+'</svg></div>'
     +'<div style="font-family:var(--mono);font-size:.74rem;color:var(--t3);margin-top:4px">IPHab · Variação homóloga trimestral (%) · Fonte: INE</div>';
 }
-function renderMunic(el){ renderBars(el,IMOB_MUNIC,"Preço mediano €/m² por município"); }
+function renderMunic(el){ renderBars(el,IMOB_MUNIC,"Preço mediano €/m² por município",window.IMOB_REFERENCE_PERIODS.municipalities); }
 document.addEventListener("DOMContentLoaded",renderImob);
 setTimeout(renderImob,300);
 })();

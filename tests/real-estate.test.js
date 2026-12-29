@@ -68,6 +68,8 @@ test("real-estate tabs show confirmed values, with a dash when no change was pub
   assert.doesNotMatch(body.innerHTML, /undefined|NaN|Évora/);
   context.switchImob("tendencia");
   assert.match(body.innerHTML, />15,2%<\/text>/);
+  const [quarter, year] = context.IMOB_REFERENCE_PERIODS.trend.split(" ");
+  assert.match(body.innerHTML, new RegExp(`>${quarter} ${year.slice(2)}</text>`));
 });
 
 test("app.js does not overwrite the housing labels with a guessed quarter", async () => {

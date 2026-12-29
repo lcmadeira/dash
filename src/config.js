@@ -36,6 +36,10 @@ const STATIC_REFERENCE_POLICY = {
   press: { source: "RSF 2026 · EIU", observedAt: "2026-05-01", maxAgeDays: 400 },
 };
 
+/* Trimestre dos valores fixos do card imobiliário (src/cards/real-estate.js). Atualizar com os valores:
+   a vigia diária (scripts/lib/data-freshness.mjs) lê daqui. */
+const IMOB_REFERENCE_PERIODS = Object.freeze({ transactions: "Q3 2026", regions: "Q2 2026", municipalities: "Q2 2026", trend: "Q3 2026" });
+
 /* Contratos da observação do fornecedor, separados da validade da cache local. */
 const DATA_SOURCE_CONTRACTS = Object.freeze({
   ipma: { label: "IPMA", card: "weather", keyPrefix: "ipma_", maxObservationAgeMs: 36 * 60 * 60 * 1000 },
@@ -228,6 +232,7 @@ const wxIPMA = (id) => IPMA_WX[id] || ["🌤️","—"];
 // estes valores como globais clássicos acessíveis via `window`.
 window.CFG = CFG;
 window.STATIC_REFERENCE_POLICY = STATIC_REFERENCE_POLICY;
+window.IMOB_REFERENCE_PERIODS = IMOB_REFERENCE_PERIODS;
 window.DATA_SOURCE_CONTRACTS = DATA_SOURCE_CONTRACTS;
 window.REF_DATE = REF_DATE;
 window.EURIBOR_FALLBACK = EURIBOR_FALLBACK;

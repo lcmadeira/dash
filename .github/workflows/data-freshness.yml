@@ -1,4 +1,4 @@
-# Avisa quando um data/*.json fica para trás (cron das máquinas parado ou fonte em baixo).
+# Avisa quando um data/*.json ou um valor fixo do código fica para trás (cron das máquinas parado ou fonte em baixo).
 # Há no máximo um issue aberto com a etiqueta dados-atrasados; fecha-se quando tudo volta a estar em dia.
 name: Data freshness
 
@@ -12,6 +12,7 @@ on:
       - .github/workflows/data-freshness.yml
       - scripts/check-data-freshness.mjs
       - scripts/lib/data-freshness.mjs
+      - src/config.js
 
 permissions:
   contents: read
@@ -30,7 +31,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Check data files
+      - name: Check data files and fixed values
         id: check
         run: |
           status=0

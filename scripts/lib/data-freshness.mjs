@@ -1,5 +1,5 @@
 /*
- * Idade dos data/*.json comparada com a cadência esperada de cada fonte.
+ * Idade dos data/*.json e dos valores fixos do código, comparada com a cadência esperada de cada fonte.
  * Usado por scripts/check-data-freshness.mjs (workflow data-freshness.yml).
  */
 const DAY = 86400000;
@@ -52,6 +52,32 @@ export const RULES = [
   // INE, trimestral: sai cerca de 45 dias depois do fim do trimestre.
   ["salarios.json", "salarios.json", 150, d => quarterEnd(d.quarters?.at(-1)?.q)],
 ];
+
+/* Valores escritos no código e sempre visíveis: [rótulo, chave, limite em dias depois do fim do trimestre]. */
+export const STATIC_RULES = [
+  ["fixo: transações de casas", "transactions", 190],
+  ["fixo: preços por região", "regions", 220],
+  ["fixo: preços por município", "municipalities", 220],
+  ["fixo: tendência IPHab", "trend", 190],
+];
+/* Entradas de STATIC_REFERENCE_POLICY sem fonte em direto (as restantes só aparecem quando a fonte falha). */
+export const STATIC_POLICY_KEYS = ["conflicts", "smn", "transp", "tax", "press", "cal"];
+
+/**
+ * @param {{periods?: Record<string, string>, policy?: Record<string, {observedAt: string, maxAgeDays: number}>}} config De src/config.js.
+ * @returns Linhas com a mesma forma das de checkFreshness.
+ */
+export function checkStatic({ periods, policy } = {}, now = Date.now()) {
+  const row = (file, ts, limitDays) => {
+    if (!ts) return { file, observed: null, limitDays, ageDays: null, late: true, reason: "sem data reconhecível" };
+    const ageDays = Math.floor((now - ts) / DAY);
+    return { file, observed: new Date(ts).toISOString().slice(0, 10), limitDays, ageDays, late: ageDays > limitDays };
+  };
+  return [
+    ...STATIC_RULES.map(([file, key, limit]) => row(file, quarterEnd(periods?.[key]), limit)),
+    ...STATIC_POLICY_KEYS.map(key => row(`fixo: ${key}`, isoDay(policy?.[key]?.observedAt), policy?.[key]?.maxAgeDays ?? 0)),
+  ];
+}
 
 /**
  * @param {Record<string, *>} files Conteúdo de cada ficheiro, por nome.
