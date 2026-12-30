@@ -733,3 +733,21 @@ test("air relay copy is served while recent, then the direct provider is used", 
   assert.equal((await get()).status, 502);
   assert.equal(upstreamCalls, 1);
 });
+
+test("a frozen Yahoo quote gives way to the newer daily close", () => {
+  const day = 86400;
+  const start = 1798434000;
+  const chart = marketTime => JSON.stringify({ chart: { result: [{
+    meta: { regularMarketPrice: 65.345, currency: "EUR", regularMarketTime: marketTime, regularMarketDayHigh: 67, regularMarketDayLow: 63.9, regularMarketVolume: 49 },
+    timestamp: [start, start + day, start + 2 * day],
+    indicators: { quote: [{ close: [66.75, 64.01, null] }] },
+  }] } });
+  const frozen = parseYahooTtf(chart(start - 12 * day));
+  assert.deepEqual(
+    [frozen.price, frozen.prev, frozen.hi, frozen.lo, frozen.volume, frozen.marketTime],
+    [64.01, 66.75, 64.01, 64.01, null, (start + day) * 1000],
+  );
+  // Cotação do próprio dia: fica a de `meta`.
+  const current = parseYahooTtf(chart(start + day + 3600));
+  assert.deepEqual([current.price, current.hi, current.volume], [65.345, 67, 49]);
+});
