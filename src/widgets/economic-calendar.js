@@ -7,8 +7,8 @@
 
 /* ══════════════════════════════════════════════════════════════
    CALENDÁRIO ECONÓMICO — Gerado automaticamente, sem API key
-   Fontes: datas oficiais Fed, BCE, INE, BLS, Eurostat calculadas
-   dinamicamente. Atualiza-se mês a mês sem edição manual.
+   Só as datas da Fed e do BCE são oficiais. As restantes são estimadas
+   por regra e mostradas como "previsto".
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Gerador de calendário dinâmico ──────────────────────────
@@ -39,6 +39,22 @@ function ymdLocal(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
+/* Feriados fixos que empurram uma data estimada (lista curta: a data já é uma previsão). */
+const HOLIDAYS={
+  "🇵🇹":["01-01","04-25","05-01","06-10","08-15","10-05","11-01","12-01","12-08","12-25"],
+  "🇺🇸":["01-01","07-04","11-11","12-25"],
+  "🇪🇺":["01-01","05-01","12-25"],
+};
+function isBusinessDay(d,country){
+  return d.getDay()!==0&&d.getDay()!==6&&!HOLIDAYS[country].includes(ymdLocal(d).slice(5));
+}
+/* O próprio dia, se for útil; senão o dia útil seguinte. */
+function nextBusinessDay(d,country){
+  const out=new Date(d);
+  while(!isBusinessDay(out,country)) out.setDate(out.getDate()+1);
+  return out;
+}
+
 /* Primeira sexta-feira de um mês */
 function firstFriday(year,month){
   const d=new Date(year,month,1);
@@ -62,7 +78,7 @@ function buildCalendarEvents(){
   const windowStart=new Date(today); windowStart.setMonth(windowStart.getMonth()-2);
   const windowEnd  =new Date(today); windowEnd.setMonth(windowEnd.getMonth()+6);
 
-  function addEv(dateStr,title,country,imp,time="—"){
+  function addEv(dateStr,title,country,imp,time="—",estimated=false){
     const d=new Date(dateStr+"T12:00:00");
     if(d<windowStart||d>windowEnd) return;
     events.push({
@@ -73,7 +89,12 @@ function buildCalendarEvents(){
       imp,
       past:dateStr<todayStr,
       _iso:dateStr,
+      estimated,
     });
+  }
+  /* Data calculada por regra: passa para um dia útil e fica marcada como prevista. */
+  function addEstimate(date,title,country,imp,time){
+    addEv(ymdLocal(nextBusinessDay(date,country)),title,country,imp,time,true);
   }
 
   /* ── FOMC ── */
@@ -89,62 +110,44 @@ function buildCalendarEvents(){
   /* ── NFP (1.ª sexta-feira) + CPI EUA (~12 dias depois) ── */
   for(let y=today.getFullYear()-1;y<=today.getFullYear()+1;y++){
     for(let m=0;m<12;m++){
-      /* NFP: 1.ª sexta-feira = dados do mês anterior */
+      /* NFP: 1.ª sexta-feira = dados do mês anterior; se for feriado, a sexta seguinte */
       const nfp=firstFriday(y,m);
-      const nfpStr=ymdLocal(nfp);
+      if(!isBusinessDay(nfp,"🇺🇸")) nfp.setDate(nfp.getDate()+7);
       const refMonth=new Date(y,m-1,1).toLocaleDateString("pt-PT",{month:"long"});
-      addEv(nfpStr,`NFP EUA (emprego ${refMonth})`,"🇺🇸","h","13:30");
+      addEstimate(nfp,`NFP EUA (emprego ${refMonth})`,"🇺🇸","h","13:30");
 
       /* CPI EUA: ~dia 12 do mês seguinte ao de referência */
-      const cpiDate=new Date(y,m,12);
-      addEv(ymdLocal(cpiDate),`IPC EUA (${refMonth})`,"🇺🇸","h","13:30");
+      addEstimate(new Date(y,m,12),`IPC EUA (${refMonth})`,"🇺🇸","h","13:30");
 
       /* CPI PT/INE: ~dia 9 */
-      const ineDate=new Date(y,m,9);
-      addEv(ymdLocal(ineDate),`IPC Portugal (${refMonth}) · INE`,"🇵🇹","m","11:00");
+      addEstimate(new Date(y,m,9),`IPC Portugal (${refMonth}) · INE`,"🇵🇹","m","11:00");
 
       /* PMI Flash ZE: ~dia 23 */
-      const pmiDate=new Date(y,m,23);
       const pmiMonth=new Date(y,m,1).toLocaleDateString("pt-PT",{month:"long"});
-      addEv(ymdLocal(pmiDate),`PMI Flash Zona Euro (${pmiMonth})`,"🇪🇺","m","09:00");
+      addEstimate(new Date(y,m,23),`PMI Flash Zona Euro (${pmiMonth})`,"🇪🇺","m","09:00");
 
       /* Vendas a retalho EUA: ~dia 16 */
-      const retDate=new Date(y,m,16);
-      addEv(ymdLocal(retDate),`Vendas a retalho EUA (${refMonth})`,"🇺🇸","m","13:30");
+      addEstimate(new Date(y,m,16),`Vendas a retalho EUA (${refMonth})`,"🇺🇸","m","13:30");
 
       /* PIB EUA: última semana do 1.º mês de cada trimestre (Jan, Abr, Jul, Out) */
       if([0,3,6,9].includes(m)){
         const quarter=["Q4","Q1","Q2","Q3"][m/3|0];
         const prevYear=m===0?y-1:y;
-        const qDate=new Date(y,m,29);
-        addEv(ymdLocal(qDate),`PIB EUA ${quarter} ${prevYear} · 1.ª leitura`,"🇺🇸","h","13:30");
+        addEstimate(new Date(y,m,29),`PIB EUA ${quarter} ${prevYear} · 1.ª leitura`,"🇺🇸","h","13:30");
       }
 
-      /* PIB Portugal: INE publica ~55 dias após fim do trimestre */
-      if([2,5,8,11].includes(m)){
-        const quarter=["Q1","Q2","Q3","Q4"][[2,5,8,11].indexOf(m)];
-        const gdpDate=new Date(y,m,28);
-        addEv(ymdLocal(gdpDate),`PIB Portugal ${quarter} ${y} · INE`,"🇵🇹","m","11:00");
+      /* PIB Portugal: INE publica ~55 dias após o fim do trimestre (Fev, Mai, Ago, Nov) */
+      if([1,4,7,10].includes(m)){
+        const quarter=["Q4","Q1","Q2","Q3"][(m-1)/3];
+        const quarterYear=m===1?y-1:y;
+        addEstimate(new Date(y,m,28),`PIB Portugal ${quarter} ${quarterYear} · INE`,"🇵🇹","m","11:00");
       }
 
-      /* Eurostat IPC ZE flash: último dia do mês */
-      const ipcZeDate=new Date(y,m+1,0); /* último dia do mês m */
+      /* Eurostat IPC ZE flash: último dia do mês; o de dezembro sai no início de janeiro (~dia 6) */
       const ipcZeMonth=new Date(y,m,1).toLocaleDateString("pt-PT",{month:"long"});
-      addEv(ymdLocal(ipcZeDate),`IPC Zona Euro ${ipcZeMonth} · flash`,"🇪🇺","h","11:00");
+      addEstimate(m===11?new Date(y+1,0,6):new Date(y,m+1,0),`IPC Zona Euro ${ipcZeMonth} · flash`,"🇪🇺","h","11:00");
     }
   }
-
-  /* Eventos pontuais conhecidos com resultado já disponível */
-  const KNOWN=[
-    {dt:"2026-03-06",title:"BCE · Decisão taxas (resultado: −25bp → 2.50%)",country:"🇪🇺",imp:"h",time:"13:45"},
-    {dt:"2026-03-07",title:"NFP EUA fevereiro (resultado: +151k)",country:"🇺🇸",imp:"h",time:"13:30"},
-  ];
-  KNOWN.forEach(k=>{
-    /* Substituir evento gerado se existir na mesma data */
-    const exists=events.findIndex(e=>e._iso===k.dt&&e.country===k.country&&e.imp===k.imp);
-    const ev={title:k.title,date:fmtDate(new Date(k.dt+"T12:00:00")),time:k.time+" Lisboa",country:k.country,imp:k.imp,past:k.dt<todayStr,_iso:k.dt};
-    if(exists>=0) events[exists]=ev; else events.push(ev);
-  });
 
   /* Ordenar por data ISO */
   events.sort((a,b)=>a._iso>b._iso?1:a._iso<b._iso?-1:0);
@@ -177,7 +180,7 @@ function renderCalendar(){
   const banner=`<div style="background:color-mix(in srgb, var(--c-blue) 7%, transparent);border:1px solid color-mix(in srgb, var(--c-blue) 19%, transparent);border-radius:6px;
     padding:5px 10px;margin-bottom:8px;font-size:.74rem;color:var(--blue);
     display:flex;align-items:center;justify-content:space-between">
-    <span>📅 Calendário automático · Fed · BCE · INE · BLS · Eurostat · ${upd}</span>
+    <span>📅 Fed e BCE: datas oficiais · restantes: previstas · ${upd}</span>
   </div>`;
 
   if(!items.length){
@@ -190,15 +193,17 @@ function renderCalendar(){
   /* Concluídos: os mais recentes primeiro. Lista curta (CAL_VISIBLE) e o resto num bloco recolhível com scroll. */
   const ordered=CAL_TAB==="past"?items.slice().reverse():items;
   const row=e=>{
-    const dotCol=CAL_TAB==="past"?"var(--green)":e.imp==="h"?"var(--red)":e.imp==="m"?"var(--accent)":"var(--green)";
+    const dotCol=CAL_TAB==="past"?(e.estimated?"var(--t3)":"var(--green)"):e.imp==="h"?"var(--red)":e.imp==="m"?"var(--accent)":"var(--green)";
     return`<div class="ev">
       <div class="ev-dot" style="background:${dotCol}"></div>
       <div class="ev-body">
         <div class="ev-title">${e.country} ${e.title}</div>
         <div class="ev-meta">
-          <span>${e.date} · ${e.time}</span>
+          <span>${e.date} · ${e.time}${e.estimated&&CAL_TAB!=="past"?" · previsto":""}</span>
           ${CAL_TAB==="past"
-            ?`<span style="font-size:.74rem;color:var(--green);font-weight:600">✓ concluído</span>`
+            ?(e.estimated
+              ?`<span style="font-size:.74rem;color:var(--t3)">data prevista</span>`
+              :`<span style="font-size:.74rem;color:var(--green);font-weight:600">✓ concluído</span>`)
             :`<span class="ev-imp imp-${e.imp}">${e.imp==="h"?"Alto":e.imp==="m"?"Médio":"Baixo"}</span>`}
         </div>
       </div>
@@ -216,7 +221,7 @@ function renderCalendar(){
 
 function openCalendarSettings(){
   /* Nada a configurar — calendário é automático */
-  window.showNotice("Calendário económico", "É gerado automaticamente a partir das datas oficiais do Fed, do BCE e do INE; não há nada a configurar.", "info");
+  window.showNotice("Calendário económico", "As datas da Fed e do BCE são oficiais; as restantes são previstas por regra. Não há nada a configurar.", "info");
 }
 
   window.switchCal = switchCal;

@@ -2157,3 +2157,44 @@ test("recession fallback keeps the sign of the official US Treasury curve", asyn
   assert.deepEqual(rows.at(-1), ["2026-12-29", 0.22]);
   assert.ok(rows.filter(([date]) => date >= "2025-01-01").every(([, value]) => value > 0));
 });
+
+test("economic calendar marks rule-based dates as expected and keeps them on business days", async () => {
+  const source = await readFile("src/widgets/economic-calendar.js", "utf8");
+  const context = createBrowserContext("2026-12-30T12:00:00Z");
+  vm.runInContext(source.replace("window.switchCal = switchCal;", "window.switchCal = switchCal; window.__events = buildCalendarEvents;"), context);
+  const events = JSON.parse(JSON.stringify(context.__events()));
+  const official = events.filter(e => !e.estimated);
+  const estimated = events.filter(e => e.estimated);
+  const date = text => estimated.find(e => e.title.startsWith(text))?._iso;
+
+  assert.ok(official.length > 0 && official.every(e => /^(FOMC|BCE) /.test(e.title)));
+  assert.ok(estimated.length > 0 && estimated.every(e => !/^(FOMC|BCE) /.test(e.title)));
+  assert.ok(estimated.every(e => ![0, 6].includes(new Date(`${e._iso}T12:00:00Z`).getUTCDay())));
+  assert.ok(!events.some(e => /resultado/.test(e.title)));
+  // 1-1-2027 é feriado nos EUA: passa à sexta seguinte.
+  assert.equal(date("NFP EUA (emprego dezembro)"), "2027-01-08");
+  // 9-1-2027 é sábado.
+  assert.equal(date("IPC Portugal (dezembro)"), "2027-01-11");
+  // O de dezembro sai no início de janeiro (Eurostat: 6-1-2027).
+  assert.equal(date("IPC Zona Euro dezembro"), "2027-01-06");
+  // 31-1-2027 é domingo.
+  assert.equal(date("IPC Zona Euro janeiro"), "2027-02-01");
+  assert.equal(date("PIB Portugal Q4 2026"), "2027-03-01");
+  assert.equal(date("PIB Portugal Q1 2027"), "2027-05-28");
+});
+
+test("economic calendar shows which dates are only expected", async () => {
+  const source = await readFile("src/widgets/economic-calendar.js", "utf8");
+  const context = createBrowserContext("2026-12-30T12:00:00Z");
+  const body = { innerHTML: "" };
+  context.document = { getElementById: () => body, querySelectorAll: () => [] };
+  context.$ = () => body;
+  vm.runInContext(source, context);
+  await context.loadAndRenderCalendar();
+  assert.match(body.innerHTML, /Fed e BCE: datas oficiais · restantes: previstas/);
+  assert.match(body.innerHTML, /IPC Portugal[\s\S]*?· previsto</);
+  assert.doesNotMatch(body.innerHTML.match(/BCE · Decisão taxas[\s\S]*?ev-imp/)[0], /previsto/);
+  context.switchCal("past", { classList: { add() {} } });
+  assert.match(body.innerHTML, /data prevista/);
+  assert.match(body.innerHTML, /✓ concluído/);
+});
