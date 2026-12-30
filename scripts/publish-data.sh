@@ -3,6 +3,7 @@
 # A recolha pode demorar e a main avançar entretanto: se o push for recusado, o commit é
 # reposto em cima da main nova. Em caso de conflito, recolhe os dados outra vez.
 # Faz "reset --hard": só corre na cópia própria do atualizador (DASH_PUBLISH_DIR).
+# Com --if-own-clone, fora dessa cópia não faz nada (usado pelo update-data.mjs antes de repetir).
 set -uo pipefail
 
 OWN_DIR="${DASH_PUBLISH_DIR:-${HOME}/.local/share/dash-dams-repo}"
@@ -25,9 +26,12 @@ commit_data() {
   g commit --quiet -m "Atualizar dados do painel (data/)" || fail "git commit"
 }
 
+# Commits de uma publicação anterior que não chegaram a seguir.
+unpushed() { [ -n "$(git rev-list origin/main..HEAD 2>/dev/null)" ]; }
+
 # 0: publicado (ou já publicado); 2: conflito; 1: push ou fetch falharam 3 vezes.
 push_data() {
-  local attempt
+  local attempt base
   for attempt in 1 2 3; do
     if git push --quiet origin HEAD:main; then
       echo "Publicado."
@@ -35,8 +39,9 @@ push_data() {
     fi
     [ "$attempt" -lt 3 ] || return 1
     sleep "$WAIT"
+    base="$(git rev-parse origin/main)"
     git fetch --quiet --depth 1 origin main || continue
-    if ! g rebase --quiet --onto origin/main HEAD~1; then
+    if ! g rebase --quiet --onto origin/main "$base"; then
       git rebase --abort
       return 2
     fi
@@ -50,11 +55,14 @@ push_data() {
 
 main() {
   local top status
-  top="$(git rev-parse --show-toplevel 2>/dev/null)" || fail "não é um repositório Git"
-  [ "$(realpath "$top")" = "$(realpath -m "$OWN_DIR")" ] || fail "só corre em $OWN_DIR (está em $top)"
+  top="$(git rev-parse --show-toplevel 2>/dev/null)"
+  if [ -z "$top" ] || [ "$(realpath "$top")" != "$(realpath -m "$OWN_DIR")" ]; then
+    [ "${1:-}" != "--if-own-clone" ] || return 0
+    fail "só corre em $OWN_DIR (está em ${top:-pasta sem Git})"
+  fi
   cd "$top" || fail "cd $top"
 
-  commit_data || return 0
+  commit_data || unpushed || return 0
   push_data
   status=$?
   if [ "$status" -eq 2 ]; then

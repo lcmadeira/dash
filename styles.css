@@ -3981,3 +3981,12 @@ html[data-theme="light"]{--map-sea:#D9E5F2;--map-land:#FFFFFF;--map-coast:#A9B9C
 .map-canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .map-badge{position:absolute;top:6px;right:6px;background:var(--card);border:1px solid var(--b2);border-radius:4px;padding:2px 7px;font-size:.74rem}
 .map-tip{position:absolute;z-index:10;max-width:220px;padding:6px 9px;border-radius:6px;background:var(--card);border:1px solid var(--b2);color:var(--text);font-size:.74rem;line-height:1.5;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+/* Indicadores do card de voos: 7 numa linha; 4 + 3 quando o card é estreito. */
+.air-kpis{container-type:inline-size;margin-bottom:10px}
+.air-kpis-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+@container (max-width:420px){.air-kpis-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Lista de voos com os países ao lado; por baixo quando o card é estreito. */
+#air-body{container-type:inline-size}
+.air-cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+@container (max-width:380px){.air-cols{grid-template-columns:minmax(0,1fr)}}

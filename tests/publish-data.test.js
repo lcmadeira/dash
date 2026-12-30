@@ -39,7 +39,7 @@ function setup(t) {
   write(other, "scripts/update-data.mjs", 'import { writeFileSync } from "node:fs";\nwriteFileSync("data/a.json", "recolhido de novo\\n");\n');
   commit(other, "data/a.json", "inicial\n");
   git(root, "clone", "--quiet", "--depth", "1", `file://${origin}`, updater);
-  const publish = (cwd = updater) => spawnSync("bash", [SCRIPT], { cwd, env: { ...ENV, DASH_PUBLISH_DIR: updater }, encoding: "utf8" });
+  const publish = (cwd = updater, ...args) => spawnSync("bash", [SCRIPT, ...args], { cwd, env: { ...ENV, DASH_PUBLISH_DIR: updater }, encoding: "utf8" });
   const published = path => git(origin, "show", `main:${path}`);
   const count = () => Number(git(origin, "rev-list", "--count", "main"));
   return { root, origin, other, updater, publish, published, count };
@@ -111,4 +111,53 @@ test("refuses to run outside the updater's own clone", t => {
   assert.match(out.stdout, /só corre em/);
   assert.equal(readFileSync(join(r.other, "data/a.json"), "utf8"), "trabalho por guardar\n");
   assert.equal(r.count(), 1);
+});
+
+test("with --if-own-clone does nothing, silently, outside the updater's clone", t => {
+  const r = setup(t);
+  write(r.other, "data/a.json", "trabalho por guardar\n");
+  const out = r.publish(r.other, "--if-own-clone");
+  assert.equal(out.status, 0);
+  assert.equal(out.stdout, "");
+  assert.equal(r.count(), 1);
+});
+
+test("publishes twice in the same run, on top of what others pushed", t => {
+  const r = setup(t);
+  write(r.updater, "data/a.json", "primeira\n");
+  assert.equal(r.publish(r.updater, "--if-own-clone").status, 0);
+  git(r.other, "pull", "--quiet", "origin", "main");
+  commit(r.other, "data/c.json", "de outro\n");
+  write(r.updater, "data/b.json", "segunda\n");
+  const out = r.publish();
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+  assert.equal(r.published("data/a.json"), "primeira");
+  assert.equal(r.published("data/b.json"), "segunda");
+  assert.equal(r.published("data/c.json"), "de outro");
+});
+
+test("sends a commit left behind by a failed earlier publication, together with the new one", t => {
+  const r = setup(t);
+  const hook = join(r.origin, "hooks", "pre-receive");
+  writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+  chmodSync(hook, 0o755);
+  write(r.updater, "data/a.json", "primeira\n");
+  assert.equal(r.publish().status, 1);
+  rmSync(hook);
+  assert.match(r.publish().stdout, /Publicado/, "sem alterações novas, envia o que ficou");
+  assert.equal(r.published("data/a.json"), "primeira");
+
+  writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+  chmodSync(hook, 0o755);
+  write(r.updater, "data/b.json", "segunda\n");
+  assert.equal(r.publish().status, 1);
+  rmSync(hook);
+  git(r.other, "pull", "--quiet", "origin", "main");
+  commit(r.other, "data/c.json", "de outro\n");
+  write(r.updater, "data/d.json", "terceira\n");
+  const out = r.publish();
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+  for (const [path, value] of [["data/b.json", "segunda"], ["data/c.json", "de outro"], ["data/d.json", "terceira"]]) {
+    assert.equal(r.published(path), value);
+  }
 });

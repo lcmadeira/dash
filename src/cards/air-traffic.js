@@ -110,7 +110,7 @@ async function loadAir(force=false){
 
     el.innerHTML=`
     <!-- KPIs compactos numa linha -->
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px">
+    <div class="air-kpis"><div class="air-kpis-grid">
       <div style="background:var(--b2);border-radius:7px;padding:6px 4px;text-align:center">
         <div style="font-size:1.3rem;font-weight:800;color:var(--text);line-height:1">${window.nfr(flying.length)}</div>
         <div style="font-size:.74rem;color:var(--t3)">Em voo</div>
@@ -139,7 +139,7 @@ async function loadAir(force=false){
         <div style="font-size:1.3rem;font-weight:800;color:var(--text);line-height:1">${maxVel||"—"}</div>
         <div style="font-size:.74rem;color:var(--t3)">km/h máx</div>
       </div>
-    </div>
+    </div></div>
 
     <!-- MAPA -->
     <div class="map-box" style="margin-bottom:10px">
@@ -161,7 +161,7 @@ async function loadAir(force=false){
     </div>
 
     <!-- Lista voos + top países lado a lado -->
-    <div style="display:grid;grid-template-columns:1fr auto;gap:12px">
+    <div class="air-cols">
       <!-- Lista de voos -->
       <div>
         <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:4px">
