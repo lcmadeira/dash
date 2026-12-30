@@ -17,7 +17,7 @@
    - BCE:  8 reuniões/ano · publicadas no site BCE
    - NFP:  1.ª sexta-feira de cada mês
    - CPI EUA: ~12 dias após fim do mês de referência
-   - CPI PT / INE: ~10 do mês seguinte
+   - CPI e PIB PT: calendário do INE; depois dele, por regra
    ─────────────────────────────────────────────────────────── */
 
 /* Datas fixas Fed/BCE 2025-2027 (publicadas antecipadamente).
@@ -53,6 +53,27 @@ function nextBusinessDay(d,country){
   const out=new Date(d);
   while(!isBusinessDay(out,country)) out.setDate(out.getDate()+1);
   return out;
+}
+
+/* O último dia útil do mês. */
+function lastBusinessDay(year,month,country){
+  const out=new Date(year,month+1,0);
+  while(!isBusinessDay(out,country)) out.setDate(out.getDate()-1);
+  return out;
+}
+
+/* Calendário de difusão do INE, lido a 30-12-2026 (ine.pt, "Calendars"); vai até março de 2027.
+   ipcR/ipc: inflação, estimativa rápida e definitivo (mês AAAA-MM); pibR/pib: PIB (trimestre). */
+const INE_2027=[
+  ["2027-01-13","ipc","2026-12"],["2027-02-10","ipc","2027-01"],["2027-03-10","ipc","2027-02"],
+  ["2027-01-29","ipcR","2027-01"],["2027-02-26","ipcR","2027-02"],["2027-03-31","ipcR","2027-03"],
+  ["2027-01-29","pibR","2026-Q4"],["2027-02-26","pib","2026-Q4"],
+];
+function ineTitle(kind,ref){
+  const [y,part]=ref.split("-");
+  const flash=kind.endsWith("R")?" · estimativa rápida":"";
+  if(kind.startsWith("pib")) return `PIB Portugal ${part} ${y}${flash} · INE`;
+  return `IPC Portugal (${new Date(y,part-1,1).toLocaleDateString("pt-PT",{month:"long"})})${flash} · INE`;
 }
 
 /* Primeira sexta-feira de um mês */
@@ -107,6 +128,15 @@ function buildCalendarEvents(){
     addEv(dt,"BCE · Decisão taxas ★","🇪🇺","h","13:45");
   });
 
+  /* ── INE (datas oficiais) ── */
+  INE_2027.forEach(([dt,kind,ref])=>addEv(dt,ineTitle(kind,ref),"🇵🇹","m","11:00"));
+  const official=new Set(INE_2027.map(([,kind,ref])=>`${kind}:${ref}`));
+  /* Data do INE por regra, só quando o calendário oficial não a cobre. */
+  function addIneEstimate(date,kind,ref){
+    if(!official.has(`${kind}:${ref}`)) addEstimate(date,ineTitle(kind,ref),"🇵🇹","m","11:00");
+  }
+  const ym=d=>ymdLocal(d).slice(0,7);
+
   /* ── NFP (1.ª sexta-feira) + CPI EUA (~12 dias depois) ── */
   for(let y=today.getFullYear()-1;y<=today.getFullYear()+1;y++){
     for(let m=0;m<12;m++){
@@ -119,8 +149,13 @@ function buildCalendarEvents(){
       /* CPI EUA: ~dia 12 do mês seguinte ao de referência */
       addEstimate(new Date(y,m,12),`IPC EUA (${refMonth})`,"🇺🇸","h","13:30");
 
-      /* CPI PT/INE: ~dia 9 */
-      addEstimate(new Date(y,m,9),`IPC Portugal (${refMonth}) · INE`,"🇵🇹","m","11:00");
+      /* IPC PT definitivo: ~dia 11 do mês seguinte */
+      addIneEstimate(new Date(y,m,11),"ipc",ym(new Date(y,m-1,1)));
+
+      /* IPC PT estimativa rápida: último dia útil do mês. Antes do calendário oficial não se estima:
+         o de dezembro de 2026 não consta dele. */
+      const flashRef=ym(new Date(y,m,1));
+      if(flashRef>"2027-03") addIneEstimate(lastBusinessDay(y,m,"🇵🇹"),"ipcR",flashRef);
 
       /* PMI Flash ZE: ~dia 23 */
       const pmiMonth=new Date(y,m,1).toLocaleDateString("pt-PT",{month:"long"});
@@ -136,11 +171,12 @@ function buildCalendarEvents(){
         addEstimate(new Date(y,m,29),`PIB EUA ${quarter} ${prevYear} · 1.ª leitura`,"🇺🇸","h","13:30");
       }
 
-      /* PIB Portugal: INE publica ~55 dias após o fim do trimestre (Fev, Mai, Ago, Nov) */
-      if([1,4,7,10].includes(m)){
-        const quarter=["Q4","Q1","Q2","Q3"][(m-1)/3];
-        const quarterYear=m===1?y-1:y;
-        addEstimate(new Date(y,m,28),`PIB Portugal ${quarter} ${quarterYear} · INE`,"🇵🇹","m","11:00");
+      /* PIB Portugal: estimativa rápida no fim do mês seguinte ao trimestre (Jan, Abr, Jul, Out);
+         contas trimestrais no fim do segundo (Fev, Mai, Ago, Nov) */
+      if(m%3!==2){
+        const isFlash=m%3===0;
+        const q=new Date(y,m-(isFlash?1:2),1); /* último mês do trimestre */
+        addIneEstimate(lastBusinessDay(y,m,"🇵🇹"),isFlash?"pibR":"pib",`${q.getFullYear()}-Q${Math.floor(q.getMonth()/3)+1}`);
       }
 
       /* Eurostat IPC ZE flash: último dia do mês; o de dezembro sai no início de janeiro (~dia 6) */
@@ -180,7 +216,7 @@ function renderCalendar(){
   const banner=`<div style="background:color-mix(in srgb, var(--c-blue) 7%, transparent);border:1px solid color-mix(in srgb, var(--c-blue) 19%, transparent);border-radius:6px;
     padding:5px 10px;margin-bottom:8px;font-size:.74rem;color:var(--blue);
     display:flex;align-items:center;justify-content:space-between">
-    <span>📅 Fed e BCE: datas oficiais · restantes: previstas · ${upd}</span>
+    <span>📅 Fed, BCE e INE (até mar 2027): datas oficiais · restantes: previstas · ${upd}</span>
   </div>`;
 
   if(!items.length){
@@ -221,7 +257,7 @@ function renderCalendar(){
 
 function openCalendarSettings(){
   /* Nada a configurar — calendário é automático */
-  window.showNotice("Calendário económico", "As datas da Fed e do BCE são oficiais; as restantes são previstas por regra. Não há nada a configurar.", "info");
+  window.showNotice("Calendário económico", "As datas da Fed, do BCE e do INE (até março de 2027) são oficiais; as restantes são previstas por regra. Não há nada a configurar.", "info");
 }
 
   window.switchCal = switchCal;
