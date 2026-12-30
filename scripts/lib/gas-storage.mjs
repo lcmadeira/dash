@@ -5,6 +5,59 @@
 
 export const COUNTRIES = ["DE", "IT", "FR", "NL", "ES", "AT", "PL"];
 
+const MAX_RETRY_AFTER_MS = 60000;
+
+/** Motivo da falha e se vale a pena repetir (timeout ou rede). */
+function describeFailure(error) {
+  if (error?.name === "TimeoutError") return { reason: "timeout", transient: true };
+  const code = error?.cause?.code;
+  if (code) return { reason: `rede (${code})`, transient: true };
+  return { reason: error?.message ?? String(error), transient: false };
+}
+
+/**
+ * Cliente da AGSI: repete HTTP 429/5xx, timeouts e falhas de rede, com espera crescente.
+ * A chave segue só no cabeçalho e nunca aparece nas mensagens.
+ * @returns {(query: string) => Promise<*>}
+ */
+export function agsiClient(key, {
+  fetchImpl = fetch, timeoutMs = 20000, delaysMs = [5000, 15000, 30000], retryBudgetMs = 180000,
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now, log = console.warn,
+} = {}) {
+  const startedAt = now();
+
+  const once = async query => {
+    try {
+      const res = await fetchImpl(`https://agsi.gie.eu/api?${query}`, { headers: { "x-key": key }, signal: AbortSignal.timeout(timeoutMs) });
+      if (!res.ok) {
+        return {
+          reason: `HTTP ${res.status}`,
+          transient: res.status === 429 || res.status >= 500,
+          retryAfterMs: Math.min((Number(res.headers.get("retry-after")) || 0) * 1000, MAX_RETRY_AFTER_MS),
+        };
+      }
+      const body = await res.json();
+      return body?.error ? { reason: String(body.error), transient: false } : { body };
+    } catch (error) {
+      return describeFailure(error);
+    }
+  };
+
+  return async query => {
+    for (let attempt = 0; ; attempt++) {
+      const result = await once(query);
+      if ("body" in result) return result.body;
+      const message = `AGSI ${query}: ${result.reason}`.replaceAll(key, "***");
+      const delay = Math.max(delaysMs[attempt] ?? 0, result.retryAfterMs ?? 0);
+      if (!result.transient || attempt >= delaysMs.length || now() - startedAt + delay > retryBudgetMs) {
+        throw new Error(`${message} (tentativas: ${attempt + 1})`);
+      }
+      log(`${message}; nova tentativa em ${delay / 1000} s.`);
+      await sleep(delay);
+    }
+  };
+}
+
 /** A entrada mais recente com percentagem válida; {date, full} ou null. */
 export function latestEntry(response) {
   const rows = Array.isArray(response?.data) ? response.data : [];
