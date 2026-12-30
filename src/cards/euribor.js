@@ -350,10 +350,11 @@ function renderEuribor(){
       </div>
       ${showExpectations?`<div style="text-align:right;min-width:60px">
         <div style="font-size:.74rem;font-weight:700;color:${expColor}">${window.nfr(bce.expectativa)}</div>
-        <div style="font-size:.74rem;color:var(--t3)">consenso</div>
+        <div style="font-size:.74rem;color:var(--amber)">\u26a0 n\u00e3o confirmado</div>
       </div>`:""}
     </div>
-    ${showExpectations?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px">
+    ${showExpectations?`<div style="font-size:.74rem;color:var(--amber);margin-top:6px">\u26a0 Probabilidades sem fonte confirmada; o mercado muda todos os dias.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px">
       ${[
         {label:"Corte \u221225bp",prob:bce.probCorte,col:"var(--c-green)"},
         {label:"Pausa",           prob:bce.probPausa, col:"var(--c-amber)"},
@@ -374,11 +375,10 @@ function renderEuribor(){
       \uD83C\uDFE0 Spread banc\u00e1rio PT \u00b7 cr\u00e9dito habita\u00e7\u00e3o vari\u00e1vel
       <span class="help-tip" title="Spread bancário: margem fixa do banco somada à Euribor para calcular a TAN do crédito.">?</span>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:5px">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:5px">
       ${[
-        {label:"Spread m\u00edn.",   val:sp.min,    col:"var(--c-green)"},
-        {label:"Spread t\u00edpico", val:sp.tipico, col:"var(--c-amber)"},
-        {label:"Spread m\u00e1x.",   val:sp.max,    col:"var(--c-red)"},
+        {label:`M\u00e9dio ${sp.ano}`,     val:sp.medio,    col:"var(--c-amber)"},
+        {label:`M\u00e9dio ${sp.ano-1}`,   val:sp.anterior, col:"var(--t2)"},
       ].map(s=>`<div style="text-align:center">
         <div style="font-size:.74rem;font-weight:700;color:${s.col}">${window.nf(s.val, 2)}%</div>
         <div style="font-size:.74rem;color:var(--t3)">${s.label}</div>
@@ -387,21 +387,21 @@ function renderEuribor(){
     ${BDP_RATES?.housing?`<div style="display:flex;justify-content:space-between;gap:8px;font-size:.74rem;color:var(--t2);margin-bottom:5px;padding:4px 0;border-top:1px solid var(--b);border-bottom:1px solid var(--b)">
       <span>Taxa m\u00e9dia dos novos cr\u00e9ditos \u00e0 habita\u00e7\u00e3o (BdP, ${fmtRefDate(BDP_RATES.housing.refDate,{month:"short",year:"numeric"})})</span>
       <b style="color:var(--text)">${window.nf(BDP_RATES.housing.value, 2)}%</b></div>`:""}
-    <div style="font-size:.74rem;color:var(--t3);margin-bottom:3px">TAN efectiva estimada (Euribor + spread t\u00edpico ${window.nf(sp.tipico, 2)}%):</div>
+    <div style="font-size:.74rem;color:var(--t3);margin-bottom:3px">TAN efectiva estimada (Euribor + spread m\u00e9dio ${window.nf(sp.medio, 2)}%):</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">
       ${d.rates.filter(r=>r.hipot).map(r=>`
         <div style="background:var(--surface);border-radius:5px;padding:4px 6px;text-align:center;
              border:1px solid color-mix(in srgb, ${r.color} 20%, transparent)">
           <div style="font-size:.74rem;color:var(--t3)">Euribor ${window.nfr(r.termFull)}</div>
           <div style="font-size:.75rem;font-weight:700;color:${r.color}">
-            ${window.nf(r.val+sp.tipico, 3)}%</div>
+            ${window.nf(r.val+sp.medio, 3)}%</div>
           <div style="font-size:.74rem;color:var(--t3)">${r.stale?"TAN ref. antiga":"TAN est."}</div>
         </div>`).join("")}
     </div>
     <div style="font-size:.74rem;color:var(--t3);margin-top:4px">
       ${d._source==="bce_live"
-        ?`Fonte: BCE \u00b7 data-api.ecb.europa.eu \u00b7 ${d.updated} \u00b7 Spread: m\u00e9dia de mercado PT.`
-        :`Fonte: BCE \u00b7 m\u00e9dias mensais \u00b7 ${d.updated} \u00b7 Spread: m\u00e9dia de mercado PT.`}
+        ?`Fonte: BCE \u00b7 data-api.ecb.europa.eu \u00b7 ${d.updated} \u00b7 Spread: Banco de Portugal, contratos de ${sp.ano}.`
+        :`Fonte: BCE \u00b7 m\u00e9dias mensais \u00b7 ${d.updated} \u00b7 Spread: Banco de Portugal, contratos de ${sp.ano}.`}
       N\u00e3o constitui proposta comercial.
     </div>
   </div>`;
@@ -478,7 +478,7 @@ function isValidEuriborData(data){
     return false;
   return [data.bce?.dep, data.bce?.refin, data.peak?.val,
     data.bceNext?.probCorte, data.bceNext?.probPausa, data.bceNext?.probSubida,
-    data.spreadBancario?.min, data.spreadBancario?.tipico, data.spreadBancario?.max]
+    data.spreadBancario?.medio, data.spreadBancario?.anterior, data.spreadBancario?.ano]
     .every(finite) && typeof data.peak.date === "string" &&
     typeof data.bceNext.date === "string" && typeof data.bceNext.expectativa === "string" &&
     typeof data.bceNext.nota === "string";

@@ -232,16 +232,17 @@ function loadTTF(force=false){
 
   /* Histórico TTF mensal — actualizar ~1x/mês manualmente
      (sem API pública com histórico gratuito) */
+  /* Média mensal dos fechos diários do TTF (contrato do mês seguinte, Yahoo TTF=F), meses fechados. */
   const TTF_HIST=[
-    ["Jan 24",26.8],["Fev 24",27.4],["Mar 24",24.9],["Abr 24",29.3],
-    ["Mai 24",34.1],["Jun 24",36.8],["Jul 24",38.2],["Ago 24",37.6],
-    ["Set 24",36.4],["Out 24",39.8],["Nov 24",45.2],["Dez 24",47.8],
-    ["Jan 25",50.2],["Fev 25",48.6],["Mar 25",41.3],["Abr 25",36.8],
-    ["Mai 25",34.2],["Jun 25",32.8],["Jul 25",35.4],["Ago 25",37.1],
-    ["Set 25",40.2],["Out 25",42.8],["Nov 25",44.6],["Dez 25",46.3],
-    ["Jan 26",47.8],["Fev 26",41.2],["Mar 26",38.5],["Abr 26",52.0],
-    ["Mai 26",45.0],["Jun 26",47.3],["Jul 26",45.1],["Ago 26",53.3],
-    ["Set 26",78.5],["Out 26",86.8],["Nov 26",87.5],
+    ["Jan 24",29.9],["Fev 24",25.9],["Mar 24",26.9],["Abr 24",29.0],
+    ["Mai 24",31.8],["Jun 24",34.4],["Jul 24",32.5],["Ago 24",38.3],
+    ["Set 24",36.1],["Out 24",40.4],["Nov 24",44.6],["Dez 24",45.2],
+    ["Jan 25",48.4],["Fev 25",50.4],["Mar 25",41.8],["Abr 25",35.2],
+    ["Mai 25",35.2],["Jun 25",36.4],["Jul 25",33.9],["Ago 25",32.7],
+    ["Set 25",32.3],["Out 25",31.9],["Nov 25",30.9],["Dez 25",27.6],
+    ["Jan 26",34.1],["Fev 26",32.5],["Mar 26",52.9],["Abr 26",45.0],
+    ["Mai 26",47.3],["Jun 26",45.1],["Jul 26",54.4],["Ago 26",62.1],
+    ["Set 26",75.4],["Out 26",86.8],["Nov 26",87.5],
   ];
 
   /* ── Fetch TTF via gateway próprio (Yahoo Finance TTF=F no servidor, com cópia de reserva) ── */
@@ -464,21 +465,9 @@ function renderGasPT(){
   if(!el) return;
   const mibgas = _mibgasData;
 
-  const GASPT_SPREAD_MENSAL=[
-    18.5, // Jan — pico Inverno
-    16.2, // Fev
-    14.8, // Mar
-    12.4, // Abr
-    10.1, // Mai
-     9.2, // Jun — mínimo Verão
-     9.0, // Jul
-     9.5, // Ago
-    10.8, // Set
-    13.2, // Out
-    15.6, // Nov
-    17.9, // Dez — pico Inverno
-  ];
-  const GASPT_MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  /* MIBGAS menos TTF, média dos dias comuns de out a dez de 2026 (data/mibgas.json e fechos do TTF).
+     Só serve para estimar o MIBGAS quando o ficheiro diário falha. */
+  const GASPT_SPREAD=-0.4;
 
   const GASPT_TREND_PREF_KEY = 'gaspt_trend_pref_v1';
   function getGasPTTrendPref() {
@@ -515,9 +504,7 @@ function renderGasPT(){
     const serieLabel = mibgas ? 'MIBGAS' : 'MIBGAS est.';
     try {
       const mib = mibgas ? mibgas.series.map(([date, value]) => ({ date, value })) : (await fetchTTFDailySeries(forceTrend)).map(p => {
-        const m = new Date(p.date + 'T00:00:00').getMonth();
-        const spread = GASPT_SPREAD_MENSAL[m] ?? 0;
-        return { date: p.date, timestamp: p.timestamp, value: Number(p.value) + spread };
+        return { date: p.date, timestamp: p.timestamp, value: Number(p.value) + GASPT_SPREAD };
       }).filter(x => Number.isFinite(x.value));
 
       const view = _lastN(mib, pref.days);
@@ -595,9 +582,7 @@ function renderGasPT(){
      ══════════════════════════════════════════════════════════════ */
 
   const G=window.GAS_TARIFAS || {};
-  const mes=new Date().getMonth();
-  const spreadActual=GASPT_SPREAD_MENSAL[mes];
-  const MESES=GASPT_MESES;
+  const spreadActual=GASPT_SPREAD;
 
   /* Reutilizar cache TTF (já carregado pelo card Gás Natural · TTF e MIBGAS) */
   const cachedTTF=lsGet("ttf_live_v1");
@@ -635,13 +620,13 @@ function renderGasPT(){
     ?`<span style="font-size:.74rem;color:var(--${mibLate?"amber":"green"});background:color-mix(in srgb, var(--c-${mibLate?"amber":"green"}) 8%, transparent);border-radius:3px;padding:1px 6px">${mibLate?"\u26a0":"\u25cf"} MIBGAS \u00b7 ${window.nfr(mibgasDay(mibgas.latest.date))}</span>`
     :isLive
     ?`<span style="font-size:.74rem;color:var(--green);background:color-mix(in srgb, var(--c-green) 8%, transparent);border-radius:3px;padding:1px 6px">\u25cf ${ttfSrc||"Yahoo"} live \u00b7 est.</span>`
-    :`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">\u26a0 ref. est\u00e1tica · Set 2026</span>`;
+    :`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 5px">\u26a0 ref. est\u00e1tica · ${window.nfr(G.refDate)}</span>`;
 
   const mibLabel=mibgas
     ?"PVB (Espanha), referência ibérica \u00b7 entrega no dia seguinte"
     :isLive
-    ?`MIBGAS est. (TTF+${window.nf(spreadActual, 1)}\u20ac/MWh spread ${MESES[mes]})`
-    :`MIBGAS ref. Set 2026`;
+    ?`MIBGAS est. (TTF \u2212${window.nf(Math.abs(spreadActual), 1)} \u20ac/MWh, média out–dez 2026)`
+    :`MIBGAS ref. ${G.refDate}`;
 
   const trendPref = getGasPTTrendPref();
   el.innerHTML=`
@@ -682,7 +667,7 @@ function renderGasPT(){
         <div style="font-size:.74rem;color:var(--t3);margin-bottom:3px">\u20ac/MWh</div>
       </div>
       <div style="font-size:.74rem;font-weight:700;color:${isLive?ttfCol:"var(--t3)"};margin-top:2px">
-        ${isLive ? `${ttfChg>=0?"\u25b2":"\u25bc"} ${window.nf(Math.abs(ttfChg), 1)}% vs fecho ant.` : "referência de Set 2026"}
+        ${isLive ? `${ttfChg>=0?"\u25b2":"\u25bc"} ${window.nf(Math.abs(ttfChg), 1)}% vs fecho ant.` : `referência de ${window.nfr(G.refDate)}`}
       </div>
       ${mibgas && !isLive ? "" : `<div style="font-size:.74rem;color:var(--amber);margin-top:1px">
         Spread MIBGAS\u2212TTF: ${window.nfr(spreadSign)}${window.nf(Math.abs(Number(spread)), 2)} \u20ac/MWh
@@ -692,7 +677,7 @@ function renderGasPT(){
   </div>
 
   ${!mibgas && !isLive?`<div style="font-size:.74rem;color:var(--amber);background:var(--b2);border-radius:7px;padding:8px 10px;margin-bottom:10px">
-    Referências MIBGAS e TTF de setembro de 2026; sem observações recentes disponíveis.
+    Referências MIBGAS e TTF de ${window.nfr(G.refDate)}; sem observações recentes disponíveis.
   </div>`:""}
 
   <div style="margin-top:10px;background:var(--surface);border:1px solid var(--b);border-radius:var(--rs);padding:8px 10px;margin-bottom:10px">
@@ -709,30 +694,8 @@ function renderGasPT(){
     </div>
   </div>
 
-  ${mibgas ? "" : `<div style="background:var(--b2);border-radius:8px;padding:8px 10px;margin-bottom:10px">
-    <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
-      \uD83D\uDCCA Spread sazonal de referência MIBGAS\u2212TTF
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
-      <div style="font-size:.82rem;font-weight:800;color:var(--amber)">${window.nf(spreadActual, 1)} \u20ac/MWh</div>
-      <div style="font-size:.74rem;color:var(--t3)">modelo ${window.nfr(MESES[mes])} · estimativa sazonal</div>
-    </div>
-    <div style="display:flex;gap:1px;height:10px;border-radius:4px;overflow:hidden;margin-bottom:3px">
-      ${GASPT_SPREAD_MENSAL.map((s,i)=>{
-        const col=s>15?"var(--c-red)":s>12?"var(--c-amber)":"var(--c-green)";
-        const isCur=i===mes;
-        return `<div style="flex:1;background:${col};opacity:${isCur?1:0.35};
-          ${isCur?"box-shadow:0 0 0 1px var(--strong);z-index:1;":""}"
-          title="${window.nfr(MESES[i])}: +${window.nfr(s)}\u20ac"></div>`;
-      }).join("")}
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:.74rem;color:var(--t3)">
-      ${GASPT_SPREAD_MENSAL.map((_,i)=>`<span>${window.nfr(MESES[i])}</span>`).join("")}
-    </div>
-    <div style="font-size:.74rem;color:var(--t3);margin-top:5px;line-height:1.4">
-      Spread inclui: terminais GNL Sines/Huelva/Bilbau + custo transporte ibérico.
-      Inverno: maior procura \u2192 spread alto. Verão: armazenamento alto \u2192 spread baixo.
-    </div>
+  ${mibgas ? "" : `<div style="background:var(--b2);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:.74rem;color:var(--amber);line-height:1.4">
+    \u26a0 Sem o preço diário do MIBGAS. A estimativa usa o TTF com o spread médio de out–dez 2026 (${window.nf(GASPT_SPREAD, 1)} €/MWh).
   </div>`}
 
   <!-- Tarifas ERSE (mercado regulado) -->

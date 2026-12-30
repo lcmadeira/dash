@@ -28,7 +28,7 @@ Todos os valores escritos no código. A primeira coluna é o nome em `scripts/li
 | `bce-taxas` | Taxas diretoras, próxima reunião, spread | `bce`, `bceNext`, `spreadBancario` em `src/config.js` | BCE, Banco de Portugal |
 | `conflicts` | Lista e intensidade dos conflitos | `index.html`, card de conflitos | ACLED, CFR, Crisis Group |
 | `press` | Posições nos índices | `src/cards/press.js` | RSF, EIU |
-| `gas-eu` | Série mensal do TTF, spreads e preços de reserva do gás | `TTF_HIST`, `GASPT_SPREAD_MENSAL` em `src/cards/gas-markets.js`; `MIBGAS_SPOT` em `src/config.js` | ICE/TTF, MIBGAS |
+| `gas-eu` | Série mensal do TTF, spreads e preços de reserva do gás | `TTF_HIST`, `GASPT_SPREAD` em `src/cards/gas-markets.js`; `mibgasSpot`, `ttfSpot` em `src/config.js` | ICE/TTF, MIBGAS |
 | `euribor` | Médias mensais de reserva | `src/config.js` | BCE |
 | `inf` | Inflação de reserva | `src/cards/inflation.js` | Eurostat |
 | `rec` | Diferencial 10A−2A de reserva | `REC_FALLBACK_DATA` em `src/cards/recession.js` | Tesouro dos EUA |
