@@ -69,7 +69,6 @@ export const PENDENTE = [
   "elec elec_v3 (sem limite de idade)",
   "airquality aq_v4_ (sem limite de idade)",
   "anpc anpc_active_v1 (sem limite de idade)",
-  "euribor bce-taxas (sem data de referência)",
   "fng fng_v4 (sem limite de idade)",
   "agri agri_v3 (sem limite de idade)",
   "div div_eurostat_v1 (sem limite de idade)",

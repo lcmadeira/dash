@@ -24,27 +24,27 @@ function loadPress(_force){
     {c:"🇨🇳",n:"China",     rank:178,score:13.85,trend:0,   status:"Muito grave"},
   ];
 
-  /* EIU Democracy Index 2024 (0-10), mantido como série histórica */
-  /* Fonte: eiu.com/democracy-index */
+  /* EIU Democracy Index 2025 (0-10) */
   const EIU=[
-    {c:"🇳🇴",n:"Noruega",   score:9.81,type:"Democracia plena"},
-    {c:"🇮🇸",n:"Islândia",  score:9.45,type:"Democracia plena"},
-    {c:"🇸🇪",n:"Suécia",    score:9.39,type:"Democracia plena"},
-    {c:"🇳🇿",n:"Nova Zelândia",score:9.37,type:"Democracia plena"},
-    {c:"🇩🇰",n:"Dinamarca", score:9.22,type:"Democracia plena"},
-    {c:"🇵🇹",n:"Portugal",  score:7.90,type:"Democracia plena"},
-    {c:"🇩🇪",n:"Alemanha",  score:8.80,type:"Democracia plena"},
-    {c:"🇺🇸",n:"EUA",       score:7.85,type:"Democracia com falhas"},
-    {c:"🇧🇷",n:"Brasil",    score:6.78,type:"Democracia com falhas"},
-    {c:"🇷🇺",n:"Rússia",    score:2.22,type:"Regime autoritário"},
-    {c:"🇨🇳",n:"China",     score:1.97,type:"Regime autoritário"},
+    {c:"🇳🇴",n:"Noruega",score:9.81,type:"Democracia plena"},
+    {c:"🇳🇿",n:"Nova Zelândia",score:9.62,type:"Democracia plena"},
+    {c:"🇩🇰",n:"Dinamarca",score:9.42,type:"Democracia plena"},
+    {c:"🇮🇸",n:"Islândia",score:9.38,type:"Democracia plena"},
+    {c:"🇸🇪",n:"Suécia",score:9.35,type:"Democracia plena"},
+    {c:"🇩🇪",n:"Alemanha",score:8.73,type:"Democracia plena"},
+    {c:"🇵🇹",n:"Portugal",score:8.28,type:"Democracia plena"},
+    {c:"🇺🇸",n:"EUA",score:7.65,type:"Democracia com falhas"},
+    {c:"🇧🇷",n:"Brasil",score:6.76,type:"Democracia com falhas"},
+    {c:"🇨🇳",n:"China",score:2.24,type:"Regime autoritário"},
+    {c:"🇷🇺",n:"Rússia",score:2.03,type:"Regime autoritário"},
   ];
 
-  /* Estatísticas globais RSF 2024 */
+  /* RSF 2026: países por categoria, contados pelas pontuações da tabela do RSF e pelos seus limiares
+     (boa >85, satisfatória 70-85, problemática 55-70, difícil 40-55, muito grave <40): 7, 36, 43, 52, 42. */
   const GLOBAL={
-    livre:31.4, satisfatorio:24.6, problematico:17.8, dificil:13.2, muitoGrave:13.0,
+    livre:3.9, satisfatorio:20.0, problematico:23.9, dificil:28.9, muitoGrave:23.3,
     total:180,
-    tendencia:"↓ Situação deteriorou-se em 60% dos países em 2024"
+    tendencia:"Situação difícil ou muito grave em 52,2% dos países"
   };
 
   /* Distribuição regional */
@@ -74,7 +74,7 @@ function loadPress(_force){
 
       <!-- Distribuição global -->
       <div style="margin-bottom:8px">
-        <div style="font-size:.74rem;color:var(--t3);margin-bottom:3px">Distribuição global RSF 2024 (${window.nfr(GLOBAL.total)} países)</div>
+        <div style="font-size:.74rem;color:var(--t3);margin-bottom:3px">Distribuição global RSF 2026 (${window.nfr(GLOBAL.total)} países)</div>
         <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px">
           ${Object.entries({Livre:GLOBAL.livre,"Satisf.":GLOBAL.satisfatorio,"Problem.":GLOBAL.problematico,"Difícil":GLOBAL.dificil,"M.Grave":GLOBAL.muitoGrave})
             .map(([k,v],i)=>{
@@ -115,7 +115,7 @@ function loadPress(_force){
     <div>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
         <div style="font-size:.74rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px">🗳️ Índice Democracia</div>
-        <div style="font-size:.74rem;color:var(--t3)">EIU 2024 · histórico</div>
+        <div style="font-size:.74rem;color:var(--t3)">EIU 2025</div>
       </div>
 
       <!-- Categorias EIU -->
@@ -148,13 +148,14 @@ function loadPress(_force){
       <!-- Score médio mundial -->
       <div style="background:var(--b2);border-radius:6px;padding:6px 8px;margin-top:8px;
            font-size:.74rem;color:var(--t2)">
-        <b style="color:var(--text)">Média mundial 2024: 5,17</b> /10 · mínimo histórico
-        <div style="font-size:.74rem;color:var(--t3);margin-top:1px">Apenas 7,8% da pop. mundial vive em democracia plena</div>
+        <b style="color:var(--text)">Média mundial 2025: 5,19</b> /10 (EIU)
+        <div style="font-size:.74rem;color:var(--t3);margin-top:1px">Apenas 6,6% da pop. mundial vive em democracia plena</div>
       </div>
 
       <!-- Score regiões -->
       <div style="margin-top:8px">
         <div style="font-size:.74rem;font-weight:600;color:var(--t2);margin-bottom:4px">Score por região RSF 2024:</div>
+        <div style="font-size:.74rem;color:var(--amber);margin-bottom:3px">\u26a0 Médias regionais sem fonte confirmada.</div>
         ${REGIONS.map(r=>`<div style="display:flex;align-items:center;gap:6px;padding:2px 0">
           <span style="font-size:.74rem;color:var(--t3);width:70px;flex-shrink:0">${window.nfr(r.r)}</span>
           <div style="flex:1;background:var(--b2);border-radius:2px;height:5px;overflow:hidden">

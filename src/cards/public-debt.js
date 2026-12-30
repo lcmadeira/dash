@@ -3,23 +3,23 @@
 /* ══════════════════════════════════════════════════════════════
    DÍVIDA PÚBLICA — Eurostat gov_10dd_edpt1 (automático), valores fixos como alternativa
    ══════════════════════════════════════════════════════════════ */
-/* Alternativa fixa: Eurostat EDP, dados anuais 2024 (publicados Out 2025). */
-let DIV_YEAR=2024;
+/* Alternativa fixa: Eurostat EDP, dados anuais 2025 (atualização de 21-10-2026). */
+let DIV_YEAR=2025;
 let DIV_PAISES=[
-  {n:"Grécia",  v:154.2,c:"var(--data-muted)"},
-  {n:"Itália",  v:134.9,c:"var(--data-muted)"},
-  {n:"França",  v:113.2,c:"var(--data-muted)"},
-  {n:"Bélgica", v:103.9,c:"var(--data-muted)"},
-  {n:"Espanha", v:101.6,c:"var(--data-muted)"},
-  {n:"Portugal",v:94.6, c:"var(--accent)",hl:true},
-  {n:"Zona Euro",v:87.1,c:"var(--data-muted)"},
-  {n:"Alemanha",v:62.4, c:"var(--data-muted)"},
-  {n:"Holanda", v:43.8, c:"var(--data-muted)"},
+  {n:"Grécia",  v:145.4,c:"var(--data-muted)"},
+  {n:"Itália",  v:136.7,c:"var(--data-muted)"},
+  {n:"França",  v:115.7,c:"var(--data-muted)"},
+  {n:"Bélgica", v:108.1,c:"var(--data-muted)"},
+  {n:"Espanha", v:100.5,c:"var(--data-muted)"},
+  {n:"Portugal",v:89.2, c:"var(--accent)",hl:true},
+  {n:"Zona Euro",v:87.7,c:"var(--data-muted)"},
+  {n:"Alemanha",v:62.8, c:"var(--data-muted)"},
+  {n:"Holanda", v:44.7, c:"var(--data-muted)"},
 ];
 let DIV_TREND=[
-  {y:"14",v:130.6},{y:"15",v:128.8},{y:"16",v:129.2},{y:"17",v:124.8},
-  {y:"18",v:121.5},{y:"19",v:116.8},{y:"20",v:134.9},{y:"21",v:124.5},
-  {y:"22",v:113.9},{y:"23",v:97.9},{y:"24",v:94.6},
+  {y:"14",v:132.5},{y:"15",v:131.0},{y:"16",v:131.2},{y:"17",v:126.0},
+  {y:"18",v:121.1},{y:"19",v:116.1},{y:"20",v:134.1},{y:"21",v:123.9},
+  {y:"22",v:111.2},{y:"23",v:96.9},{y:"24",v:93.0},{y:"25",v:89.2},
 ];
 let DIV_MODE="bar";
 
@@ -78,7 +78,7 @@ async function loadDiv(force=false){
     lsSet(DIV_CACHE_KEY,d,{source:"Eurostat · gov_10dd_edpt1",state:"live",observedAt:d.updated?Date.parse(d.updated):undefined});
     applyDivData(d);
   }catch(error){
-    console.debug?.("Dívida: Eurostat indisponível; valores fixos de 2024",error?.message||error);
+    console.debug?.("Dívida: Eurostat indisponível; valores fixos de 2025",error?.message||error);
   }
   renderDiv();
   window.refreshCardStatusFromCache?.("div",DIV_CACHE_KEY);

@@ -2,29 +2,28 @@
 (() => {
 /* ══════════════════════════════════════════════════════════════
    EXPORTAÇÕES PT — data/exports.json (INE 0001400, últimos 12 meses; atualizado pelo
-   cron do portátil, scripts/update-exports.mjs). Valores fixos de 2024 como alternativa.
+   cron do portátil, scripts/update-exports.mjs). Valores fixos (12 meses até out 2026) como alternativa.
    ══════════════════════════════════════════════════════════════ */
-/* Alternativa fixa: INE/AICEP jan–nov 2024 (publicado jan 2025) */
+/* Alternativa fixa: INE, 12 meses até out 2026 (cópia de data/exports.json). */
 let EXP_DATA={
   destinos:[
-    {n:"Espanha",      v:25.9,c:"var(--data)"},
-    {n:"Alemanha",     v:12.6,c:"var(--data)"},
-    {n:"França",       v:12.1,c:"var(--data)"},
-    {n:"EUA",          v:6.7, c:"var(--data)"},
-    {n:"Reino Unido",  v:4.5, c:"var(--data)"},
-    {n:"Angola",       v:3.2, c:"var(--data)"},
-    {n:"Países Baixos",v:3.3, c:"var(--data)"},
-    {n:"Itália",       v:3.0, c:"var(--data)"},
+    {n:"Espanha",v:26.6,c:"var(--data)"},
+    {n:"Alemanha",v:12,c:"var(--data)"},
+    {n:"França",v:11.7,c:"var(--data)"},
+    {n:"EUA",v:5.3,c:"var(--data)"},
+    {n:"Itália",v:4.5,c:"var(--data)"},
+    {n:"Reino Unido",v:4.1,c:"var(--data)"},
+    {n:"Países Baixos",v:3.5,c:"var(--data)"},
+    {n:"Bélgica",v:2.8,c:"var(--data)"},
   ],
   produtos:[
-    {n:"Máquinas e Aparelhos",    v:14.8,c:"var(--data)"},
-    {n:"Veículos e Transp.",      v:12.5,c:"var(--data)"},
-    {n:"Produtos Agrícolas",      v:8.4, c:"var(--data)"},
-    {n:"Produtos Químicos",       v:8.1, c:"var(--data)"},
-    {n:"Combustíveis Minerais",   v:7.8, c:"var(--data)"},
-    {n:"Calçado e Têxteis",       v:6.5, c:"var(--data)"},
-    {n:"Cortiça e Madeira",       v:5.2, c:"var(--data)"},
-    {n:"Papel e Cartão",          v:3.5, c:"var(--data)"},
+    {n:"Fornecimentos industriais",v:31.6,c:"var(--data)"},
+    {n:"Bens de consumo",v:16.9,c:"var(--data)"},
+    {n:"Material de transporte",v:16.3,c:"var(--data)"},
+    {n:"Máquinas e bens de capital",v:16.1,c:"var(--data)"},
+    {n:"Alimentares e bebidas",v:12.1,c:"var(--data)"},
+    {n:"Combustíveis",v:7,c:"var(--data)"},
+    {n:"Outros bens",v:0.1,c:"var(--data)"},
   ]
 };
 let EXP_MODE="destinos";
@@ -54,7 +53,7 @@ async function loadExp(force=false){
     lsSet(EXP_CACHE_KEY,d,{source:"INE · indicador 0001400",state:"live",observedAt:d._meta?.observedAt?Date.parse(`${d._meta.observedAt}T12:00:00Z`):undefined});
     applyExports(d);
   }catch(error){
-    console.debug?.("Exportações: data/exports.json indisponível; valores fixos de 2024",error?.message||error);
+    console.debug?.("Exportações: data/exports.json indisponível; valores fixos",error?.message||error);
   }
   renderExp();
   window.refreshCardStatusFromCache?.("exp",EXP_CACHE_KEY);

@@ -22,9 +22,10 @@ const STATIC_REFERENCE_POLICY = {
   rec: { source: "Tesouro EUA · valores de reserva", observedAt: "2026-12-29", maxAgeDays: 45 },
   "gas-eu": { source: "Yahoo · referência TTF", observedAt: "2026-11-30", maxAgeDays: 90 },
   /* Cards só com valores fixos: o selo passa a "Referência antiga" quando a data ultrapassa o limite. */
-  div: { source: "Eurostat · valores fixos 2024", observedAt: "2025-10-21", maxAgeDays: 400 },
-  exp: { source: "INE/AICEP · jan–nov 2024", observedAt: "2024-11-30", maxAgeDays: 400 },
-  co2: { source: "DGEG/REN · relatório 2024", observedAt: "2024-12-31", maxAgeDays: 455 },
+  div: { source: "Eurostat · valores fixos 2025", observedAt: "2026-10-21", maxAgeDays: 400 },
+  "bce-taxas": { source: "BCE · taxas diretoras e Banco de Portugal · spread", observedAt: "2026-12-30", maxAgeDays: 60 },
+  exp: { source: "INE · 12 meses até out 2026", observedAt: "2026-10-31", maxAgeDays: 400 },
+  co2: { source: "Eurostat · valores fixos nov 2025–out 2026", observedAt: "2026-10-31", maxAgeDays: 455 },
   conflicts: { source: "ACLED/CFR/Crisis Group · revisto nov 2026", observedAt: "2026-11-23", maxAgeDays: 120 },
   smn: FROM_2027
     ? { source: "SMN 2027 · aguarda publicação", observedAt: "2027-01-01", maxAgeDays: 395 }
@@ -34,7 +35,7 @@ const STATIC_REFERENCE_POLICY = {
   cp: { source: "CP · horário Lisboa↔Évora", observedAt: "2026-12-13", maxAgeDays: 365 },
   transp: { source: `Tarifas de ${FROM_2027 ? 2027 : 2026}`, observedAt: `${FROM_2027 ? 2027 : 2026}-01-01`, maxAgeDays: 395 },
   tax: { source: "Portal das Finanças · prazos de 2027", observedAt: "2026-12-16", maxAgeDays: 400 },
-  press: { source: "RSF 2026 · EIU", observedAt: "2026-05-01", maxAgeDays: 400 },
+  press: { source: "RSF 2026 · EIU 2025", observedAt: "2026-05-01", maxAgeDays: 400 },
 };
 
 /* Trimestre dos valores fixos do card imobiliário (src/cards/real-estate.js). Atualizar com os valores:
@@ -100,18 +101,11 @@ const EURIBOR_FALLBACK = {
     nota: "Subida de 25 pb a 17-12-2026 (3.ª do ano); o BCE não se comprometeu com a trajetória."
   },
   spreadBancario: {
-    min: 0.70, max: 1.50, tipico: 1.10,
-    nota: "Spread médio do mercado PT em crédito habitação variável"
+    /* Spread médio dos novos contratos a taxa variável (Euribor 3/6/12M): Banco de Portugal,
+       Relatório de Acompanhamento dos Mercados de Crédito 2025, publicado a 22-06-2026. */
+    medio: 0.73, anterior: 0.89, ano: 2025,
+    nota: "Spread médio dos novos contratos a taxa variável"
   }
-};
-
-/* ── MIBGAS reference (spot mais recente) ── */
-const MIBGAS_SPOT = 81.20; // €/MWh — atualizar manualmente quando houver novo valor
-
-/* ── Spread TTF→MIBGAS por mês (referência sazonal) ── */
-const MIBGAS_MONTHLY_SPREAD = {
-  1: 2.8,  2: 3.2,  3: 3.5,  4: 3.8,  5: 4.2,  6: 4.6,
-  7: 5.0,  8: 5.4,  9: 4.8, 10: 4.2, 11: 3.6, 12: 3.0
 };
 
 /* ── Gás Natural PT: referências MIBGAS e tarifas reguladas ERSE ── */
@@ -133,15 +127,13 @@ const GAS_TARIFAS = {
     sourceUrl: "https://www.erse.pt/atividade/regulacao/tarifas-e-precos-gas-natural/",
     sourceLabel: "ERSE · comunicado de 1 jun 2026"
   },
-  /* Ref MIBGAS spot Set 2026 */
-  mibgasSpot: 81.2,
-  mibgasPrev: 57.3,
-  mibgas7d: [68.5, 72.0, 74.8, 77.4, 79.1, 80.5, 81.2],
-  /* TTF Day-ahead ref Set 2026 */
-  ttfSpot: 78.5,
-  ttfPrev: 53.3,
-  /* Spread MIBGAS-TTF */
-  spread: 81.2 - 78.5,
+  /* Reserva quando faltam o MIBGAS diário e o TTF: fechos de 2026-12-28 e 2026-12-29. */
+  refDate: "29-12-2026",
+  mibgasSpot: 64.23,
+  mibgasPrev: 67.16,
+  ttfSpot: 64.01,
+  ttfPrev: 66.75,
+  spread: 64.23 - 64.01,
 };
 
 /* ── IPMA — lista de cidades disponíveis ── */
@@ -237,8 +229,6 @@ window.IMOB_REFERENCE_PERIODS = IMOB_REFERENCE_PERIODS;
 window.DATA_SOURCE_CONTRACTS = DATA_SOURCE_CONTRACTS;
 window.REF_DATE = REF_DATE;
 window.EURIBOR_FALLBACK = EURIBOR_FALLBACK;
-window.MIBGAS_SPOT = MIBGAS_SPOT;
-window.MIBGAS_MONTHLY_SPREAD = MIBGAS_MONTHLY_SPREAD;
 window.GAS_TARIFAS = GAS_TARIFAS;
 window.IPMA_CITIES = IPMA_CITIES;
 window.IPMA_WX = IPMA_WX;

@@ -112,7 +112,7 @@ test("static economic fallback references declare a review period", async () => 
   const context = createBrowserContext();
   vm.runInContext(await readFile("src/config.js", "utf8"), context);
   const policy = context.STATIC_REFERENCE_POLICY;
-  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "cp", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
+  assert.deepEqual(Object.keys(policy).sort(), ["agri", "bce-taxas", "cal", "co2", "conflicts", "cp", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
   for (const entry of Object.values(policy)) {
     assert.ok(Number.isFinite(Date.parse(entry.observedAt)));
     assert.ok(Number.isFinite(entry.maxAgeDays) && entry.maxAgeDays > 0);
@@ -464,14 +464,14 @@ test("exports card renders both views and ignores unknown modes", async () => {
   context.renderExp();
   assert.match(body.innerHTML, /Espanha/);
   context.switchExp("produtos", buttons[1]);
-  assert.match(body.innerHTML, /Máquinas e Aparelhos/);
+  assert.match(body.innerHTML, /Fornecimentos industriais/);
   const productsView = body.innerHTML;
   context.switchExp("unknown", buttons[0]);
   assert.equal(body.innerHTML, productsView);
   assert.doesNotThrow(() => vm.runInContext('var APP_EXP_DATA = EXP_DATA;', context));
 });
 
-test("public debt card renders country and updated 2014–2024 trend views", async () => {
+test("public debt card renders country and updated 2014–2025 trend views", async () => {
   const context = createBrowserContext();
   vm.runInContext('var DIV_PAISES = ["cached app"]; var DIV_TREND = [];', context);
 
@@ -492,7 +492,7 @@ test("public debt card renders country and updated 2014–2024 trend views", asy
   context.renderDiv();
   assert.match(body.innerHTML, /Portugal/);
   context.switchDiv("trend", buttons[1]);
-  assert.match(body.innerHTML, /2014–2024/);
+  assert.match(body.innerHTML, /2014–2025/);
   assert.match(body.innerHTML, />24</);
   const trendView = body.innerHTML;
   context.switchDiv("unknown", buttons[0]);
@@ -681,7 +681,7 @@ test("Ormuz card shows PortWatch transits and marks a saved copy as stale", asyn
   assert.match(body.innerHTML, /não respondeu e não há dados guardados/);
 });
 
-test("CO2 card falls back to the 2024 reference mix when Eurostat is unavailable", async () => {
+test("CO2 card falls back to the fixed reference mix when Eurostat is unavailable", async () => {
   const context = createBrowserContext();
   vm.runInContext('const CO2_F = ["cached app"];', context);
   const body = { innerHTML: "" };
@@ -697,8 +697,8 @@ test("CO2 card falls back to the 2024 reference mix when Eurostat is unavailable
   const source = await readFile("src/cards/co2.js", "utf8");
   vm.runInContext(source, context);
   await context.loadCO2();
-  assert.match(body.innerHTML, /Produção elétrica por fonte · Portugal · 2024/);
-  assert.match(body.innerHTML, /comparação UE \(2023\)/);
+  assert.match(body.innerHTML, /Produção elétrica por fonte · Portugal · nov 2025–out 2026/);
+  assert.match(body.innerHTML, /comparação UE \(estimativa, nov 2025–out 2026\)/);
   assert.match(src.textContent, /valores fixos/);
   assert.doesNotThrow(() => vm.runInContext("const APP_CO2_F = CO2_F;", context));
 });
@@ -781,7 +781,7 @@ test("transport card shows current urban reference fares and avoids claiming liv
   assert.equal(tabs[1].classList.classes.has("on"), true);
 });
 
-test("press card renders RSF 2026 separately from historical EIU data and avoids cached scope collisions", async () => {
+test("press card renders RSF 2026 separately from EIU data and avoids cached scope collisions", async () => {
   const context = createBrowserContext();
   vm.runInContext('const RSF = ["cached app"]; const EIU = ["cached app"];', context);
   const body = { innerHTML: "" };
@@ -794,8 +794,8 @@ test("press card renders RSF 2026 separately from historical EIU data and avoids
   context.loadPress();
   assert.match(body.innerHTML, /RSF 2026/);
   assert.match(body.innerHTML, /Portugal[\s\S]*?#10[\s\S]*?83,71/);
-  assert.match(body.innerHTML, /EIU 2024/);
-  assert.match(body.innerHTML, /Distribuição global RSF 2024/);
+  assert.match(body.innerHTML, /EIU 2025/);
+  assert.match(body.innerHTML, /Distribuição global RSF 2026/);
   assert.match(body.innerHTML, /Score por região RSF 2024/);
   assert.doesNotThrow(() => vm.runInContext("const APP_RSF = RSF; const APP_EIU = EIU;", context));
 });
@@ -1470,7 +1470,7 @@ test("gas markets card rejects malformed TTF cache and keeps its global handlers
   assert.doesNotThrow(() => vm.runInContext("const APP_GAS_MARKETS = true;", context));
 });
 
-test("gas PT fallback labels its September snapshot and omits a fabricated seven-day trend", async () => {
+test("gas PT fallback labels its dated snapshot and omits a fabricated seven-day trend", async () => {
   const body = { innerHTML: "" };
   let historyWrites = 0;
   const context = createBrowserContext();
@@ -1490,7 +1490,7 @@ test("gas PT fallback labels its September snapshot and omits a fabricated seven
       bills: [{ label: "Casal sem filhos", tier: "1.º escalão", kwhYear: 1610, monthly: 17.38, delta: 0.91 }],
       socialDiscountPct: 31.2, sourceUrl: "https://www.erse.pt/", sourceLabel: "ERSE",
     },
-    mibgasSpot: 81.2, mibgasPrev: 57.3, mibgas7d: [68.5, 72, 74.8, 77.4, 79.1, 80.5, 81.2],
+    refDate: "29-12-2026", mibgasSpot: 81.2, mibgasPrev: 57.3,
     ttfSpot: 78.5, ttfPrev: 53.3, spread: 2.7,
   };
   context.document = { getElementById: id => id === "gaspt-body" ? body : null };
@@ -1498,8 +1498,8 @@ test("gas PT fallback labels its September snapshot and omits a fabricated seven
   vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);
   await context.loadGasPT();
 
-  assert.match(body.innerHTML, /MIBGAS ref\. Set 2026/);
-  assert.match(body.innerHTML, /Referências MIBGAS e TTF de setembro de 2026/);
+  assert.match(body.innerHTML, /MIBGAS ref\. 29-12-2026/);
+  assert.match(body.innerHTML, /Referências MIBGAS e TTF de 29-12-2026/);
   assert.match(body.innerHTML, /\+2,70/);
   assert.doesNotMatch(body.innerHTML, /últimos 7 dias|vs semana/);
   assert.match(body.innerHTML, /Tarifas reguladas ERSE 2026-2027/);
@@ -1531,15 +1531,15 @@ test("gas PT card is redrawn when the TTF price arrives after its first render",
   context._setOnByDataAttr = () => {};
   context._lastN = (items, count) => items.slice(-count);
   context.renderTrendChart = () => {};
-  context.GAS_TARIFAS = { mibgasSpot: 81.2, mibgasPrev: 57.3, ttfSpot: 78.5, spread: 2.7 };
+  context.GAS_TARIFAS = { refDate: "29-12-2026", mibgasSpot: 81.2, mibgasPrev: 57.3, ttfSpot: 78.5, spread: 2.7 };
   context.document = { getElementById: id => id === "ttf-body" ? ttfBody : id === "gaspt-body" ? gasBody : null };
 
   vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);
   context.loadGasPT();
-  assert.match(gasBody.innerHTML, /MIBGAS ref\. Set 2026/);
+  assert.match(gasBody.innerHTML, /MIBGAS ref\. 29-12-2026/);
   await context.loadTTF();
-  assert.match(gasBody.innerHTML, /MIBGAS est\. \(TTF\+/);
-  assert.match(gasBody.innerHTML, /66,00/);
+  assert.match(gasBody.innerHTML, /MIBGAS est\. \(TTF \u22120,4/);
+  assert.match(gasBody.innerHTML, /65,60/);
   assert.doesNotMatch(gasBody.innerHTML, /sem observações recentes/);
 });
 
@@ -2110,7 +2110,7 @@ test("gas PT card shows the daily MIBGAS value instead of the September estimate
   context._setOnByDataAttr = () => {};
   context._lastN = (items, count) => items.slice(-count);
   context.renderTrendChart = () => {};
-  context.GAS_TARIFAS = { mibgasSpot: 81.2, mibgasPrev: 57.3, ttfSpot: 78.5, spread: 2.7 };
+  context.GAS_TARIFAS = { refDate: "29-12-2026", mibgasSpot: 81.2, mibgasPrev: 57.3, ttfSpot: 78.5, spread: 2.7 };
   context.document = { getElementById: id => id === "gaspt-body" ? body : null };
 
   vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);

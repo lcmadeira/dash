@@ -4,7 +4,7 @@
    EMISSÕES CO2 — mix de produção elétrica (Eurostat nrg_cb_pem, mensal)
    Mix de Portugal nos últimos 12 meses publicados e intensidade carbónica ESTIMADA
    (fatores de emissão diretos por combustível; biomassa e renováveis = 0, por convenção;
-   importações não contam). Valores fixos de 2024 como alternativa.
+   importações não contam). Valores fixos como alternativa.
    ══════════════════════════════════════════════════════════════ */
 const CO2_CACHE_KEY = "co2_eurostat_v1";
 const EU27 = ["AT","BE","BG","CY","CZ","DE","DK","EE","EL","ES","FI","FR","HR","HU","IE","IT","LT","LU","LV","MT","NL","PL","PT","RO","SE","SI","SK"];
@@ -79,43 +79,40 @@ function parseEurostatMix(json) {
   };
 }
 
-/* Alternativa fixa: PT 2024 (DGEG/REN, relatório anual) e comparação 2023. */
+/* Alternativa fixa: o mesmo cálculo sobre os dados do Eurostat de nov 2025 a out 2026. */
 function staticModel() {
   const mix = [
-    { n: "Hídrica", v: 33.4, f: 0, ico: "💧" }, { n: "Eólica", v: 28.1, f: 0, ico: "💨" },
-    { n: "Gás natural", v: 13.8, f: 370, ico: "🔥" }, { n: "Solar", v: 12.3, f: 0, ico: "☀️" },
-    { n: "Biomassa", v: 6.1, f: 230, ico: "🌿" }, { n: "Cogeração", v: 4.2, f: 400, ico: "⚙️" },
-    { n: "Outros/Import", v: 2.1, f: 200, ico: "🔌" },
+    { n: "Hídrica", v: 33.6, f: 0, ico: "💧" }, { n: "Eólica", v: 24.4, f: 0, ico: "💨" },
+    { n: "Solar", v: 17.9, f: 0, ico: "☀️" }, { n: "Gás natural", v: 15.3, f: 370, ico: "🔥" },
+    { n: "Biomassa", v: 6.0, f: 0, ico: "🌿" }, { n: "Petróleo", v: 2.1, f: 750, ico: "🛢️" },
+    { n: "Outras", v: 0.7, f: null, ico: "🔌" },
   ];
-  const total = mix.reduce((a, b) => a + b.v, 0);
   return {
-    period: null,
-    mix: mix.map(x => ({ ...x, v: x.v / total * 100 })),
-    intensity: mix.reduce((a, b) => a + b.f * b.v / total, 0),
-    renPct: mix.filter(x => x.f === 0).reduce((a, b) => a + b.v, 0) / total * 100,
-    rank: null, rankOf: null,
-    compare: [{ n: "PT", v: 52, hl: true }, { n: "ES", v: 118 }, { n: "FR", v: 56 }, { n: "DE", v: 380 }, { n: "PL", v: 680 }, { n: "UE", v: 255 }],
+    period: { from: "2025-11", to: "2026-10" },
+    mix,
+    intensity: 75,
+    renPct: 82.2,
+    rank: 8, rankOf: 27,
+    compare: [{ n: "PT", v: 75, hl: true }, { n: "ES", v: 109 }, { n: "FR", v: 12 }, { n: "DE", v: 284 }, { n: "PL", v: 539 }, { n: "UE", v: 165 }],
     live: false,
   };
 }
 
 function renderCO2(el, m) {
-  const label = m.live ? `${fmtYm(m.period.from)}–${fmtYm(m.period.to)}` : "2024";
+  const label = `${fmtYm(m.period.from)}–${fmtYm(m.period.to)}`;
   const maxCO2 = Math.max(...m.compare.map(x => x.v), 1);
-  const tip = m.live
-    ? "Estimativa: produção de cada combustível × fator de emissão direto (gás 370, petróleo 750, carvão 950, outros 600 g/kWh); biomassa e renováveis contam 0; importações não entram."
-    : "Gramas de CO2 por kWh produzido (referência fixa de 2024).";
+  const tip = "Estimativa: produção de cada combustível × fator de emissão direto (gás 370, petróleo 750, carvão 950, outros 600 g/kWh); biomassa e renováveis contam 0; importações não entram.";
   el.innerHTML = `
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
       <div style="background:var(--b2);border-radius:8px;padding:8px;text-align:center">
         <div style="font-size:1.6rem;font-weight:800;color:var(--text)">${Math.round(m.intensity)}</div>
         <div style="font-size:.74rem;color:var(--t2)">gCO₂/kWh <span class="help-tip" title="${tip}">?</span></div>
-        <div style="font-size:.74rem;color:var(--t3)">${m.live ? "estimativa · 12 meses" : "média 2024"}</div>
+        <div style="font-size:.74rem;color:var(--t3)">${m.live ? "estimativa · 12 meses" : "valor fixo · 12 meses"}</div>
       </div>
       <div style="background:var(--b2);border-radius:8px;padding:8px;text-align:center">
         <div style="font-size:1.6rem;font-weight:800;color:var(--text)">${window.nf(m.renPct, 0)}%</div>
         <div style="font-size:.74rem;color:var(--t2)">Renováveis</div>
-        <div style="font-size:.74rem;color:var(--t3)">${m.live ? "da produção · 12 meses" : "mix 2024"}</div>
+        <div style="font-size:.74rem;color:var(--t3)">${m.live ? "da produção · 12 meses" : "valor fixo · 12 meses"}</div>
       </div>
       <div style="background:var(--b2);border-radius:8px;padding:8px;text-align:center">
         <div style="font-size:1.6rem;font-weight:800;color:var(--text)">${m.rank ? `${m.rank}.º` : "—"}</div>
@@ -136,7 +133,7 @@ function renderCO2(el, m) {
         <div style="font-size:.74rem;color:${fcCol};width:38px;text-align:right">${x.f === null ? "—" : `${x.f}g`}</div>
       </div>`;
     }).join("")}
-    <div style="font-size:.74rem;font-weight:600;color:var(--t2);margin:10px 0 5px">Intensidade carbónica · comparação UE (${m.live ? `estimativa, ${label}` : "2023"})</div>
+    <div style="font-size:.74rem;font-weight:600;color:var(--t2);margin:10px 0 5px">Intensidade carbónica · comparação UE (estimativa, ${label})</div>
     ${m.compare.map(x => `<div style="display:flex;align-items:center;gap:7px;margin:3px 0">
       <div style="font-size:.74rem;${x.hl ? "font-weight:700;color:var(--text)" : "color:var(--t2)"};width:24px">${x.n}</div>
       <div style="flex:1;background:var(--b2);border-radius:3px;height:6px">
@@ -147,7 +144,7 @@ function renderCO2(el, m) {
   const src = document.getElementById("co2Src");
   if (src) src.textContent = m.live
     ? `✦ Eurostat · produção elétrica mensal (nrg_cb_pem) · ${label} · intensidade estimada por fatores de emissão`
-    : "✦ DGEG · REN Relatório Anual 2024 · valores fixos (Eurostat indisponível)";
+    : `✦ Eurostat · ${label} · valores fixos (Eurostat indisponível agora)`;
 }
 
 async function loadCO2(force = false) {
@@ -162,7 +159,7 @@ async function loadCO2(force = false) {
     if (model) lsSet(CO2_CACHE_KEY, model, { source: "Eurostat · nrg_cb_pem", state: "live",
       observedAt: Date.parse(`${model.period.to}-15T12:00:00Z`) });
   } catch (error) {
-    console.debug?.("CO2: Eurostat indisponível; valores fixos de 2024", error?.message || error);
+    console.debug?.("CO2: Eurostat indisponível; valores fixos", error?.message || error);
   }
   renderCO2(el, model || staticModel());
   window.refreshCardStatusFromCache?.("co2", CO2_CACHE_KEY);
