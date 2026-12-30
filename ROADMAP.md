@@ -199,7 +199,7 @@
 
 ## 🔧 7. Melhorias Técnicas
 
-### Prioridade: **Média** 🟡 *(lógica principal em `src/app.js`, ~4 200 linhas após extrações e remoção de código morto)*
+### Prioridade: **Média** 🟡 *(lógica principal em `src/app.js`, ~4 060 linhas após extrações e remoção de código morto)*
 
 > ℹ️ O markup está em `index.html`; a lógica principal está em `src/app.js` e os helpers/cards em `src/`. A modularização incremental começou em v1.2.0.
 
@@ -396,10 +396,15 @@
 - [ ] Imobiliário: automatizar transações (INE 0012785 número, 0012786 valor; hoje fixas no 3.º trimestre de 2026, em `real-estate.js` e `index.html`) e regiões, municípios e IPHab (fixos, confirmados na imprensa).
 - [x] Atualizadores de `data/`: correm no portátil e também no homeserver, para não depender de o portátil estar ligado. ✅ (10/12/2026)
 - [x] Tráfego aéreo: a adsb.lol responde 429 aos IPs partilhados da Cloudflare; o homeserver passou a retransmitir os dados ao gateway, das 07:00 às 23:00 (17/12/2026). Fora desse horário, ou com o servidor desligado, o card pode ficar atrasado ou indisponível.
-- [ ] Telemóvel: rever os cards novos e a janela de partilha em largura de telemóvel, e experimentar o menu de partilha num aparelho.
+- [x] Telemóvel: rever os cards novos e a janela de partilha em largura de telemóvel, e experimentar o menu de partilha num aparelho. ✅ (21/12/2026)
+- [ ] Telemóvel: ver num aparelho os mapas novos e o card de voos (30/12/2026; só vistos no browser do computador).
+- [ ] INE sem resposta desde 29/12/2026 (habitação, exportações, salários), também a partir do GitHub Actions: voltar a ver na semana de 4/1/2027.
+- [ ] Início de janeiro de 2027: confrontar os conflitos com o CrisisWatch de dezembro.
+- [ ] A partir de 2/1/2027: confirmar no site os valores que mudam com o ano (gás, bilhetes, feriado) e que não há avisos falsos.
+- [ ] Depois de publicado o decreto-lei do salário mínimo de 2027: retirar «aprovado, aguarda publicação».
 - [ ] Manutenção anual: calendário escolar 2027/28 (antes de julho de 2027), prazos fiscais e reuniões Fed/BCE de 2028 (antes de dezembro de 2027); ver o README.
 - [ ] Início de janeiro de 2027: confirmar que o boletim de dezembro das barragens entrou.
-- [ ] Depois de 23-12-2026: confirmar que o card Euribor mostra 2,75 % com «BdP» (taxas-chave vindas do Banco de Portugal).
+- [ ] Card Euribor: confirmar 2,75 % com «BdP» (a 28/12 a API Aberta ainda dava 2,50 %; rever a 4/1/2027).
 - [ ] Depois da reunião do BCE de 4-2-2027: correr `node scripts/update-fallbacks.mjs` e rever à mão `bce` e `bceNext` em `EURIBOR_FALLBACK` (ver «Manutenção mensal» no README).
 - [x] Modo claro/escuro (ver 3.1), 28/12/2026.
 - A separação de JavaScript em ES Modules continua opcional; ver secção **7. Melhorias Técnicas**.
@@ -579,7 +584,17 @@
 - ✅ Saem as reservas e os hubs fixos (#148); as reservas voltam automáticas, pela GIE AGSI (#149).
 - ⏳ Transações automáticas e mapa de preços por concelho: a API do INE não respondeu a 29/12.
 
+### 30/12/2026 — Dados corretos e atuais, mapas e publicação
+
+- ✅ Regra para todos os cards: fonte, data de observação, limite de idade e aviso quando o valor está antigo ou por confirmar, verificada pelos testes (`CLAUDE.md`, `scripts/lib/card-sources.mjs`) (#160).
+- ✅ Auditoria dos cards: valores escritos no código conferidos e corrigidos, e limite de idade em todas as fontes (#161–#164).
+- ✅ Probabilidades da reunião do BCE retiradas, por não terem fonte (#165); variação dos futuros agrícolas marcada como desconhecida quando o Yahoo só dá uma barra (#166).
+- ✅ Horário da CP, autocarros de Évora, datas oficiais do INE, datas estimadas marcadas «previsto» e TTF parado corrigidos (#153–#158); repetição nas falhas da AGSI e tendência das reservas (#152, #159).
+- ✅ Os dados recolhidos deixam de se perder quando a `main` avança, e são publicados antes da espera pelas fontes em falha (#167, #169).
+- ✅ Mapas de voos, sismos e conflitos redesenhados, sem bibliotecas (#168); card de voos cabe em ecrãs estreitos (#169).
+- ✅ Lista de conflitos revista por notícias de dezembro (#170).
+
 ---
 
-**Última atualização**: 29 de Dezembro de 2026
+**Última atualização**: 30 de Dezembro de 2026
 **Mantido por**: LCMadeira
