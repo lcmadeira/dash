@@ -276,13 +276,12 @@ function renderEuribor(){
   const bce=d.bceNext;
   const trend=euriborTrend(d.hist);
   const nextMeeting=nextEcbMeeting();
-  /* As expectativas de mercado são estáticas: só valem enquanto a reunião a que se referem for a próxima. */
+  /* A nota é estática: só vale enquanto a reunião a que se refere for a próxima. */
   const staticMeeting=parsePtDate(bce.date);
-  const showExpectations=Boolean(nextMeeting && staticMeeting === nextMeeting);
+  const showNote=Boolean(nextMeeting && staticMeeting === nextMeeting);
   const meetingLabel=nextMeeting
     ? new Date(`${nextMeeting}T12:00:00Z`).toLocaleDateString("pt-PT",{day:"numeric",month:"short",year:"numeric"})
     : bce.date;
-  const expColor=!showExpectations?"var(--b2)":bce.expectativa==="Corte"?"var(--green)":bce.expectativa==="Subida"?"var(--red)":"var(--amber)";
 
   const sourceTag=d.partial
     ?`<span style="font-size:.74rem;color:var(--amber);background:color-mix(in srgb, var(--c-amber) 8%, transparent);border-radius:3px;padding:1px 6px">\u26a0 BCE parcial \u00b7 ${window.nfr(d.updated)}</span>`
@@ -340,35 +339,11 @@ function renderEuribor(){
     </div>
   </div>
   <div style="background:var(--b2);border-radius:8px;padding:8px 10px;margin-bottom:8px;
-       border-left:3px solid ${expColor}">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start">
-      <div>
-        <div style="font-size:.74rem;font-weight:700;color:var(--t2)">
-          \uD83C\uDFE6 Pr\u00f3xima reuni\u00e3o BCE \u00b7 ${meetingLabel}
-        </div>
-        <div style="font-size:.74rem;color:var(--t3);margin-top:2px">${showExpectations?bce.nota:"Decis\u00e3o \u00e0s 13:45 (Lisboa). Sem expectativas de mercado atualizadas automaticamente."}</div>
-      </div>
-      ${showExpectations?`<div style="text-align:right;min-width:60px">
-        <div style="font-size:.74rem;font-weight:700;color:${expColor}">${window.nfr(bce.expectativa)}</div>
-        <div style="font-size:.74rem;color:var(--amber)">\u26a0 n\u00e3o confirmado</div>
-      </div>`:""}
+       border-left:3px solid var(--blue)">
+    <div style="font-size:.74rem;font-weight:700;color:var(--t2)">
+      \uD83C\uDFE6 Pr\u00f3xima reuni\u00e3o BCE \u00b7 ${meetingLabel}
     </div>
-    ${showExpectations?`<div style="font-size:.74rem;color:var(--amber);margin-top:6px">\u26a0 Probabilidades sem fonte confirmada; o mercado muda todos os dias.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px">
-      ${[
-        {label:"Corte \u221225bp",prob:bce.probCorte,col:"var(--c-green)"},
-        {label:"Pausa",           prob:bce.probPausa, col:"var(--c-amber)"},
-        {label:"Subida",          prob:bce.probSubida,col:"var(--c-red)"},
-      ].map(b=>`<div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:2px">
-          <span style="font-size:.74rem;color:var(--t3)">${b.label}</span>
-          <span style="font-size:.74rem;font-weight:600;color:${b.col}">${window.nfr(b.prob)}%</span>
-        </div>
-        <div style="background:var(--b);border-radius:3px;height:5px">
-          <div style="width:${b.prob}%;height:100%;background:${b.col};border-radius:3px"></div>
-        </div>
-      </div>`).join("")}
-    </div>`:""}
+    <div style="font-size:.74rem;color:var(--t3);margin-top:2px">${showNote?bce.nota:"Decis\u00e3o \u00e0s 13:45 (Lisboa)."}</div>
   </div>
   <div style="background:var(--b2);border-radius:8px;padding:8px 10px">
     <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:5px">
@@ -477,10 +452,9 @@ function isValidEuriborData(data){
     finite(row[1]) && row.slice(2).every(value => value === null || finite(value))))
     return false;
   return [data.bce?.dep, data.bce?.refin, data.peak?.val,
-    data.bceNext?.probCorte, data.bceNext?.probPausa, data.bceNext?.probSubida,
     data.spreadBancario?.medio, data.spreadBancario?.anterior, data.spreadBancario?.ano]
     .every(finite) && typeof data.peak.date === "string" &&
-    typeof data.bceNext.date === "string" && typeof data.bceNext.expectativa === "string" &&
+    typeof data.bceNext?.date === "string" &&
     typeof data.bceNext.nota === "string";
 }
 

@@ -129,3 +129,23 @@ test("a term the ECB fails to return is marked as old and nothing partial is cac
   assert.match(body.innerHTML, /TAN ref\. antiga/);
   assert.doesNotMatch(body.innerHTML, /BCE live/);
 });
+
+test("ECB block shows the next meeting and its dated note, without market probabilities", async () => {
+  const body = { innerHTML: "" };
+  const context = vm.createContext({
+    AbortSignal, URLSearchParams, Intl, PFX: "dash_", console: { log() {}, warn() {} }, location: { search: "" },
+    localStorage: { getItem: () => null }, document: { getElementById: id => (id === "euri-body" ? body : null) },
+    addToHistory() {}, lsGet: () => null, lsSet() {},
+    fetchJsonFirstOk: async () => { throw new Error("offline"); },
+    fetch: async () => { throw new Error("offline"); },
+  });
+  context.window = context;
+  vm.runInContext(await readFile("src/config.js", "utf8"), context);
+  vm.runInContext('EURIBOR_FALLBACK.bceNext.date = "4 Fev 2099";', context);
+  context.ECB_MEETING_DATES = ["2099-02-04"];
+  vm.runInContext(await readFile("src/cards/euribor.js", "utf8"), context);
+  await context.initEuribor(true);
+
+  assert.ok(body.innerHTML.includes(vm.runInContext("EURIBOR_FALLBACK.bceNext.nota", context)));
+  assert.doesNotMatch(body.innerHTML, /Pausa|Corte|Dados-dependente|Probabilidades/);
+});
