@@ -38,7 +38,7 @@ async function loadMarketStats(force=false){
           if (!(price > 0) || !(prev > 0)) continue;
           const hi = Number(q.hi) > 0 ? Number(q.hi) : price, lo = Number(q.lo) > 0 ? Number(q.lo) : price;
           fromGateway[String(q.symbol).toUpperCase()] = { price, prev, hi: Math.max(hi, lo), lo: Math.min(hi, lo),
-            chg: (price - prev) / prev * 100, live: true, src: "yahoo" };
+            chg: (price - prev) / prev * 100, live: true, src: "yahoo", marketTime: Number(q.marketTime) || undefined };
         }
       } catch { /* sem dados live: o card mostra o aviso */ }
     }
@@ -60,7 +60,11 @@ async function loadMarketStats(force=false){
     };
 
     const hasLive=cache.items.some(x=>x.data?.live);
-    if(hasLive) lsSet(CK,cache);
+    if(hasLive) lsSet(CK,cache,{
+      source:"Yahoo Finance (gateway)",
+      state:cache.items.every(x=>x.data?.live)?"live":"partial",
+      observedAt:Math.max(...cache.items.map(x=>x.data?.marketTime||0))||undefined,
+    });
   }
 
   /* ── Render ── */

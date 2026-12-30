@@ -1,5 +1,7 @@
 /* global $, AbortSignal, fetchFirstOk, fetchJsonFirstOk, ld, lsGet, lsSet, window */
 (() => {
+/* Reserva: último preço de cada futuro (Yahoo, 30-12-2026), pela ordem de AGRI_SYMS. */
+const AGRI_REFERENCE=[548.75,446,1263.75,282,17.13,83.37];
 /* ══════════════════════════════════════════════════════════════
    PREÇOS AGRÍCOLAS — Yahoo Finance (gateway; proxies públicos como alternativa)
    ══════════════════════════════════════════════════════════════ */
@@ -52,7 +54,8 @@ async function loadAgri(force=false){
         const hi=meta.regularMarketDayHigh||price;
         const lo=meta.regularMarketDayLow||price;
         const vol=meta.regularMarketVolume||0;
-        return {close:price,chg:prev?((price-prev)/prev*100):null,hi,lo,vol};
+        const time=Number(meta.regularMarketTime)*1000||null;
+        return {close:price,chg:prev?((price-prev)/prev*100):null,hi,lo,vol,time};
       }catch{}
 
       return {close:null,chg:null,hi:null,lo:null,vol:null};
@@ -61,12 +64,13 @@ async function loadAgri(force=false){
     const results=await Promise.allSettled(AGRI_SYMS.map(s=>fetchSym(s.sym)));
     cache=AGRI_SYMS.map((_,i)=>results[i].status==="fulfilled"?results[i].value:{close:null,chg:null});
 
-    /* Se nenhum dado live → usar estáticos */
+    /* Se nenhum dado live → referências datadas, sem variação nem mínimo/máximo */
     if(!cache.some(x=>x.close)){
-      cache=[{"close": 530.0, "chg": -0.8, "hi": 538, "lo": 525, "unit": "\u00a2/bu"}, {"close": 471.0, "chg": 0.4, "hi": 475, "lo": 468, "unit": "\u00a2/bu"}, {"close": 1022.0, "chg": -0.3, "hi": 1030, "lo": 1018, "unit": "\u00a2/bu"}, {"close": 328.0, "chg": 1.2, "hi": 335, "lo": 322, "unit": "\u00a2/lb"}, {"close": 19.2, "chg": -0.5, "hi": 19.5, "lo": 19.0, "unit": "\u00a2/lb"}, {"close": 67.4, "chg": 0.2, "hi": 68.0, "lo": 66.9, "unit": "\u00a2/lb"}];
+      cache=AGRI_REFERENCE.map(close=>({close,chg:null,hi:null,lo:null}));
       /* NÃO guardar em cache para tentar de novo no próximo refresh */
     } else {
-      lsSet(ck,cache);
+      const observedAt=Math.max(...cache.map(x=>x.time||0))||undefined;
+      lsSet(ck,cache,{source:"Yahoo Finance (proxy)",state:"live",observedAt});
     }
   }
 
@@ -76,7 +80,9 @@ async function loadAgri(force=false){
     const q=cache[i]||{};
     const price=q.close;
     const chg=q.chg;
-    const hi=q.hi, lo=q.lo;
+    /* O Yahoo por vezes devolve um mínimo/máximo que não contém o preço: nesse caso não se mostram. */
+    const incoherent=Number.isFinite(price)&&Number.isFinite(q.hi)&&Number.isFinite(q.lo)&&(price>q.hi||price<q.lo);
+    const hi=incoherent?null:q.hi, lo=incoherent?null:q.lo;
     const hasChange=chg!==null&&chg!==undefined;
     const col=!hasChange?"var(--t2)":chg>=0?"var(--c-green)":"var(--c-red)";
     const bgCol=!hasChange?"var(--b2)":chg>=0?"color-mix(in srgb, var(--c-green) 6%, transparent)":"color-mix(in srgb, var(--c-red) 6%, transparent)";
@@ -101,11 +107,11 @@ async function loadAgri(force=false){
            font-size:.74rem;color:var(--t3)">
         <span>H <b style="color:var(--t3)">${fmt(hi)}</b></span>
         <span>L <b style="color:var(--t3)">${fmt(lo)}</b></span>
-      </div>`:""}</div>`;
+      </div>`:""}${incoherent?`<div style="margin-top:3px;font-size:.74rem;color:var(--amber)">⚠ origem incoerente: variação por confirmar</div>`:""}</div>`;
   }).join("");
   if(isStatic){
     el.innerHTML+=`<div style="grid-column:1/-1;font-size:.74rem;color:var(--amber);padding:2px 0">
-      ⚠ Yahoo Finance indisponível · valores referência Mar 2026</div>`;
+      ⚠ Yahoo Finance indisponível · valores de referência de 30/12/2026</div>`;
   }
 }
 

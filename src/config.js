@@ -18,7 +18,7 @@ const STATIC_REFERENCE_POLICY = {
   euribor: { source: "BCE · médias mensais", observedAt: "2026-11-30", maxAgeDays: 75 },
   inf: { source: "INE/Eurostat · IHPC", observedAt: "2026-11-30", maxAgeDays: 120 },
   imob: { source: "INE · preços da habitação", observedAt: "2026-06-30", maxAgeDays: 540 },
-  agri: { source: "Referência agrícola", observedAt: "2026-03-01", maxAgeDays: 120 },
+  agri: { source: "Yahoo · futuros CBOT/ICE (reserva)", observedAt: "2026-12-30", maxAgeDays: 120 },
   rec: { source: "Tesouro EUA · valores de reserva", observedAt: "2026-12-29", maxAgeDays: 45 },
   "gas-eu": { source: "Yahoo · referência TTF", observedAt: "2026-11-30", maxAgeDays: 90 },
   /* Cards só com valores fixos: o selo passa a "Referência antiga" quando a data ultrapassa o limite. */
@@ -63,6 +63,13 @@ const DATA_SOURCE_CONTRACTS = Object.freeze({
   jobs: { label: "Eurostat", card: "jobs", cacheKey: "jobsgdp_v1", maxObservationAgeMs: 130 * 24 * 60 * 60 * 1000 },
   co2: { label: "Eurostat", card: "co2", cacheKey: "co2_eurostat_v1", maxObservationAgeMs: 130 * 24 * 60 * 60 * 1000 },
   div: { label: "Eurostat", card: "div", cacheKey: "div_eurostat_v1", maxObservationAgeMs: 250 * 24 * 60 * 60 * 1000 },
+  /* Bolsas: cinco dias cobrem um fim de semana prolongado. */
+  ttf: { label: "Yahoo · TTF=F", card: "gas-eu", cacheKey: "ttf_live_v1", maxObservationAgeMs: 5 * 24 * 60 * 60 * 1000 },
+  agri: { label: "Yahoo · futuros", card: "agri", cacheKey: "agri_v3", maxObservationAgeMs: 5 * 24 * 60 * 60 * 1000 },
+  psi20: { label: "Yahoo · Euronext", card: "psi20", cacheKey: "psi20_v2", maxObservationAgeMs: 5 * 24 * 60 * 60 * 1000 },
+  mstats: { label: "Yahoo · índices e matérias-primas", card: "mstats", cacheKey: "mstats_v4", maxObservationAgeMs: 5 * 24 * 60 * 60 * 1000 },
+  crypto: { label: "CoinGecko", card: "crypto", cacheKey: "cg", maxObservationAgeMs: 12 * 60 * 60 * 1000 },
+  fng: { label: "Alternative.me", card: "fng", cacheKey: "fng_v4", maxObservationAgeMs: 72 * 60 * 60 * 1000 },
 });
 
 /* ── Datas de referência (automáticas) ── */

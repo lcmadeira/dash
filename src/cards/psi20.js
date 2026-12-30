@@ -49,6 +49,7 @@ function fetchMarketsGateway(force = false) {
         bySymbol.set(String(q.symbol).toUpperCase(), {
           price, prev, hi: Math.max(hi, lo), lo: Math.min(hi, lo),
           vol: Number(q.volume) >= 0 ? Number(q.volume) : 0,
+          marketTime: Number(q.marketTime) || undefined,
           chg: (price - prev) / prev * 100, live: true, src: "yahoo",
           series: Array.isArray(q.series) ? q.series : undefined,
         });
@@ -164,7 +165,7 @@ async function loadPSI20Trend(force = false) {
 	        const lo=Number(meta?.regularMarketDayLow ?? price);
 	        const vol=Number(meta?.regularMarketVolume ?? 0) || 0;
 	        const chg=(Number.isFinite(prev) && prev>0) ? ((price-prev)/prev*100) : 0;
-	        return {price,prev,hi,lo,vol,chg,live:true,src:"yahoo"};
+	        return {price,prev,hi,lo,vol,chg,live:true,src:"yahoo",marketTime:Number(meta?.regularMarketTime)*1000||undefined};
 	      }catch{
 	        return null;
 	      }
@@ -198,6 +199,7 @@ async function loadPSI20Trend(force = false) {
 	    if(isLive) lsSet(CK, cache, {
 	      source: liveSources.join(" + "),
 	      state: hasFallback ? "partial" : "live",
+      observedAt: Math.max(...results.map(r => r?.marketTime || 0)) || undefined,
 	      reason: hasFallback ? "Alguns símbolos não têm cotação recente." : "",
 	    });
 	  }
