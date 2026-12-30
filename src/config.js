@@ -122,8 +122,7 @@ const EURIBOR_FALLBACK = {
   bce: { dep: 2.75, refin: 2.90, margLend: 3.15 },
   peak: { val: 4.160, date: "Out 2023" },
   bceNext: {
-    date: "4 Fev 2027", expectativa: "Dados-dependente",
-    probCorte: 5, probPausa: 55, probSubida: 40,
+    date: "4 Fev 2027",
     nota: "Subida de 25 pb a 17-12-2026 (3.ª do ano); o BCE não se comprometeu com a trajetória."
   },
   spreadBancario: {
