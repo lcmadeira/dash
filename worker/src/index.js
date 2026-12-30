@@ -314,7 +314,7 @@ export function parseYahooChart(body, { withSeries = false } = {}) {
     : [];
   const prevFromBars = bars.length >= 2 ? bars[bars.length - 2].close : NaN;
   const prev = Number(meta.previousClose ?? (Number.isFinite(prevFromBars) ? prevFromBars : meta.chartPreviousClose));
-  const quote = {
+  let quote = {
     price, prev,
     hi: Number.isFinite(Number(meta.regularMarketDayHigh)) ? Number(meta.regularMarketDayHigh) : price,
     lo: Number.isFinite(Number(meta.regularMarketDayLow)) ? Number(meta.regularMarketDayLow) : price,
@@ -322,6 +322,12 @@ export function parseYahooChart(body, { withSeries = false } = {}) {
     currency: meta.currency,
     marketTime: Number.isFinite(Number(meta.regularMarketTime)) ? Number(meta.regularMarketTime) * 1000 : null,
   };
+  // O Yahoo chega a congelar o preço de `meta` (TTF=F desde 16-12-2026) enquanto a série diária continua:
+  // com uma barra mais de 24 h posterior, vale o último fecho.
+  const last = bars[bars.length - 1];
+  if (bars.length >= 2 && quote.marketTime && last.t * 1000 - quote.marketTime > 24 * 3600 * 1000) {
+    quote = { ...quote, price: last.close, prev: prevFromBars, hi: last.close, lo: last.close, volume: null, marketTime: last.t * 1000 };
+  }
   if (withSeries) {
     quote.series = bars.map(b => ({ date: new Date(b.t * 1000).toISOString().slice(0, 10), value: Math.round(b.close * 100) / 100 }));
   }
