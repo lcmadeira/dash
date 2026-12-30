@@ -19,7 +19,7 @@ const STATIC_REFERENCE_POLICY = {
   inf: { source: "INE/Eurostat · IHPC", observedAt: "2026-11-30", maxAgeDays: 120 },
   imob: { source: "INE · preços da habitação", observedAt: "2026-06-30", maxAgeDays: 540 },
   agri: { source: "Referência agrícola", observedAt: "2026-03-01", maxAgeDays: 120 },
-  rec: { source: "FRED · spread 10Y–2Y", observedAt: "2026-03-10", maxAgeDays: 45 },
+  rec: { source: "Tesouro EUA · valores de reserva", observedAt: "2026-12-29", maxAgeDays: 45 },
   "gas-eu": { source: "Yahoo · referência TTF", observedAt: "2026-11-30", maxAgeDays: 90 },
   /* Cards só com valores fixos: o selo passa a "Referência antiga" quando a data ultrapassa o limite. */
   div: { source: "Eurostat · valores fixos 2024", observedAt: "2025-10-21", maxAgeDays: 400 },
@@ -31,6 +31,7 @@ const STATIC_REFERENCE_POLICY = {
     : { source: "DL 139/2025 · SMN 2026", observedAt: "2026-01-01", maxAgeDays: 395 },
   /* Calendário: datas fixas Fed/BCE até 16-12-2027 (src/widgets/economic-calendar.js), revistas a 27-11-2026; fica "antiga" a 16-12-2027. observedAt nunca no futuro (dá "data inválida"). */
   cal: { source: "datas oficiais Fed, BCE e INE", observedAt: "2026-11-27", maxAgeDays: 384 },
+  cp: { source: "CP · horário Lisboa↔Évora", observedAt: "2026-12-13", maxAgeDays: 365 },
   transp: { source: `Tarifas de ${FROM_2027 ? 2027 : 2026}`, observedAt: `${FROM_2027 ? 2027 : 2026}-01-01`, maxAgeDays: 395 },
   tax: { source: "Portal das Finanças · prazos de 2027", observedAt: "2026-12-16", maxAgeDays: 400 },
   press: { source: "RSF 2026 · EIU", observedAt: "2026-05-01", maxAgeDays: 400 },

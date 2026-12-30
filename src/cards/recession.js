@@ -12,15 +12,17 @@ async function fetchTreasurySpread(){
   return data.rows.slice(-90);
 }
 const REC_TREND_PREF_KEY = 'rec_trend_pref_v1';
+/* Reserva: 10Y−2Y no último dia útil de cada mês (último ponto: 29-12-2026), da curva diária do Tesouro dos EUA. */
 const REC_FALLBACK_DATA = [
-  ["2024-01-05",-1.39],["2024-02-02",-1.35],["2024-03-01",-1.22],["2024-04-05",-1.08],
-  ["2024-05-03",-0.95],["2024-06-07",-0.82],["2024-07-05",-0.68],["2024-08-09",-0.48],
-  ["2024-09-06",-0.32],["2024-10-04",-0.15],["2024-11-01",-0.08],["2024-12-06",-0.25],
-  ["2025-01-03",-0.38],["2025-02-07",-0.35],["2025-03-07",-0.25],["2025-04-04",-0.12],
-  ["2025-05-02",0.02],["2025-06-06",0.12],["2025-07-04",0.22],["2025-08-01",0.32],
-  ["2025-09-05",0.18],["2025-10-03",0.08],["2025-11-07",-0.05],["2025-12-05",-0.18],
-  ["2026-01-02",-0.28],["2026-01-16",-0.32],["2026-02-06",-0.38],["2026-02-27",-0.35],
-  ["2026-03-10",-0.30],
+  ["2024-01-31",-0.28],["2024-02-29",-0.39],["2024-03-28",-0.39],["2024-04-30",-0.35],
+  ["2024-05-31",-0.38],["2024-06-28",-0.35],["2024-07-31",-0.2],["2024-08-30",0.0],
+  ["2024-09-30",0.15],["2024-10-31",0.12],["2024-11-29",0.05],["2024-12-31",0.33],
+  ["2025-01-31",0.36],["2025-02-28",0.25],["2025-03-31",0.34],["2025-04-30",0.57],
+  ["2025-05-30",0.52],["2025-06-30",0.52],["2025-07-31",0.43],["2025-08-29",0.64],
+  ["2025-09-30",0.56],["2025-10-31",0.51],["2025-11-28",0.55],["2025-12-31",0.71],
+  ["2026-01-30",0.74],["2026-02-27",0.59],["2026-03-31",0.51],["2026-04-30",0.52],
+  ["2026-05-29",0.47],["2026-06-30",0.3],["2026-07-31",0.47],["2026-08-31",0.41],
+  ["2026-09-30",0.41],["2026-10-30",0.38],["2026-11-30",0.19],["2026-12-29",0.22],
 ];
 function getRecTrendPref() {
   try {
@@ -88,7 +90,7 @@ async function loadRec(force=false){
   const signal=isInv?"⚠ INVERTIDA":"✓ Normal";
   const signalSub=isInv?"sinal histórico de recessão":"sem sinal de recessão";
   const lastDate=view[view.length-1][0];
-  const isLive=data.length>30;
+  const isLive=data!==REC_FALLBACK_DATA;
 
   const vals=view.map(x=>x[1]);
   const mn=Math.min(...vals), mx=Math.max(...vals), rng=mx-mn||1;
@@ -101,7 +103,7 @@ async function loadRec(force=false){
   const fill=pts+` ${W},${H+2} 0,${H+2}`;
 
   /* Marcas do eixo: cinco no máximo. Em períodos curtos o mês repetia-se, por isso mostra o dia. */
-  const byDay=vals.length<=45;
+  const byDay=isLive&&vals.length<=45; /* a reserva é mensal */
   const ticks=recTickIndexes(vals.length).map(i=>{
     const [y,m,d]=view[i][0].split("-");
     const label=byDay?`${d}/${m}`:`${m}/${y.slice(2)}`;
@@ -139,7 +141,7 @@ async function loadRec(force=false){
     <div style="flex:1">
       <div style="font-size:.78rem;font-weight:700;color:${col}">10Y − 2Y Spread</div>
       <div style="font-size:.74rem;color:var(--t2);margin-top:2px">${window.nfr(signal)} · ${window.nfr(signalSub)}</div>
-      <div style="font-size:.74rem;color:var(--t3);margin-top:2px">${lastDate}${isLive?" · Tesouro EUA":" · ref. Mar 2026"}</div>
+      <div style="font-size:.74rem;color:var(--t3);margin-top:2px">${lastDate}${isLive?" · Tesouro EUA":" · valores de reserva"}</div>
     </div>
   </div>
 

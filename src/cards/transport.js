@@ -114,7 +114,7 @@ function loadTransp(_force){
     {op:"Andante AMP · Z2",simples:from2027?1.45:1.40,diario:from2027?5.55:5.35},
   ];
   /* Ligações CP — tarifas dependem do serviço, classe e data de compra
-     Horário Linha do Alentejo em vigor desde 14 Dez 2025 */
+     Durações Lisboa↔Évora do horário em vigor desde 13 Dez 2026 */
   const LIGACOES=[
     {orig:"Lisboa Or.",dest:"Porto Camp.",  dur:"2h55",tipo:"Alfa",col:"var(--c-blue)"},
     {orig:"Lisboa Or.",dest:"Faro",         dur:"2h45",tipo:"IC",  col:"var(--c-green)"},
@@ -122,27 +122,28 @@ function loadTransp(_force){
     {orig:"Porto Camp.",dest:"Vigo",        dur:"1h10",tipo:"Int.",col:"var(--c-violet)"},
     {orig:"Lisboa S.Ap.",dest:"Cascais",    dur:"0h40",tipo:"Urb.",col:"var(--c-amber)"},
     {orig:"Lisboa Rossio",dest:"Sintra",    dur:"0h40",tipo:"Urb.",col:"var(--c-amber)"},
-    {orig:"Lisboa Or.",dest:"Évora",        dur:"1h33",tipo:"IC",  col:"var(--c-amber)"},
-    {orig:"Évora",dest:"Lisboa Or.",        dur:"1h30",tipo:"IC",  col:"var(--c-amber)"},
+    {orig:"Lisboa Or.",dest:"Évora",        dur:"1h39–1h47",tipo:"IC",  col:"var(--c-amber)"},
+    {orig:"Évora",dest:"Lisboa Or.",        dur:"1h38–1h47",tipo:"IC",  col:"var(--c-amber)"},
     {orig:"Évora",dest:"Faro",             dur:"3h20",tipo:"IC",  col:"var(--c-green)"},
     {orig:"Évora",dest:"Porto Camp.",      dur:"4h25",tipo:"IC",  col:"var(--c-blue)"},
   ];
-  /* Horários CP Lisboa↔Évora — em vigor desde 14 Dez 2025 · Fonte: cp.pt */
+  /* Horários CP Lisboa↔Évora (Intercidades), em vigor desde 13 Dez 2026 · lidos a 30-12-2026 em
+     cp.pt/info/documents/d/cp/comboios-lisboa-evora-beja-1. Ao rever, mudar STATIC_REFERENCE_POLICY.cp.
+     obs "Seg–Sex" exclui feriados; "Fins de sem. e fer." é sábado, domingo e feriados. */
   const HORARIOS_LX_EV=[
-    {p:"07:02",c:"08:42",tipo:"IC",obs:"Diário"},
-    {p:"09:02",c:"10:35",tipo:"IC",obs:"Diário"},
-    {p:"09:58",c:"11:35",tipo:"IC",obs:"Seg–Sex"},
-    {p:"13:35",c:"15:08",tipo:"IC",obs:"Diário"},
-    {p:"17:02",c:"18:35",tipo:"IC",obs:"Diário"},
-    {p:"19:02",c:"20:35",tipo:"IC",obs:"Diário"},
+    {p:"07:02",c:"08:49",tipo:"IC",obs:"Seg–Sex"},
+    {p:"09:02",c:"10:43",tipo:"IC",obs:"Seg–Sex"},
+    {p:"09:58",c:"11:42",tipo:"IC",obs:"Fins de sem. e fer."},
+    {p:"13:35",c:"15:14",tipo:"IC",obs:"Seg–Sex"},
+    {p:"17:02",c:"18:42",tipo:"IC",obs:"Diário"},
+    {p:"19:02",c:"20:46",tipo:"IC",obs:"Diário"},
   ];
   const HORARIOS_EV_LX=[
-    {p:"07:06",c:"08:36",tipo:"IC",obs:"Diário"},
-    {p:"09:06",c:"10:36",tipo:"IC",obs:"Diário"},
-    {p:"11:35",c:"13:06",tipo:"IC",obs:"Seg–Sex"},
-    {p:"14:23",c:"~16h",tipo:"R", obs:"Seg–Sex"},
-    {p:"16:57",c:"18:36",tipo:"IC",obs:"Diário"},
-    {p:"19:06",c:"20:36",tipo:"IC",obs:"Diário"},
+    {p:"06:58",c:"08:36",tipo:"IC",obs:"Seg–Sex"},
+    {p:"09:12",c:"10:57",tipo:"IC",obs:"Diário"},
+    {p:"11:28",c:"13:06",tipo:"IC",obs:"Seg–Sex"},
+    {p:"16:49",c:"18:36",tipo:"IC",obs:"Diário"},
+    {p:"19:13",c:"20:57",tipo:"IC",obs:"Diário"},
   ];
   /* Autocarros regionais de Évora */
   const RVTEJO=[
@@ -156,14 +157,22 @@ function loadTransp(_force){
   ];
 
   /* ── RENDER ── */
-  const now=new Date(), hh=now.getHours(), mm=now.getMinutes(), cur=hh*60+mm;
+  /* Dia e hora de Lisboa: os comboios que circulam dependem deles, não do fuso do browser. */
+  const [hoje,hora]=new Date().toLocaleString("sv-SE",{timeZone:"Europe/Lisbon"}).split(" ");
+  const [ano,mes,dia]=hoje.split("-").map(Number);
+  const cur=Number(hora.slice(0,2))*60+Number(hora.slice(3,5));
+  const feriados=["01-01","04-25","05-01","06-10","08-15","10-05","11-01","12-01","12-08","12-25"];
+  const pascoa=window.easterSunday?.(ano);
+  if(pascoa) for(const delta of [-2,0,60]) feriados.push(new Date(pascoa.getTime()+delta*864e5).toISOString().slice(5,10));
+  const fimDeSemana=[0,6].includes(new Date(Date.UTC(ano,mes-1,dia)).getUTCDay())||feriados.includes(hoje.slice(5));
+  const circula=t=>t.obs==="Diário"||(t.obs==="Seg–Sex")!==fimDeSemana;
+  const minutos=t=>Number(t.p.slice(0,2))*60+Number(t.p.slice(3));
 
   function nextTrain(list){
-    return list.filter(t=>{ const [h,m]=t.p.split(":").map(Number); return h*60+m>=cur; })[0];
+    return list.find(t=>circula(t)&&minutos(t)>=cur);
   }
   function trainRow(t, nextT, accentCol){
-    const [ph,pm]=t.p.split(":").map(Number);
-    const isPast=(ph*60+pm)<cur;
+    const isPast=!circula(t)||minutos(t)<cur;
     const isNext=t===nextT;
     const tipoCol=t.tipo==="IC"?"var(--c-blue)":"var(--c-green)";
     return `<div style="display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:5px;margin-bottom:2px;`
@@ -178,6 +187,8 @@ function loadTransp(_force){
 
   const nextLX=nextTrain(HORARIOS_LX_EV);
   const nextEV=nextTrain(HORARIOS_EV_LX);
+
+  const semMais='<div style="font-size:.74rem;color:var(--amber);margin-top:3px">Sem mais partidas hoje</div>';
 
   /* Tab 1: Passes */
   const htmlPasses=`
@@ -215,7 +226,7 @@ function loadTransp(_force){
             <span style="font-size:.74rem;color:var(--t3);margin-left:4px">${window.nfr(l.tipo)} · ${window.nfr(l.dur)}</span></div>
           <div style="font-size:.74rem;font-weight:600;color:var(--accent)">Consultar CP</div>
         </div>`).join("")}
-        <div style="font-size:.74rem;color:var(--t3);margin-top:5px">Tarifários ocasionais ${ANO}. CP Lisboa: preço simples para zona 1; o total depende das zonas. <a href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">Consultar CP</a> · <a href="https://www.metrolisboa.pt/2025/12/19/novas-tarifas-2026/" target="_blank" rel="noopener noreferrer">Metro Lisboa</a> · <a href="https://andante.pt/comprar/andante-azul/" target="_blank" rel="noopener noreferrer">Andante</a></div>
+        <div style="font-size:.74rem;color:var(--t3);margin-top:5px">Tarifários ocasionais ${ANO}. CP Lisboa: preço simples para zona 1; o total depende das zonas. <a href="https://www.cp.pt/passageiros/pt" target="_blank" rel="noopener noreferrer">Consultar CP</a> · <a href="https://www.metrolisboa.pt/${from2027?"2026/12/18/novas-tarifas-2027":"2025/12/19/novas-tarifas-2026"}/" target="_blank" rel="noopener noreferrer">Metro Lisboa</a> · <a href="https://andante.pt/comprar/andante-azul/" target="_blank" rel="noopener noreferrer">Andante</a></div>
         <div style="background:var(--b2);border-radius:5px;padding:5px 7px;margin-top:6px;font-size:.74rem;color:var(--t2)">O estado operacional e os avisos de greve da CP e do Metro não são consultados em direto; os alertas da Carris Metropolitana estão no separador ⚠ Alertas. Confirme junto dos operadores.</div>
       </div>
     </div>`;
@@ -224,27 +235,29 @@ function loadTransp(_force){
   const htmlHor=`
     <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:6px">
       🚆 Horários CP Lisboa↔Évora
-      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · horário publicado para vigorar desde 14 Dez 2025 · confirmar alterações na CP</span>
+      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · horário em vigor desde 13 Dez 2026 · confirmar alterações na CP</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
       <div>
         <div style="font-size:.74rem;font-weight:600;color:var(--amber);margin-bottom:4px">Lisboa Or. → Évora</div>
         ${HORARIOS_LX_EV.map(t=>trainRow(t,nextLX,"var(--c-amber)")).join("")}
+        ${nextLX?"":semMais}
         <div style="font-size:.74rem;color:var(--t3);margin-top:3px">chegada Évora</div>
       </div>
       <div>
         <div style="font-size:.74rem;font-weight:600;color:var(--green);margin-bottom:4px">Évora → Lisboa Or.</div>
         ${HORARIOS_EV_LX.map(t=>trainRow(t,nextEV,"var(--c-green)")).join("")}
+        ${nextEV?"":semMais}
         <div style="font-size:.74rem;color:var(--t3);margin-top:3px">chegada Lisboa</div>
       </div>
     </div>
     <div style="font-size:.74rem;color:var(--t3);margin-top:6px;line-height:1.5">
-      IC = Intercidades · reserva obrigatória · tarifa varia por serviço · R = Regional · ▶ próxima partida
+      IC = Intercidades · reserva obrigatória · tarifa varia por serviço · ▶ próxima partida · esbatido: já partiu ou não circula hoje
     </div>
     <div style="background:var(--b2);border-radius:7px;padding:8px 10px;margin-top:8px">
       <div style="font-size:.74rem;font-weight:700;color:var(--amber);margin-bottom:3px">🏛️ Évora · Transportes</div>
       <div style="font-size:.74rem;color:var(--t2);line-height:1.6">
-        CP Lisboa↔Évora: ~6 comboios/dia · 1h33 · tarifa varia por serviço e data<br>
+        CP Lisboa↔Évora: 5 a 6 Intercidades por dia · 1h38 a 1h47 · tarifa varia por serviço e data<br>
         Autocarros regionais: passes e preços variam por linha e operador<br>
         Táxi/TVDE: Bolt e Uber disponíveis em Évora cidade<br>
         <span style="color:var(--t3)">Nota: sem Metro ou BRT — a CP é o transporte estrutural para Lisboa</span>
