@@ -1,5 +1,21 @@
 [
   {
+    "id": "eletricidade-2026-12-31",
+    "anchor": "#card-elec",
+    "title": "Eletricidade a 31 dez: mais barata das 11:30 às 14:30",
+    "summary": "Preço grossista (OMIE): 0,001 €/kWh, contra 0,055 de média do dia. Só conta em tarifas indexadas.",
+    "updated": "2026-12-30",
+    "image": "data/share/eletricidade-2026-12-31.706d90a6.png"
+  },
+  {
+    "id": "euromilhoes-2026-12-29",
+    "anchor": "#card-lottery",
+    "title": "Euromilhões: 25 milhões € no próximo sorteio",
+    "summary": "Previsão do 1.º prémio. Chave de 29 dez: 13 26 35 36 37 + 6 10 (Santa Casa).",
+    "updated": "2026-12-30",
+    "image": "data/share/euromilhoes-2026-12-29.1abd7030.png"
+  },
+  {
     "id": "eletricidade-2026-12-29",
     "anchor": "#card-elec",
     "title": "Eletricidade a 29 dez: mais barata das 09:45 às 12:45",

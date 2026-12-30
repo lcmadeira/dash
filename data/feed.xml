@@ -2,10 +2,26 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-PT">
   <id>https://lcmadeira.github.io/dash/</id>
   <title>Portugal hoje · o que mudou</title>
-  <updated>2026-12-29T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Portugal hoje</name></author>
   <link href="https://lcmadeira.github.io/dash/"/>
   <link rel="self" href="https://lcmadeira.github.io/dash/data/feed.xml"/>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-31</id>
+    <title>Eletricidade a 31 dez: mais barata das 11:30 às 14:30</title>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-elec"/>
+    <summary>Preço grossista (OMIE): 0,001 €/kWh, contra 0,055 de média do dia. Só conta em tarifas indexadas.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/eletricidade-2026-12-31.706d90a6.png"/>
+  </entry>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#euromilhoes-2026-12-29</id>
+    <title>Euromilhões: 25 milhões € no próximo sorteio</title>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-lottery"/>
+    <summary>Previsão do 1.º prémio. Chave de 29 dez: 13 26 35 36 37 + 6 10 (Santa Casa).</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/euromilhoes-2026-12-29.1abd7030.png"/>
+  </entry>
   <entry>
     <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-29</id>
     <title>Eletricidade a 29 dez: mais barata das 09:45 às 12:45</title>
