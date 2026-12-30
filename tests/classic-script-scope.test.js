@@ -441,6 +441,16 @@ test("agriculture falls back to Yahoo through public proxies and never asks Stoo
   assert.equal(savedCache[0].vol, 5000);
   assert.match(body.innerHTML, /105,0/);
   assert.match(body.innerHTML, /5,00%/);
+
+  context.fetchFirstOk = async () => { throw new Error("sem rede"); };
+  await context.loadAgri(true);
+  assert.match(body.innerHTML, /referência de 30\/12\/2026/);
+  assert.doesNotMatch(body.innerHTML, /▲|▼/);
+
+  context.lsGet = () => [1, 2, 3, 4, 5, 6].map(() => ({ close: 83, chg: -5, hi: 90, lo: 88, vol: 1 }));
+  await context.loadAgri(false);
+  assert.match(body.innerHTML, /variação por confirmar/);
+  assert.doesNotMatch(body.innerHTML, /90,0/);
 });
 
 test("exports card renders both views and ignores unknown modes", async () => {
