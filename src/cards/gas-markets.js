@@ -156,6 +156,23 @@ async function fetchGasStorage() {
     return isValidGasStorage(cached) ? cached : null;
   }
 }
+/* Enchimento da UE nos últimos dias (eu.history: [data, %] por ordem de data). */
+function gasHistoryHtml(history) {
+  const points = (Array.isArray(history) ? history : []).filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p?.[0]) && Number.isFinite(p?.[1]));
+  if (points.length < 2) return "";
+  const values = points.map(p => p[1]);
+  const min = Math.min(...values), range = Math.max(...values) - min || 1;
+  const line = values.map((v, i) => `${(i / (values.length - 1) * 200).toFixed(1)},${(37 - (v - min) / range * 34).toFixed(1)}`).join(" ");
+  const [first, last] = [points[0], points.at(-1)];
+  const label = p => `${mibgasDay(p[0])} · ${window.nf(p[1], 1)}%`;
+  return `<svg viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="Reservas da UE de ${label(first)} a ${label(last)}" style="display:block;width:100%;height:40px">
+      <polyline points="${line}" fill="none" stroke="var(--c-blue)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:.74rem;color:var(--t3);margin-bottom:8px">
+      <span>${label(first)}</span><span>${label(last)}</span>
+    </div>`;
+}
+window.gasStorageHtml = gasStorageHtml;
 function gasStorageHtml(d) {
   if (!d) return "";
   const pct = v => `${window.nf(v, 1)}%`;
@@ -164,6 +181,7 @@ function gasStorageHtml(d) {
       🏭 Reservas de gás · UE ${pct(d.eu.full)}
       <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · ${before(d.eu.yearAgo)} · ${mibgasDay(d.date)}</span>
     </div>
+    ${gasHistoryHtml(d.eu.history)}
     ${d.countries.map(c => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
         <div style="min-width:22px;font-size:.75rem">${GAS_COUNTRIES[c.code][0]}</div>
         <div style="min-width:76px;font-size:.74rem;color:var(--t2)">${GAS_COUNTRIES[c.code][1]}</div>

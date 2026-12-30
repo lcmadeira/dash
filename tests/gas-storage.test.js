@@ -21,7 +21,9 @@ test("junta a UE e os países, com o mesmo dia um ano antes", async () => {
     asked.push(query);
     return query.includes("date=2025-12-27") ? reply(["2025-12-27", "64.15"]) : reply(["2026-12-27", "54.78"]);
   });
-  assert.deepEqual(storage.eu, { full: 54.78, yearAgo: 64.15 });
+  assert.deepEqual(storage.eu, { full: 54.78, yearAgo: 64.15, history: [["2026-12-27", 54.78]] });
+  assert.ok(asked.includes("type=eu&size=90"));
+  assert.ok(storage.countries.every(c => !("entries" in c)));
   assert.deepEqual(storage.countries.map(c => c.code), COUNTRIES);
   assert.ok(asked.includes("country=de&date=2025-12-27"));
 });
@@ -104,4 +106,11 @@ test("a chave não aparece nos erros nem no registo", async () => {
   const { get, seen } = fakeClient([() => answer(500), echo]);
   await assert.rejects(get("type=eu"), error => !error.message.includes(KEY) && error.message.includes("***") && !error.cause);
   assert.ok(!seen.logs.join("\n").includes(KEY));
+});
+
+test("a série da UE vai por ordem de data e sem valores inválidos", async () => {
+  const storage = await collectStorage(async query => (query.startsWith("type=eu&size")
+    ? reply(["2026-12-27", "54.78"], ["2026-12-25", "55.6"], ["2026-12-26", "-"])
+    : reply(["2026-12-27", "50"])));
+  assert.deepEqual(storage.eu.history, [["2026-12-25", 55.6], ["2026-12-27", 54.78]]);
 });
