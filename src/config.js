@@ -30,7 +30,7 @@ const STATIC_REFERENCE_POLICY = {
     ? { source: "SMN 2027 · aguarda publicação", observedAt: "2027-01-01", maxAgeDays: 395 }
     : { source: "DL 139/2025 · SMN 2026", observedAt: "2026-01-01", maxAgeDays: 395 },
   /* Calendário: datas fixas Fed/BCE até 16-12-2027 (src/widgets/economic-calendar.js), revistas a 27-11-2026; fica "antiga" a 16-12-2027. observedAt nunca no futuro (dá "data inválida"). */
-  cal: { source: "datas oficiais Fed, BCE e INE", observedAt: "2026-11-27", maxAgeDays: 384 },
+  cal: { source: "Fed e BCE oficiais; restantes previstas", observedAt: "2026-11-27", maxAgeDays: 384 },
   cp: { source: "CP · horário Lisboa↔Évora", observedAt: "2026-12-13", maxAgeDays: 365 },
   transp: { source: `Tarifas de ${FROM_2027 ? 2027 : 2026}`, observedAt: `${FROM_2027 ? 2027 : 2026}-01-01`, maxAgeDays: 395 },
   tax: { source: "Portal das Finanças · prazos de 2027", observedAt: "2026-12-16", maxAgeDays: 400 },
