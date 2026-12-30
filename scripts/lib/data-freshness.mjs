@@ -63,7 +63,7 @@ export const STATIC_RULES = [
   ["fixo: tendência IPHab", "trend", 190],
 ];
 /* Entradas de STATIC_REFERENCE_POLICY sem fonte em direto (as restantes só aparecem quando a fonte falha). */
-export const STATIC_POLICY_KEYS = ["conflicts", "smn", "transp", "cp", "tax", "press", "cal", "bce-taxas"];
+export const STATIC_POLICY_KEYS = ["conflicts", "smn", "transp", "cp", "tax", "press", "cal", "bce-taxas", "calendario-escolar", "erse-tarifas"];
 
 /**
  * @param {{periods?: Record<string, string>, policy?: Record<string, {observedAt: string, maxAgeDays: number}>}} config De src/config.js.

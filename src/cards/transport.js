@@ -89,7 +89,7 @@ async function loadCarrisAlerts(force=false){
     if(!Array.isArray(raw)){
       const j=await fetchJsonFirstOk(CARRIS_ALERTS_URL,{},10000,["direct"],x=>Array.isArray(x?.data));
       raw=j.data;
-      lsSet("carris_alerts_v1",raw,{source:"Carris Metropolitana via API Aberta",state:j.stale?"stale":"live"});
+      lsSet("carris_alerts_v1",raw,{source:"Carris Metropolitana via API Aberta",state:j.stale?"stale":"live",observedAt:Date.now()});
     }
     carrisAlerts=normalizeCarrisAlerts(raw);
     renderCarrisAlerts();

@@ -16,6 +16,7 @@ const HOL_MUNIC = {
   "Porto":            { month: 6, day: 24, name: "São João" },
   "Braga":            { month: 6, day: 24, name: "São João" },
   "Évora":            { month: 6, day: 29, name: "São Pedro" },
+  "Funchal":          { month: 8, day: 21, name: "Dia da Cidade" },
   "Coimbra":          { month: 7, day: 4,  name: "Rainha Santa Isabel" },
   "Aveiro":           { month: 5, day: 12, name: "Santa Joana" },
   "Viseu":            { month: 9, day: 21, name: "São Mateus" },
@@ -188,7 +189,7 @@ async function fetchYear(year, force){
   try{
     const list = await fetchJsonFirstOk(`https://date.nager.at/api/v3/PublicHolidays/${year}/PT`, {}, 10000);
     if(!Array.isArray(list) || !list.length) throw new Error("resposta sem feriados");
-    lsSet(key, list, { source: "date.nager.at", state: "live" });
+    lsSet(key, list, { source: "date.nager.at", state: "live", observedAt: Date.now() });
     return list;
   }catch(e){
     const stale = readStale(key);

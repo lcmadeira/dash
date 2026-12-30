@@ -544,6 +544,7 @@ function renderGasPT(){
     const eur=v=>v.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2});
     const expired=E.validTo && now > new Date(`${E.validTo}T23:59:59`);
     const period=`${E.validFrom.split("-").reverse().join("/")} a ${E.validTo.split("-").reverse().join("/")}`;
+    const updated=Boolean(E.update) && !expired && now >= new Date(`${E.update.from}T00:00:00`);
     const status=expired
       ? `<span style="color:var(--amber)">\u26a0 período terminou; confirmar tarifas do ano gás seguinte</span>`
       : `em vigor de ${period}`;
@@ -555,7 +556,8 @@ function renderGasPT(){
     <div style="font-size:.74rem;color:var(--t2)">Variação face a ${Number(E.gasYear.slice(0,4))-1}-${E.gasYear.slice(0,4)} (\u2264 10 000 m\u00b3/ano)</div>
     <div style="font-size:.75rem;font-weight:700;color:var(--red)">+${E.variationPct.toLocaleString("pt-PT",{minimumFractionDigits:1})}%</div>
   </div>
-  ${E.bills.map(b=>`
+  ${updated ? `<div style="font-size:.74rem;color:var(--t2);margin-bottom:4px">Desde ${E.update.from.split("-").reverse().join("/")} a energia sobe 0,002 €/kWh; a diferença em cada fatura é face a dezembro.</div>` : ""}
+  ${(updated ? E.update.bills : E.bills).map(b=>`
     <div style="background:var(--b2);border-radius:7px;padding:6px 10px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">
       <div>
         <div style="font-size:.74rem;font-weight:600;color:var(--text)">${b.label}</div>
