@@ -176,6 +176,30 @@ function gasStorageHtml(d) {
     <div style="font-size:.74rem;color:var(--t3);margin:4px 0 8px">A cinzento, o mesmo dia um ano antes · Fonte: GIE AGSI</div>`;
 }
 
+/* Mesma regra que parseYahooChart em worker/src/index.js (o site não importa o módulo do Worker):
+   o Yahoo chega a congelar o preço de `meta` enquanto a série diária continua. */
+function parseTtfChart(j){
+  const result=j?.chart?.result?.[0];
+  const meta=result?.meta;
+  if(!meta) return null;
+  const closes=result.indicators?.quote?.[0]?.close;
+  const bars=(Array.isArray(result.timestamp)?result.timestamp:[])
+    .map((t,i)=>({t:Number(t)*1000,close:Number(closes?.[i])}))
+    .filter(b=>Number.isFinite(b.t)&&Number.isFinite(b.close)&&b.close>0);
+  const last=bars[bars.length-1];
+  let price=Number(meta.regularMarketPrice);
+  let hi=meta.regularMarketDayHigh||price, lo=meta.regularMarketDayLow||price;
+  let observedAt=Number.isFinite(Number(meta.regularMarketTime))?Number(meta.regularMarketTime)*1000:undefined;
+  if(bars.length>=2&&observedAt&&last.t-observedAt>24*3600*1000){
+    price=hi=lo=last.close;
+    observedAt=last.t;
+  }
+  if(!(Number.isFinite(price)&&price>0&&price<500)) return null;
+  const prev=Number(bars.length>=2?bars[bars.length-2].close:meta.previousClose)||price;
+  return {price,prev,hi,lo,chg:(price-prev)/prev*100,observedAt,live:true,src:"Yahoo"};
+}
+window.parseTtfChart = parseTtfChart;
+
 function loadTTF(force=false){
   const el=document.getElementById("ttf-body");
   if(!el) return;
@@ -224,13 +248,7 @@ function loadTTF(force=false){
     const url=`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=5d&interval=1d`;
     try{
       const j=await fetchJsonFirstOk(url,{signal:AbortSignal.timeout(9000)},9000,["allorigins","corsproxy"],data=>Boolean(data?.chart?.result?.[0]?.meta?.regularMarketPrice));
-      const meta=j?.chart?.result?.[0]?.meta;
-      const price=meta?.regularMarketPrice;
-      const prev=meta?.previousClose||meta?.chartPreviousClose||price;
-      if(Number.isFinite(price)&&price>0&&price<500)
-        return {price,prev,hi:meta.regularMarketDayHigh||price,
-                lo:meta.regularMarketDayLow||price,
-                chg:prev?((price-prev)/prev*100):0,live:true,src:"Yahoo"};
+      return parseTtfChart(j);
     }catch{}
     return null;
   }
@@ -401,7 +419,7 @@ function loadTTF(force=false){
     try{
       const data = await fetchTTFYahoo();
       if(data){
-        lsSet(CK, data);
+        lsSet(CK, data, {source:"Yahoo Finance · TTF=F (proxy)", state:"live", observedAt:data.observedAt});
         try{ addToHistory('ttf_eur_mwh', data.price); }catch{}
         render(data, "Yahoo");
         loadGasPT();

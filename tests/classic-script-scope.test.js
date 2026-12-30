@@ -2211,3 +2211,60 @@ test("Évora bus tab only shows what has an official source", async () => {
   assert.match(tab, /linhas 1912 e 1916/);
   assert.match(tab, /comboios-lisboa-evora-beja-1"/);
 });
+
+test("transport card keeps the chosen tab when it is drawn again", async () => {
+  const context = createBrowserContext();
+  const nodes = {};
+  const node = () => ({ innerHTML: "", style: {}, classList: { add() { this.on = true; }, remove() { this.on = false; } } });
+  const body = {
+    set innerHTML(_html) {
+      for (const id of ["tr-passes", "tr-horarios", "tr-autocarros", "tr-alertas", "tr-tab-p", "tr-tab-h", "tr-tab-b", "tr-tab-a"]) nodes[id] = node();
+    },
+  };
+  context.document = {
+    getElementById: id => (id === "transp-body" ? body : nodes[id] ?? null),
+    querySelectorAll: () => ["tr-tab-p", "tr-tab-h", "tr-tab-b", "tr-tab-a"].map(id => nodes[id]),
+  };
+  let alertRequests = 0;
+  context.lsGet = () => null;
+  context.lsSet = () => {};
+  context.fetchJsonFirstOk = async () => { alertRequests += 1; return { data: [] }; };
+  context.AbortSignal = AbortSignal;
+  vm.runInContext(await readFile("src/cards/transport.js", "utf8"), context);
+
+  context.loadTransp();
+  context.switchTr("autocarros", nodes["tr-tab-b"]);
+  context.loadTransp();
+  assert.equal(nodes["tr-autocarros"].style.display, "");
+  assert.equal(nodes["tr-passes"].style.display, "none");
+  assert.equal(nodes["tr-tab-b"].classList.on, true);
+
+  context.switchTr("alertas", nodes["tr-tab-a"]);
+  await new Promise(resolve => setImmediate(resolve));
+  const before = alertRequests;
+  context.loadTransp(true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(nodes["tr-alertas"].style.display, "");
+  assert.ok(before > 0 && alertRequests > before);
+});
+
+test("TTF proxy fallback ignores a frozen Yahoo price", async () => {
+  const context = createBrowserContext();
+  vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);
+  const day = d => Date.UTC(2026, 11, d, 8) / 1000;
+  const chart = (price, time) => ({ chart: { result: [{
+    meta: { regularMarketPrice: price, regularMarketTime: time, chartPreviousClose: 50 },
+    timestamp: [day(27), day(28), day(29)],
+    indicators: { quote: [{ close: [60, 62, 64] }] },
+  }] } });
+
+  const frozen = context.parseTtfChart(chart(65.345, day(16)));
+  assert.equal(frozen.price, 64);
+  assert.equal(frozen.prev, 62);
+  assert.equal(frozen.observedAt, day(29) * 1000);
+
+  const fresh = context.parseTtfChart(chart(64.5, day(29) + 3600));
+  assert.equal(fresh.price, 64.5);
+  assert.equal(fresh.prev, 62);
+  assert.equal(context.parseTtfChart({}), null);
+});

@@ -323,7 +323,7 @@ export function parseYahooChart(body, { withSeries = false } = {}) {
     marketTime: Number.isFinite(Number(meta.regularMarketTime)) ? Number(meta.regularMarketTime) * 1000 : null,
   };
   // O Yahoo chega a congelar o preço de `meta` (TTF=F desde 16-12-2026) enquanto a série diária continua:
-  // com uma barra mais de 24 h posterior, vale o último fecho.
+  // com uma barra mais de 24 h posterior, vale o último fecho. Regra repetida em parseTtfChart (src/cards/gas-markets.js).
   const last = bars[bars.length - 1];
   if (bars.length >= 2 && quote.marketTime && last.t * 1000 - quote.marketTime > 24 * 3600 * 1000) {
     quote = { ...quote, price: last.close, prev: prevFromBars, hi: last.close, lo: last.close, volume: null, marketTime: last.t * 1000 };

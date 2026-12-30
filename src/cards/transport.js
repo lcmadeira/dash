@@ -3,7 +3,11 @@
 /* ══════════════════════════════════════════════════════
    TRANSPORTES PT
    ══════════════════════════════════════════════════════ */
+/* Separador escolhido: loadTransp refaz o card (arranque, entrada no ecrã, ↺) e repõe-no. */
+let TR_TAB="passes";
+const TR_TAB_BTN={passes:"tr-tab-p",horarios:"tr-tab-h",autocarros:"tr-tab-b",alertas:"tr-tab-a"};
 function switchTr(tab,btn){
+  TR_TAB=tab;
   document.querySelectorAll("#tr-tab-p,#tr-tab-h,#tr-tab-b,#tr-tab-a").forEach(b=>b.classList.remove("on"));
   btn.classList.add("on");
   [["tr-passes","passes"],["tr-horarios","horarios"],["tr-autocarros","autocarros"],["tr-alertas","alertas"]].forEach(([id,name])=>{
@@ -298,6 +302,8 @@ function loadTransp(_force){
     <div id="tr-alertas" style="display:none"></div>
   `;
   carrisAlerts=_force?null:carrisAlerts;
+  const btn=TR_TAB!=="passes"&&document.getElementById(TR_TAB_BTN[TR_TAB]);
+  if(btn) switchTr(TR_TAB,btn);
 }
 window.switchTr = switchTr;
 window.renderCarrisAlerts = renderCarrisAlerts;
