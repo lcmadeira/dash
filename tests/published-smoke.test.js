@@ -14,7 +14,7 @@ test("published-site smoke check validates dashboard markers and critical assets
     'src="src/cards/elec.js?v=20261102-2"',
     'src="src/fetch.js?v=1"', 'src="src/cache.js?v=1"',
     'src="sw.js"',
-    'src="src/ui.js?v=1"', 'src="src/cards/briefing.js?v=1"', 'src="src/app.js?v=1"',
+    'src="src/ui.js?v=1"', 'src="src/map.js?v=1"', 'src="src/cards/briefing.js?v=1"', 'src="src/app.js?v=1"',
   ].join(" ");
   const fakeFetch = async url => {
     const parsed = new URL(url);
@@ -24,8 +24,8 @@ test("published-site smoke check validates dashboard markers and critical assets
     return new Response(body, { status: 200 });
   };
 
-  assert.equal(await checkPublishedSite("https://example.test/dash/", fakeFetch), 13);
-  assert.equal(paths.length, 14);
+  assert.equal(await checkPublishedSite("https://example.test/dash/", fakeFetch), 14);
+  assert.equal(paths.length, 15);
   assert.ok(paths.includes("/dash/src/cards/briefing.js"));
   assert.ok(paths.includes("/dash/src/cards/news.js"));
   assert.ok(paths.includes("/dash/src/cards/elec.js"));

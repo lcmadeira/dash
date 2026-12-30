@@ -20,6 +20,7 @@ export async function checkPublishedSite(base, request = fetch) {
     "src/fetch.js",
     "src/cache.js",
     "src/ui.js",
+    "src/map.js",
     "src/cards/briefing.js",
     "src/cards/elec.js",
     "src/cards/news.js",
