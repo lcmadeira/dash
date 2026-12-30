@@ -112,7 +112,7 @@ test("static economic fallback references declare a review period", async () => 
   const context = createBrowserContext();
   vm.runInContext(await readFile("src/config.js", "utf8"), context);
   const policy = context.STATIC_REFERENCE_POLICY;
-  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
+  assert.deepEqual(Object.keys(policy).sort(), ["agri", "cal", "co2", "conflicts", "cp", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
   for (const entry of Object.values(policy)) {
     assert.ok(Number.isFinite(Date.parse(entry.observedAt)));
     assert.ok(Number.isFinite(entry.maxAgeDays) && entry.maxAgeDays > 0);
@@ -519,10 +519,13 @@ test("recession card describes spread readings precisely and recovers from inval
   assert.equal(typeof context.loadRec, "function");
   assert.equal(typeof context.setRecTrendDays, "function");
   await context.loadRec();
-  assert.match(body.innerHTML, /ref\. Mar 2026/);
+  assert.match(body.innerHTML, /valores de reserva/);
   assert.match(body.innerHTML, /Leituras negativas/);
-  assert.match(body.innerHTML, /indicador é historicamente associado/);
+  assert.match(body.innerHTML, /Curva normalizada/);
   assert.doesNotMatch(body.innerHTML, /mercados não sinalizam recessão iminente/);
+  context.lsGet = () => [["2023-06-29", -1.02], ["2023-06-30", -1.06]];
+  await context.loadRec();
+  assert.match(body.innerHTML, /Curva invertida[\s\S]*indicador é historicamente associado/);
   assert.doesNotThrow(() => vm.runInContext('const APP_REC_PREF = REC_TREND_PREF_KEY;', context));
 });
 
@@ -2117,4 +2120,40 @@ test("gas PT card shows the daily MIBGAS value instead of the September estimate
   assert.match(body.innerHTML, /4,9% vs dia anterior/);
   assert.match(body.innerHTML, /MIBGAS · 27\/12/);
   assert.doesNotMatch(body.innerHTML, /Spread MIBGAS|Spread sazonal|81,20/);
+});
+
+test("transport card highlights only trains that run on that day", async () => {
+  const calendar = await readFile("src/market-calendar.js", "utf8");
+  const source = await readFile("src/cards/transport.js", "utf8");
+  const next = now => {
+    const context = createBrowserContext(now);
+    const body = { innerHTML: "" };
+    context.document = { getElementById: id => (id === "transp-body" ? body : null), querySelectorAll: () => [] };
+    vm.runInContext(calendar, context);
+    vm.runInContext(source, context);
+    context.loadTransp();
+    const [lx, ev] = body.innerHTML.split("IC = Intercidades")[0].split("Lisboa Or. → Évora</div>")[1].split("Évora → Lisboa Or.</div>");
+    const departure = column => column.split('margin-bottom:2px;').slice(1)
+      .find(row => row.includes("▶"))?.match(/min-width:38px">(\d\d:\d\d)</)[1] ?? null;
+    return { lx: departure(lx), ev: departure(ev), none: body.innerHTML.includes("Sem mais partidas hoje") };
+  };
+  // Quarta-feira útil: o das 09:58 é só de fim de semana.
+  assert.deepEqual(next("2026-12-30T09:30:00Z"), { lx: "13:35", ev: "11:28", none: false });
+  // Sábado.
+  assert.deepEqual(next("2027-01-09T06:00:00Z"), { lx: "09:58", ev: "09:12", none: false });
+  // Feriados: fixo (sexta, 1-1) e Sexta-Feira Santa (26-3-2027).
+  assert.deepEqual(next("2027-01-01T06:00:00Z"), { lx: "09:58", ev: "09:12", none: false });
+  assert.deepEqual(next("2027-03-26T06:00:00Z"), { lx: "09:58", ev: "09:12", none: false });
+  // Hora de verão: 07:30 UTC já são 08:30 em Lisboa.
+  assert.deepEqual(next("2027-06-09T07:30:00Z"), { lx: "09:02", ev: "09:12", none: false });
+  assert.deepEqual(next("2026-12-30T22:00:00Z"), { lx: null, ev: null, none: true });
+});
+
+test("recession fallback keeps the sign of the official US Treasury curve", async () => {
+  const source = await readFile("src/cards/recession.js", "utf8");
+  const context = createBrowserContext();
+  vm.runInContext(source.replace("window.loadRec = loadRec;", "window.loadRec = loadRec; window.__fallback = REC_FALLBACK_DATA;"), context);
+  const rows = JSON.parse(JSON.stringify(context.__fallback));
+  assert.deepEqual(rows.at(-1), ["2026-12-29", 0.22]);
+  assert.ok(rows.filter(([date]) => date >= "2025-01-01").every(([, value]) => value > 0));
 });

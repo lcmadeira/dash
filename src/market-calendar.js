@@ -52,4 +52,5 @@
   }
 
   window.getLisbonMarketContext = getLisbonMarketContext;
+  window.easterSunday = easterSunday;
 })();
