@@ -28,7 +28,7 @@ const STATIC_REFERENCE_POLICY = {
   "bce-taxas": { source: "BCE · taxas diretoras e Banco de Portugal · spread", observedAt: "2026-12-30", maxAgeDays: 60 },
   exp: { source: "INE · 12 meses até out 2026", observedAt: "2026-10-31", maxAgeDays: 400 },
   co2: { source: "Eurostat · valores fixos nov 2025–out 2026", observedAt: "2026-10-31", maxAgeDays: 455 },
-  conflicts: { source: "ACLED/CFR/Crisis Group · revisto nov 2026", observedAt: "2026-11-23", maxAgeDays: 120 },
+  conflicts: { source: "ACLED/CFR/Crisis Group · revisto dez 2026", observedAt: "2026-12-30", maxAgeDays: 120 },
   smn: FROM_2027
     ? { source: "SMN 2027 · aguarda publicação", observedAt: "2027-01-01", maxAgeDays: 395 }
     : { source: "DL 139/2025 · SMN 2026", observedAt: "2026-01-01", maxAgeDays: 395 },

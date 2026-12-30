@@ -502,7 +502,7 @@ document.addEventListener("visibilitychange", () => {
 (function(){
 
 const C=[
-  /* [nome, tipo, lat, lon, descrição, região] — revisto a 23-11-2026 (CrisisWatch out/2026 e imprensa); Ucrânia e Cuba a 30-12-2026 */
+  /* [nome, tipo, lat, lon, descrição, região] — revisto a 30-12-2026 por notícias de dezembro (base anterior: CrisisWatch out/2026) */
   ["Ucrânia","war",49.0,32.0,"5.º ano · tréguas curtas no Natal e Ano Novo, sem acordo","Europa"],
   ["Gaza","high",31.4,34.4,"Cessar-fogo frágil · ocupação parcial","Médio Oriente"],
   ["Sudão","war",15.5,32.5,"SAF vs RSF · ofensiva no Cordofão","África"],
@@ -513,15 +513,15 @@ const C=[
   ["Somália","war",5.1,46.2,"Al-Shabaab","África"],
   ["Iémen","war",15.5,48.5,"Houthis vs Arábia Saudita · ofensiva sobre Sanaa","Médio Oriente"],
   ["Síria","high",35.0,38.3,"Transição pós-Assad · violência sectária","Médio Oriente"],
-  ["Paquistão–Afeganistão","high",33.9,69.5,"Confrontos fronteiriços","Ásia"],
-  ["Líbano","high",33.9,35.5,"Guerra de 2026 · trégua frágil","Médio Oriente"],
-  ["Iraque","high",33.2,43.7,"Milícias pro-Irão","Médio Oriente"],
+  ["Paquistão–Afeganistão","high",33.9,69.5,"Ataques aéreos mútuos na fronteira","Ásia"],
+  ["Líbano","high",33.9,35.5,"Trégua frágil · Israel ocupa parte do sul","Médio Oriente"],
+  ["Iraque","high",33.2,43.7,"Desarmamento das milícias pró-Irão · ataques dos EUA","Médio Oriente"],
   ["Moçambique","high",-13.0,39.0,"Cabo Delgado · guerra de desgaste","África"],
   ["Nigéria N.","high",11.8,13.2,"Boko Haram · ISWAP","África"],
   ["Haiti","high",18.9,-72.3,"Gangues · tropas de El Salvador","Américas"],
   ["Cisjordânia","high",31.9,35.2,"Colonatos · IDF","Médio Oriente"],
   ["Burkina Faso","high",12.4,-1.5,"Junta · jihadistas","África"],
-  ["Taiwan","tension",24.0,121.0,"Exercícios de cerco do EPL","Ásia"],
+  ["Taiwan","tension",24.0,121.0,"Atividade militar chinesa em redor da ilha","Ásia"],
   ["Coreia Norte","tension",40.0,127.5,"Nuclear · ICBM","Ásia"],
   ["Irão","war",32.4,53.7,"Guerra com EUA/Israel desde fev · Ormuz","Médio Oriente"],
   ["Kosovo","tension",42.6,21.2,"Sérvia · NATO","Europa"],
@@ -532,7 +532,7 @@ const C=[
   ["Cuba","tension",23.1,-82.4,"Ataques aéreos dos EUA a Havana (28 dez)","Américas"],
   ["Venezuela","tension",8.0,-66.0,"Pós-Maduro · tutela dos EUA","Américas"],
   ["Paquistão–Índia","nuclear",30.0,73.0,"Caxemira · cessar-fogo de maio de 2025","Ásia"],
-  ["Rússia–OTAN","nuclear",55.0,37.6,"Drones no Báltico","Europa"],
+  ["Rússia–OTAN","nuclear",55.0,37.6,"Míssil russo abatido na Finlândia (23 dez) · drones","Europa"],
 ];
 
 const CC={war:"var(--c-red)",high:"var(--c-amber)",tension:"var(--c-violet)",nuclear:"var(--c-blue)"};
