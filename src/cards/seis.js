@@ -27,6 +27,11 @@
       .sort((a, b) => b.properties.time - a.properties.time);
   }
 
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  /* Raio em px: cresce exponencialmente com a magnitude, para um M4 se distinguir bem de um M1. */
+  const seisRadius = (mag) => Math.max(2, Math.min(15, 2.3 * 1.55 ** (mag - 1)));
+
   /** Carrega eventos sísmicos (IPMA via API Aberta; USGS como alternativa), com cache local e recuperação de dados antigos.
    * @param {boolean} [force=false] Se true, ignora o cache ainda válido.
    * @returns {Promise<void>}
@@ -140,24 +145,28 @@
     const med = use.filter((x) => x.properties.mag >= 2 && x.properties.mag < 3).length;
     const total24h = d.filter((x) => Date.now() - x.properties.time < 86400000).length;
 
-    const seisDots = use
-      .filter((f) => f.geometry?.coordinates)
-      .map((f) => {
-        const mag = f.properties.mag,
-          c = f.geometry.coordinates;
-        const col = mag >= 4 ? "#EF4444" : mag >= 3 ? "#F97316" : mag >= 2 ? "#F59E0B" : "#8B5CF6";
-        const r = Math.max(4, Math.min(11, mag * 2.5));
-        const dt = new Date(f.properties.time).toLocaleDateString("pt", { day: "2-digit", month: "2-digit" });
-        const tm = new Date(f.properties.time).toLocaleTimeString("pt", { hour: "2-digit", minute: "2-digit" });
-        return {
-          lat: c[1],
-          lon: c[0],
-          col,
-          r,
-          mag,
-          label: `<b>M${window.nf(mag, 1)}</b><br>${(f.properties.place || "").slice(0, 38)}<br>${dt} ${window.nfr(tm)}`,
-        };
-      });
+    const magColor = (mag) => (mag >= 4 ? "#EF4444" : mag >= 3 ? "#F97316" : mag >= 2 ? "#F59E0B" : "#8B5CF6");
+    const quakes = use.map((f) => {
+      if (!f.geometry?.coordinates) return null;
+      const mag = f.properties.mag, c = f.geometry.coordinates;
+      const hours = (Date.now() - f.properties.time) / 36e5;
+      const dt = new Date(f.properties.time).toLocaleDateString("pt", { day: "2-digit", month: "2-digit" });
+      const tm = new Date(f.properties.time).toLocaleTimeString("pt", { hour: "2-digit", minute: "2-digit" });
+      return {
+        lat: c[1],
+        lon: c[0],
+        color: magColor(mag),
+        r: seisRadius(mag),
+        alpha: hours < 24 ? 0.95 : hours < 72 ? 0.7 : 0.45,
+        halo: hours < 24,
+        label: mag >= 3 ? `M${window.nf(mag, 1)}` : "",
+        labelColor: "var(--text)",
+        priority: mag,
+        mag,
+        title: `M${window.nf(mag, 1)}`,
+        lines: [f.properties.place || "", `${dt} ${window.nfr(tm)}`, Number.isFinite(c[2]) && c[2] > 0 ? `Profundidade ${window.nf(c[2], 0)} km` : ""],
+      };
+    });
 
     const staleWarning = el.innerHTML.includes("A usar dados em cache") ? el.innerHTML : "";
 
@@ -188,17 +197,10 @@
       </div>
     </div>
 
-    <!-- MAPA GRANDE full-width -->
-    <div style="position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--b);background:#0a1020;margin-bottom:10px">
-      <canvas id="seis-map-canvas" style="width:100%;height:280px;display:block"></canvas>
-      <div id="seis-map-tip" style="position:absolute;background:#1E2340ee;border:1px solid #3D4560;
-           padding:5px 9px;border-radius:5px;font-size:.74rem;color:var(--text);pointer-events:none;
-           opacity:0;transition:opacity .15s;z-index:10;max-width:220px;line-height:1.5;
-           white-space:nowrap;top:8px;left:8px"></div>
-      <div style="position:absolute;top:6px;right:6px;background:#F59E0B22;border:1px solid #F59E0B44;
-           border-radius:4px;padding:2px 7px;font-family:var(--mono);font-size:.74rem;color:var(--amber)">
-        ${d[0]?.properties?.net === "ipma" ? "IPMA" : "USGS"} · ${window.nfr(periodo)}
-      </div>
+    <!-- MAPA -->
+    <div class="map-box" style="margin-bottom:10px">
+      <canvas id="seis-map-canvas" class="map-canvas"></canvas>
+      <div class="map-badge" style="color:var(--amber)">${d[0]?.properties?.net === "ipma" ? "IPMA" : "USGS"} · ${window.nfr(periodo)}</div>
     </div>
 
     <!-- Legenda -->
@@ -217,6 +219,7 @@
         </div>`,
         )
         .join("")}
+      <div style="font-size:.74rem;color:var(--t3);flex-basis:100%">Círculo maior = magnitude maior · anel = últimas 24 h · mais esbatido = mais antigo</div>
     </div>
 
     <!-- Lista + painel lateral -->
@@ -231,20 +234,20 @@
         </div>
         ${use
           .slice(0, 10)
-          .map((f) => {
+          .map((f, i) => {
             const p = f.properties,
               mag = p.mag.toFixed(1);
-            const col = mag >= 4 ? "#EF4444" : mag >= 3 ? "#F97316" : mag >= 2 ? "#F59E0B" : "#8B5CF6";
+            const col = magColor(Number(mag));
             const dt = new Date(p.time);
             const dts = dt.toLocaleDateString("pt", { day: "2-digit", month: "2-digit" });
             const tms = dt.toLocaleTimeString("pt", { hour: "2-digit", minute: "2-digit" });
             const place = (p.place || "").replace(/ of /g, " ").slice(0, 42);
-            return `<div style="display:grid;grid-template-columns:38px 1fr 80px;
+            return `<div data-seis="${i}" role="button" tabindex="0" title="Mostrar no mapa" style="cursor:pointer;display:grid;grid-template-columns:38px 1fr 80px;
                        align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--b)">
-              <div style="background:${col}22;border:1px solid ${col}55;border-radius:4px;
+              <div style="background:color-mix(in srgb, ${col} 13%, transparent);border:1px solid color-mix(in srgb, ${col} 33%, transparent);border-radius:4px;
                    padding:2px 4px;font-size:.74rem;font-weight:700;color:${col};text-align:center">${window.nfr(mag)}</div>
               <div style="font-size:.74rem;color:var(--text);white-space:nowrap;
-                   overflow:hidden;text-overflow:ellipsis">${window.nfr(place)}</div>
+                   overflow:hidden;text-overflow:ellipsis">${window.nfr(escapeHtml(place))}</div>
               <div style="font-size:.74rem;color:var(--t3);text-align:right;white-space:nowrap">
                 ${window.nfr(dts)}<br>${window.nfr(tms)}</div>
             </div>`;
@@ -286,167 +289,32 @@
       </div>
     </div>`;
 
-    (function () {
-      const canvas = document.getElementById("seis-map-canvas");
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const W = rect.width || canvas.parentElement.offsetWidth || 600;
-      const H = 280;
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-      const minLon = -32,
-        maxLon = 5,
-        minLat = 26,
-        maxLat = 46;
-      function proj(lat, lon) {
-        const pad = 0.02;
-        const x = ((lon - minLon) / (maxLon - minLon)) * (W * (1 - pad * 2)) + W * pad;
-        const y = (1 - (lat - minLat) / (maxLat - minLat)) * (H * (1 - pad * 2)) + H * pad;
-        return [x, y];
-      }
-      function draw(geo) {
-        ctx.fillStyle = "#0a1520";
-        ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,0.025)";
-        ctx.lineWidth = 0.4;
-        for (let lon = -30; lon <= 4; lon += 5) {
-          const [x] = proj(35, lon);
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, H);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(255,255,255,0.18)";
-          ctx.font = "7px monospace";
-          ctx.fillText(lon + "°", x + 2, H - 3);
-        }
-        for (let lat = 28; lat <= 44; lat += 4) {
-          const [, y] = proj(lat, -5);
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(W, y);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(255,255,255,0.18)";
-          ctx.fillText(lat + "°", 2, y - 2);
-        }
-        if (geo && geo.features) {
-          geo.features.forEach((f) => {
-            const geom = f.geometry;
-            if (!geom) return;
-            const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
-            polys.forEach((poly) => {
-              poly.forEach((ring) => {
-                let inView = false;
-                for (let i = 0; i < ring.length; i += 8) {
-                  if (ring[i][0] >= minLon - 2 && ring[i][0] <= maxLon + 2 && ring[i][1] >= minLat - 2 && ring[i][1] <= maxLat + 2) {
-                    inView = true;
-                    break;
-                  }
-                }
-                if (!inView) return;
-                ctx.beginPath();
-                ring.forEach(([lon, lat], i) => {
-                  const [x, y] = proj(lat, lon);
-                  if (i === 0) ctx.moveTo(x, y);
-                  else ctx.lineTo(x, y);
-                });
-                ctx.closePath();
-                ctx.fillStyle = "#1E2B4A";
-                ctx.fill();
-                ctx.strokeStyle = "#2A3A60";
-                ctx.lineWidth = 0.7;
-                ctx.stroke();
-              });
-            });
-          });
-        }
-        [
-          { lat: 39.5, lon: -8.0, txt: "Portugal" },
-          { lat: 39.0, lon: -3.5, txt: "Espanha" },
-          { lat: 38.7, lon: -27.5, txt: "Açores" },
-          { lat: 32.7, lon: -17.0, txt: "Madeira" },
-        ].forEach((l) => {
-          const [x, y] = proj(l.lat, l.lon);
-          ctx.fillStyle = "rgba(110,122,150,0.65)";
-          ctx.font = "italic 9px sans-serif";
-          ctx.fillText(l.txt, x, y);
-        });
-        seisDots.forEach((dot) => {
-          const [x, y] = proj(dot.lat, dot.lon);
-          if (x < -10 || x > W + 10 || y < -10 || y > H + 10) return;
-          const grd = ctx.createRadialGradient(x, y, 0, x, y, dot.r * 3.5);
-          grd.addColorStop(0, dot.col + "66");
-          grd.addColorStop(1, dot.col + "00");
-          ctx.beginPath();
-          ctx.arc(x, y, dot.r * 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = grd;
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(x, y, dot.r, 0, Math.PI * 2);
-          ctx.fillStyle = dot.col;
-          ctx.globalAlpha = 0.85;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = "rgba(255,255,255,0.3)";
-          ctx.lineWidth = 0.6;
-          ctx.stroke();
-          if (dot.mag >= 4.0) {
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 8px monospace";
-            ctx.textAlign = "center";
-            ctx.fillText("M" + dot.mag.toFixed(1), x, y - dot.r - 3);
-            ctx.textAlign = "left";
-          }
-        });
-        const tip = document.getElementById("seis-map-tip");
-        if (tip) {
-          canvas.onmousemove = function (e) {
-            const rect = canvas.getBoundingClientRect();
-            const sx = W / rect.width,
-              sy = H / rect.height;
-            const mx = (e.clientX - rect.left) * sx,
-              my = (e.clientY - rect.top) * sy;
-            let hit = null,
-              minD = Infinity;
-            seisDots.forEach((dot) => {
-              const [px, py] = proj(dot.lat, dot.lon);
-              const dist = Math.hypot(px - mx, py - my);
-              if (dist < Math.max(dot.r + 8, 14) && dist < minD) {
-                minD = dist;
-                hit = dot;
-              }
-            });
-            if (hit) {
-              tip.style.opacity = "1";
-              tip.style.left = Math.min(e.offsetX + 14, rect.width - 230) + "px";
-              tip.style.top = Math.max(e.offsetY - 10, 4) + "px";
-              tip.innerHTML = hit.label;
-            } else tip.style.opacity = "0";
-          };
-          canvas.onmouseleave = () => (tip.style.opacity = "0");
-        }
-      }
-      if (window._topoCache) draw(window._topoCache);
-      else {
-        ctx.fillStyle = "#0a1520";
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "#6E7A96";
-        ctx.font = "11px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("A carregar mapa...", W / 2, H / 2);
-        ctx.textAlign = "left";
-        let tries = 0;
-        const wait = setInterval(() => {
-          tries++;
-          if (window._topoCache) {
-            clearInterval(wait);
-            draw(window._topoCache);
-            return;
-          }
-          if (tries > 25) clearInterval(wait);
-        }, 200);
-      }
-    })();
+    const map = window.DashMap?.render($("seis-map-canvas"), {
+      geo: "data/geo/atlantico.json?v=1",
+      view: { minLon: -32, maxLon: -5, minLat: 29, maxLat: 45 },
+      height: (w) => Math.max(250, Math.min(360, w * 0.66)),
+      places: [
+        { lat: 40.1, lon: -7.2, text: "Portugal" },
+        { lat: 40.2, lon: -3.5, text: "Espanha" },
+        { lat: 40.6, lon: -28.2, text: "Açores" },
+        { lat: 34.0, lon: -17.0, text: "Madeira" },
+      ],
+      // Os maiores por baixo, para não taparem os pequenos.
+      markers: quakes.filter(Boolean).sort((a, b) => b.mag - a.mag),
+      summary: `Mapa de sismos: ${use.length} eventos em ${periodo}, magnitude máxima ${window.nf(maxMag, 1)}`,
+    });
+    el.querySelectorAll?.("[data-seis]").forEach((row) => {
+      const show = () => {
+        const quake = quakes[Number(row.dataset.seis)];
+        if (!map || !quake) return;
+        $("seis-map-canvas").scrollIntoView({ block: "nearest" });
+        map.highlight(quake);
+      };
+      row.addEventListener("click", show);
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); }
+      });
+    });
   }
 
   window.loadSeis = loadSeis;

@@ -4,6 +4,20 @@
    TRÁFEGO AÉREO — ADS-B (adsb.lol) pelo gateway
    ══════════════════════════════════════════════════════════════ */
 const AIR_LATE_MS=5*60*1000;
+/* Os mesmos escalões para a cor no mapa, a lista e as contagens (metros; FL100 = 3048 m). */
+const AIR_BANDS=[
+  {id:"ground",label:"Solo",col:"var(--c-slate)"},
+  {id:"low",label:"Abaixo de FL100",col:"var(--c-violet)",max:3048},
+  {id:"mid",label:"FL100-200",col:"var(--c-blue)",max:6096},
+  {id:"high",label:"FL200-300",col:"var(--c-cyan)",max:9144},
+  {id:"top",label:"FL300 ou mais",col:"var(--c-green)",max:Infinity},
+  {id:"unknown",label:"Sem altitude",col:"var(--t3)"},
+];
+function airBand(s){
+  if(s[8]) return AIR_BANDS[0];
+  if(!Number.isFinite(s[7])) return AIR_BANDS[5];
+  return AIR_BANDS.find(b=>s[7]<b.max);
+}
 async function loadAir(force=false){
   const el=$("air-body"); if(!el)return;
   el.innerHTML=ld();
@@ -31,16 +45,11 @@ async function loadAir(force=false){
     }
   }
 
-  /* ── Aeroportos PT+ES com coordenadas reais ── */
   const AIRPORTS=[
-    {lat:38.7756,lon:-9.1354,code:"LIS",name:"Lisboa Humberto Delgado",col:"#3B82F6"},
-    {lat:41.2481,lon:-8.6814,code:"OPO",name:"Porto Francisco Sá Carneiro",col:"#8B5CF6"},
-    {lat:37.0144,lon:-7.9659,code:"FAO",name:"Faro",col:"#10B981"},
-    {lat:32.6897,lon:-16.7781,code:"FNC",name:"Funchal",col:"#F59E0B"},
-    {lat:37.7412,lon:-25.6979,code:"PDL",name:"Ponta Delgada",col:"#06B6D4"},
-    {lat:40.1561,lon:-8.4692,code:"CBP",name:"Aeródromo de Coimbra",col:"#84CC16"},
-    {lat:40.4193,lon:-3.6917,code:"MAD",name:"Madrid Barajas",col:"#EF4444"},
-    {lat:41.2974,lon:2.0833, code:"BCN",name:"Barcelona El Prat",col:"#F97316"},
+    {lat:38.7756,lon:-9.1354,code:"LIS",name:"Lisboa Humberto Delgado"},
+    {lat:41.2481,lon:-8.6814,code:"OPO",name:"Porto Francisco Sá Carneiro"},
+    {lat:37.0144,lon:-7.9659,code:"FAO",name:"Faro"},
+    {lat:40.1561,lon:-8.4692,code:"CBP",name:"Aeródromo de Coimbra"},
   ];
 
   if(d?.live&&d.states?.length){
@@ -56,13 +65,8 @@ async function loadAir(force=false){
     const avgVel=vels.length?Math.round(vels.reduce((a,b)=>a+b,0)/vels.length):0;
     const maxVel=vels.length?Math.round(Math.max(...vels)):0;
 
-    const altBands=[
-      {label:"Solo",      col:"#6E7A96", count:ground.length},
-      {label:"<FL100",    col:"#8B5CF6", count:flying.filter(s=>s[7]>0&&s[7]<3048).length},
-      {label:"FL100-200", col:"#3B82F6", count:flying.filter(s=>s[7]>=3048&&s[7]<6096).length},
-      {label:"FL200-300", col:"#06B6D4", count:flying.filter(s=>s[7]>=6096&&s[7]<9144).length},
-      {label:">FL300",    col:"#10B981", count:flying.filter(s=>s[7]>=9144).length},
-    ];
+    const altBands=AIR_BANDS.map(b=>({...b,count:states.filter(x=>airBand(x)===b).length}))
+      .filter(b=>b.id!=="unknown"||b.count);
 
     const byCtry={};
     states.forEach(s=>{const c=s[2]||"?";byCtry[c]=(byCtry[c]||0)+1;});
@@ -92,15 +96,17 @@ async function loadAir(force=false){
     const age=Math.round((Date.now()-d.ts)/60000);
     const late=Date.now()-d.ts>=AIR_LATE_MS;
 
-    const airDots=states.filter(s=>s[5]!==null&&s[5]!==undefined&&s[6]!==null&&s[6]!==undefined).map(s=>{
-      const onGnd=s[8], alt=s[7]||0;
-      const col=onGnd?"#6E7A96":alt>9000?"#10B981":alt>6000?"#06B6D4":alt>3000?"#3B82F6":"#8B5CF6";
-      const cs=(s[1]||"").trim()||s[0];
-      const fl=alt?`FL${Math.round(alt/30.48/10)*10}`:"Solo";
-      const vel=s[9]?Math.round(s[9]*3.6)+"km/h":"";
-      return {lat:s[6],lon:s[5],col,r:onGnd?2:3,hdg:s[10]||0,
-              label:`<b>${escapeHtml(cs)}</b>${onGnd?" · Em terra":""}<br>${window.nfr(fl)} ${window.nfr(vel)}<br>${escapeHtml(s[2]||"")}`};
+    const located=states.filter(x=>Number.isFinite(x[5])&&Number.isFinite(x[6]));
+    const planes=[...located].sort((a,b)=>(a[8]?-1:a[7]||0)-(b[8]?-1:b[7]||0)).map(x=>{
+      const cs=(x[1]||"").trim()||x[0];
+      const fl=x[8]?"Em terra":Number.isFinite(x[7])?`FL${Math.round(x[7]/30.48/10)*10}`:"Sem altitude";
+      const vel=x[9]?`${Math.round(x[9]*3.6)} km/h`:"";
+      const trend=x[11]>2?"▲ A subir":x[11]<-2?"▼ A descer":"";
+      return {lat:x[6],lon:x[5],color:airBand(x).col,shape:x[8]?"square":"plane",r:x[8]?2.5:6,heading:x[10]||0,
+              title:cs,lines:[window.nfr([fl,vel].filter(Boolean).join(" · ")),trend,airline(cs),x[2]||""]};
     });
+    const airports=AIRPORTS.map(a=>({lat:a.lat,lon:a.lon,color:"var(--text)",r:3.5,hollow:true,
+      label:a.code,priority:3,title:a.code,lines:[a.name]}));
 
     el.innerHTML=`
     <!-- KPIs compactos numa linha -->
@@ -135,18 +141,10 @@ async function loadAir(force=false){
       </div>
     </div>
 
-    <!-- MAPA grande + legenda + barra altitude -->
-    <div style="position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--b);background:#0a1020;margin-bottom:10px">
-      <canvas id="air-map-canvas" style="width:100%;height:260px;display:block"></canvas>
-      <div id="air-map-tip" style="position:absolute;background:#1E2340ee;border:1px solid #3D4560;
-           padding:5px 9px;border-radius:5px;font-size:.74rem;color:var(--text);pointer-events:none;
-           opacity:0;transition:opacity .15s;z-index:10;max-width:200px;line-height:1.5;white-space:nowrap;
-           top:8px;left:8px"></div>
-      <!-- Badge live -->
-      <div style="position:absolute;top:6px;right:6px;background:${late?"#F59E0B22":"#10B98122"};border:1px solid ${late?"#F59E0B44":"#10B98144"};
-           border-radius:4px;padding:2px 7px;font-family:var(--mono);font-size:.74rem;color:${late?"var(--amber)":"var(--green)"}">
-        ${late?"🟠 Atrasado":"🟢 Live"} · ${window.nfr(age)}min
-      </div>
+    <!-- MAPA -->
+    <div class="map-box" style="margin-bottom:10px">
+      <canvas id="air-map-canvas" class="map-canvas"></canvas>
+      <div class="map-badge" style="color:${late?"var(--amber)":"var(--green)"}">${late?"🟠 Atrasado":"🟢 Live"} · ${window.nfr(age)}min</div>
     </div>
 
     <!-- Legenda altitude + barra distribuição -->
@@ -181,7 +179,7 @@ async function loadAir(force=false){
           const vr=s[11];
           const vrIcon=vr>2?"▲":vr<-2?"▼":"→";
           const vrCol=vr>2?"#10B981":vr<-2?"#EF4444":"#6E7A96";
-          const altCol=s[7]>9000?"#10B981":s[7]>6000?"#06B6D4":s[7]>3000?"#3B82F6":"#8B5CF6";
+          const altCol=airBand(s).col;
           const al=airline(cs);
           return `<div style="display:grid;grid-template-columns:64px 38px 62px 14px 1fr;
                        align-items:center;gap:4px;padding:3px 0;border-bottom:1px solid var(--b)">
@@ -204,185 +202,24 @@ async function loadAir(force=false){
           <span style="font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--text)">${window.nfr(n)}</span>
         </div>`).join("")}
         <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin:8px 0 4px">Aeroportos</div>
-        ${AIRPORTS.filter(a=>a.code!=="MAD"&&a.code!=="BCN"&&a.lon>=-13&&a.lon<=5&&a.lat>=35&&a.lat<=44.5).map(a=>`<div style="display:flex;
+        ${AIRPORTS.map(a=>`<div style="display:flex;
              align-items:center;gap:5px;padding:2px 0;border-bottom:1px solid var(--b)">
-          <div style="width:6px;height:6px;border-radius:50%;background:${a.col};flex-shrink:0"></div>
-          <span style="font-family:var(--mono);font-size:.74rem;font-weight:700;color:${a.col}">${a.code}</span>
+          <span style="font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--text)">${a.code}</span>
           <span style="font-size:.74rem;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${window.nfr(a.name.split(" ")[0])}</span>
         </div>`).join("")}
-        <div style="font-size:.74rem;color:var(--t3);margin-top:6px">lon[-12,-5]<br>lat[36,44]</div>
+        <div style="font-size:.74rem;color:var(--t3);margin-top:6px">Área coberta:<br>tracejado no mapa</div>
       </div>
     </div>`;
 
-    /* ── PINTAR MAPA usando TopoJSON já carregado ── */
-    (function(){
-      const canvas=document.getElementById("air-map-canvas");
-      if(!canvas) return;
-
-      /* Dimensões: usar width real do elemento */
-      const rect=canvas.getBoundingClientRect();
-      const W=rect.width||canvas.parentElement.offsetWidth||600;
-      const H=260;
-      canvas.width=W;
-      canvas.height=H;
-      const ctx=canvas.getContext("2d");
-
-      /* Bounding box da região ibérica */
-      const minLon=-13, maxLon=5, minLat=35, maxLat=44.5;
-
-      function proj(lat,lon){
-        const pad=0.02;
-        const x=(lon-minLon)/(maxLon-minLon)*(W*(1-pad*2))+W*pad;
-        const y=(1-(lat-minLat)/(maxLat-minLat))*(H*(1-pad*2))+H*pad;
-        return [x,y];
-      }
-
-      function draw(geo){
-        /* Fundo oceano */
-        ctx.fillStyle="#0a1520"; ctx.fillRect(0,0,W,H);
-
-        /* Grid subtil */
-        ctx.strokeStyle="rgba(255,255,255,0.025)"; ctx.lineWidth=0.4;
-        for(let lon=-12;lon<=5;lon+=3){
-          const[x]=proj(37,lon);
-          ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
-        }
-        for(let lat=36;lat<=44;lat+=2){
-          const[,y]=proj(lat,-5);
-          ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
-        }
-
-        /* Países do TopoJSON */
-        if(geo && geo.features){
-          geo.features.forEach(f=>{
-            const geom=f.geometry;
-            if(!geom) return;
-            const polys=geom.type==="Polygon"?[geom.coordinates]:
-                         geom.type==="MultiPolygon"?geom.coordinates:[];
-            polys.forEach(poly=>{
-              poly.forEach(ring=>{
-                /* Verificar se está na região */
-                let inRegion=false;
-                for(let i=0;i<ring.length;i+=8){
-                  const lon=ring[i][0], lat=ring[i][1];
-                  if(lon>=minLon-2&&lon<=maxLon+2&&lat>=minLat-2&&lat<=maxLat+2){
-                    inRegion=true; break;
-                  }
-                }
-                if(!inRegion) return;
-                ctx.beginPath();
-                ring.forEach(([lon,lat],i)=>{
-                  const[x,y]=proj(lat,lon);
-                  if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-                });
-                ctx.closePath();
-                ctx.fillStyle="#1E2B4A";
-                ctx.fill();
-                ctx.strokeStyle="#2A3A60";
-                ctx.lineWidth=0.7;
-                ctx.stroke();
-              });
-            });
-          });
-        }
-
-        /* Aeronaves */
-        airDots.forEach(dot=>{
-          const[x,y]=proj(dot.lat,dot.lon);
-          if(x<-8||x>W+8||y<-8||y>H+8) return;
-          const sz=dot.r===2?2.5:3.5;
-          /* Glow */
-          const grd=ctx.createRadialGradient(x,y,0,x,y,sz*3.5);
-          grd.addColorStop(0,dot.col+"66"); grd.addColorStop(1,dot.col+"00");
-          ctx.beginPath(); ctx.arc(x,y,sz*3.5,0,Math.PI*2);
-          ctx.fillStyle=grd; ctx.fill();
-          /* Triângulo direccional */
-          ctx.save(); ctx.translate(x,y);
-          ctx.rotate((dot.hdg||0)*Math.PI/180);
-          ctx.beginPath();
-          ctx.moveTo(0,-sz*1.8); ctx.lineTo(-sz*.9,sz); ctx.lineTo(sz*.9,sz);
-          ctx.closePath();
-          ctx.fillStyle=dot.col; ctx.globalAlpha=0.88; ctx.fill();
-          ctx.globalAlpha=1; ctx.restore();
-        });
-
-        /* Aeroportos com coordenadas reais */
-        AIRPORTS.forEach(ap=>{
-          const[x,y]=proj(ap.lat,ap.lon);
-          if(x<0||x>W||y<0||y>H) return;
-          /* Círculo externo */
-          ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2);
-          ctx.fillStyle=ap.col+"33";
-          ctx.strokeStyle=ap.col;
-          ctx.lineWidth=1.5;
-          ctx.fill(); ctx.stroke();
-          /* Ponto central */
-          ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2);
-          ctx.fillStyle=ap.col; ctx.fill();
-          /* Label */
-          ctx.fillStyle=ap.col;
-          ctx.font="bold 9px monospace";
-          ctx.shadowColor=ap.col;
-          ctx.shadowBlur=4;
-          ctx.fillText(ap.code, x+7, y+3);
-          ctx.shadowBlur=0;
-        });
-
-        /* Tooltip */
-        const tip=document.getElementById("air-map-tip");
-        if(tip){
-          canvas.onmousemove=function(e){
-            const rect=canvas.getBoundingClientRect();
-            const scaleX=W/rect.width, scaleY=H/rect.height;
-            const mx=(e.clientX-rect.left)*scaleX, my=(e.clientY-rect.top)*scaleY;
-            /* Aeroportos primeiro */
-            let hit=null, minD=Infinity;
-            AIRPORTS.forEach(ap=>{
-              const[px,py]=proj(ap.lat,ap.lon);
-              const dist=Math.hypot(px-mx,py-my);
-              if(dist<14&&dist<minD){
-                minD=dist;
-                hit={label:`<b>✈ ${ap.code}</b><br>${ap.name}`};
-              }
-            });
-            /* Depois aeronaves */
-            if(!hit){
-              airDots.forEach(dot=>{
-                const[px,py]=proj(dot.lat,dot.lon);
-                const dist=Math.hypot(px-mx,py-my);
-                if(dist<14&&dist<minD){minD=dist;hit=dot;}
-              });
-            }
-            if(hit){
-              tip.style.opacity="1";
-              tip.style.left=Math.min(e.offsetX+14,rect.width-210)+"px";
-              tip.style.top=Math.max(e.offsetY-10,4)+"px";
-              tip.innerHTML=hit.label;
-            } else tip.style.opacity="0";
-          };
-          canvas.onmouseleave=()=>tip.style.opacity="0";
-        }
-      }
-
-      /* Usar TopoJSON já em cache ou aguardar carregamento */
-      if(window._topoCache){
-        draw(window._topoCache);
-      } else {
-        /* Desenhar fundo enquanto espera */
-        ctx.fillStyle="#0a1520"; ctx.fillRect(0,0,W,H);
-        ctx.fillStyle="#6E7A96"; ctx.font="11px monospace";
-        ctx.textAlign="center";
-        ctx.fillText("A carregar mapa...",W/2,H/2);
-        ctx.textAlign="left";
-        /* Tentar até 5s */
-        let tries=0;
-        const wait=setInterval(()=>{
-          tries++;
-          if(window._topoCache){ clearInterval(wait); draw(window._topoCache); return; }
-          if(tries>25) clearInterval(wait);
-        },200);
-      }
-    })();
+    /* Enquadra a área que o gateway recolhe (worker: AIR_BOX). */
+    window.DashMap?.render($("air-map-canvas"),{
+      geo:"data/geo/atlantico.json?v=1",
+      view:{minLon:-12.4,maxLon:-4.6,minLat:35.7,maxLat:44.3},
+      height:w=>Math.max(320,Math.min(400,w*0.8)),
+      boxes:[{minLon:-12,maxLon:-5,minLat:36,maxLat:44}],
+      markers:[...planes,...airports],
+      summary:`Mapa do tráfego aéreo: ${flying.length} aeronaves em voo e ${ground.length} em terra`,
+    });
 
     return;
   }

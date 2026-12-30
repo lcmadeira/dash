@@ -32,7 +32,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (!/\.(?:html|css|js|svg|webmanifest|woff2?)$/i.test(url.pathname)) return;
+  /* A costa dos mapas (data/geo/) tem versão no URL e pode ficar guardada como os scripts. */
+  if (!/\.(?:html|css|js|svg|webmanifest|woff2?)$/i.test(url.pathname) && !url.pathname.includes("/data/geo/")) return;
 
   event.respondWith(caches.open(CACHE_NAME).then(async cache => {
     const cached = await cache.match(request);

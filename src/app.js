@@ -540,241 +540,28 @@ const CL={war:"Guerra Ativa",high:"Alta Intensidade",tension:"Tensão",nuclear:"
 
 
 /* ── MAPA ── */
-
-/* ═══════════════════════════════════════════════════════════════
-   MAPA REGIONAL GENÉRICO — Canvas + TopoJSON world-atlas
-   Reutiliza o mesmo atlas do mapa de conflitos (cache global)
-   ═══════════════════════════════════════════════════════════════ */
-
-/* Cache global do GeoJSON (partilhado com buildConflictMap) */
-if(!window._topoCache) window._topoCache = null;
-if(!window._topoLoading) window._topoLoading = false;
-if(!window._topoCbs) window._topoCbs = [];
-
-function topo2geo(topo){
-    let name=Object.keys(topo.objects)[0]; /* "countries" ou "land" */
-    /* Preferir "countries" se existir */
-    if(topo.objects.countries)name="countries";
-    else if(topo.objects.land)name="land";
-    const obj=topo.objects[name];
-    const arcs=topo.arcs;
-    const scale=topo.transform?topo.transform.scale:[1,1];
-    const translate=topo.transform?topo.transform.translate:[0,0];
-
-    function decodeArc(idx){
-      const reversed=idx<0;
-      const arc=arcs[reversed?~idx:idx];
-      const coords=[];
-      let x=0,y=0;
-      for(let i=0;i<arc.length;i++){
-        x+=arc[i][0]; y+=arc[i][1];
-        coords.push([x*scale[0]+translate[0], y*scale[1]+translate[1]]);
-      }
-      if(reversed)coords.reverse();
-      return coords;
-    }
-
-    function decodeGeom(geom){
-      if(geom.type==="GeometryCollection"){
-        return {type:"FeatureCollection",features:geom.geometries.map(function(g){
-          return {type:"Feature",geometry:decodeGeom(g),properties:{}};
-        })};
-      }
-      if(geom.type==="Polygon"){
-        return {type:"Polygon",coordinates:geom.arcs.map(function(ring){
-          let coords=[];
-          ring.forEach(function(idx){coords=coords.concat(decodeArc(idx));});
-          return coords;
-        })};
-      }
-      if(geom.type==="MultiPolygon"){
-        return {type:"MultiPolygon",coordinates:geom.arcs.map(function(poly){
-          return poly.map(function(ring){
-            let coords=[];
-            ring.forEach(function(idx){coords=coords.concat(decodeArc(idx));});
-            return coords;
-          });
-        })};
-      }
-      return {type:geom.type,coordinates:[]};
-    }
-
-    const features=[];
-    if(obj.type==="GeometryCollection"){
-      obj.geometries.forEach(function(g){
-        features.push({type:"Feature",geometry:decodeGeom(g),properties:g.properties||{}});
-      });
-    }
-    return {type:"FeatureCollection",features:features};
-  }
-
-
-
+/* A forma e o tamanho repetem o tipo, para não depender só da cor (legenda no index.html). */
+const MAP_STYLE={
+  war:{color:"var(--c-red)",shape:"circle",r:5,halo:true},
+  high:{color:"var(--c-amber)",shape:"diamond",r:4.5},
+  tension:{color:"var(--c-violet)",shape:"circle",r:3.5},
+  nuclear:{color:"var(--c-blue)",shape:"square",r:4.5},
+};
 
 window.buildConflictMap=function(){
   const wrap=document.getElementById("cmap-content");
   if(!wrap)return;
-  wrap.innerHTML='<canvas id="cmap-canvas" style="width:100%;height:100%;display:block;border-radius:6px"></canvas>'
-    +'<div id="cmap-tip" style="position:absolute;background:#1E2340;border:1px solid #3D4560;padding:6px 10px;border-radius:6px;font-size:.74rem;color:var(--text);pointer-events:none;opacity:0;transition:opacity .15s;z-index:10;max-width:180px;line-height:1.4"></div>';
-
-  const canvas=document.getElementById("cmap-canvas");
-  const tip=document.getElementById("cmap-tip");
-  const ctx=canvas.getContext("2d");
-
-  /* Projecção equirectangular: lon[-180,180] lat[-90,90] → px */
-  function proj(lat,lon,W,H){
-    return [(lon+180)/360*W, (90-lat)/180*H];
-  }
-
-  function draw(geo){
-    const W=canvas.offsetWidth||860;
-    const H=canvas.offsetHeight||430;
-    canvas.width=W; canvas.height=H;
-
-    /* Fundo */
-    ctx.fillStyle="#0F1629";
-    ctx.fillRect(0,0,W,H);
-
-    /* Grelha de meridianos/paralelos */
-    ctx.strokeStyle="rgba(255,255,255,0.04)";
-    ctx.lineWidth=0.5;
-    for(let lon=-180;lon<=180;lon+=30){
-      const x=proj(0,lon,W,H)[0];
-      ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
-    }
-    for(let lat=-60;lat<=60;lat+=30){
-      const y=proj(lat,0,W,H)[1];
-      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
-    }
-
-    /* Países */
-    const features=geo.features;
-    for(let fi=0;fi<features.length;fi++){
-      const geom=features[fi].geometry;
-      if(!geom)continue;
-      const polys=geom.type==="Polygon"?[geom.coordinates]:geom.coordinates;
-      ctx.fillStyle="#1E2B4A";
-      ctx.strokeStyle="#2A3660";
-      ctx.lineWidth=0.5;
-      for(let pi=0;pi<polys.length;pi++){
-        const rings=polys[pi];
-        for(let ri=0;ri<rings.length;ri++){
-          const ring=rings[ri];
-          ctx.beginPath();
-          for(let ci=0;ci<ring.length;ci++){
-            const p=proj(ring[ci][1],ring[ci][0],W,H);
-            if(ci===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
-          }
-          ctx.closePath();
-          ctx.fill();ctx.stroke();
-        }
-      }
-    }
-
-    /* Conflitos */
-    const COLORS={war:"#EF4444",high:"#F59E0B",tension:"#8B5CF6",nuclear:"#3B82F6"};
-    const DOTS=[];
-    for(let ci=0;ci<C.length;ci++){
-      const c=C[ci];
-      const p=proj(c[2],c[3],W,H);
-      const col=COLORS[c[1]]||"#888";
-      const r=c[1]==="war"?7:c[1]==="high"?6:5;
-
-      /* Glow */
-      const GLOW={war:"rgba(239,68,68,0.3)",high:"rgba(245,158,11,0.3)",tension:"rgba(139,92,246,0.3)",nuclear:"rgba(59,130,246,0.3)"};
-      const grd=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r*2.5);
-      grd.addColorStop(0,GLOW[c[1]]||"rgba(200,200,200,0.3)");
-      grd.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.beginPath();ctx.arc(p[0],p[1],r*2.5,0,Math.PI*2);
-      ctx.fillStyle=grd;ctx.fill();
-
-      /* Dot */
-      ctx.beginPath();ctx.arc(p[0],p[1],r,0,Math.PI*2);
-      ctx.fillStyle=col;ctx.fill();
-      ctx.strokeStyle="rgba(255,255,255,0.4)";ctx.lineWidth=1;ctx.stroke();
-
-      DOTS.push({x:p[0],y:p[1],r:r+4,c:c});
-    }
-
-    /* Labels meridianos */
-    ctx.fillStyle="rgba(255,255,255,0.25)";
-    ctx.font="9px monospace";
-    ctx.textAlign="center";
-    for(let lon=-120;lon<=120;lon+=60){
-      const x=proj(0,lon,W,H)[0];
-      ctx.fillText(lon+"°",x,H-4);
-    }
-    ctx.textAlign="left";
-    for(let lat=-60;lat<=60;lat+=30){
-      if(lat===0)continue;
-      const y=proj(lat,0,W,H)[1];
-      ctx.fillText(lat+"°",3,y+3);
-    }
-
-    return DOTS;
-  }
-
-  let DOTS_REF=[];
-
-  function loadAndDraw(){
-    /* Usar cache global se disponível */
-    if(window._topoCache){
-      DOTS_REF=draw(window._topoCache);
-      setupHover();
-      return;
-    }
-    fetch("https://unpkg.com/world-atlas@2/countries-110m.json")
-    .then(function(r){return r.json();})
-    .then(function(topo){
-      const geojson=topo2geo(topo);
-      window._topoCache=geojson;
-      DOTS_REF=draw(geojson);
-      setupHover();
-    })
-    .catch(function(){
-      /* Fallback: desenhar sem países (só fundo + pontos) */
-      const W=canvas.offsetWidth||860, H=canvas.offsetHeight||430;
-      canvas.width=W; canvas.height=H;
-      ctx.fillStyle="#0F1629"; ctx.fillRect(0,0,W,H);
-      DOTS_REF=draw({features:[]});
-      setupHover();
-    });
-  }
-
-  /* TopoJSON decoder mínimo (sem dependências) */
-
-
-  function setupHover(){
-    canvas.addEventListener("mousemove",function(e){
-      const rx=e.clientX-canvas.getBoundingClientRect().left;
-      const ry=e.clientY-canvas.getBoundingClientRect().top;
-      let hit=null;
-      for(let i=0;i<DOTS_REF.length;i++){
-        const d=DOTS_REF[i];
-        if(Math.hypot(rx-d.x,ry-d.y)<=d.r+2){hit=d;break;}
-      }
-      if(hit){
-        tip.style.opacity="1";
-        tip.style.left=(hit.x+12)+"px";
-        tip.style.top=(hit.y-8)+"px";
-        tip.innerHTML="<strong>"+hit.c[0]+"</strong><br>"+hit.c[4];
-      }else{
-        tip.style.opacity="0";
-      }
-    });
-    canvas.addEventListener("mouseleave",function(){tip.style.opacity="0";});
-  }
-
-  /* Redraw on resize */
-  let resizeTimer;
-  window.addEventListener("resize",function(){
-    clearTimeout(resizeTimer);
-    resizeTimer=setTimeout(function(){
-      if(DOTS_REF.length)loadAndDraw();
-    },200);
+  wrap.innerHTML='<div class="map-box"><canvas id="cmap-canvas" class="map-canvas"></canvas></div>';
+  const order={tension:0,high:1,nuclear:2,war:3};
+  window.DashMap?.render(document.getElementById("cmap-canvas"),{
+    geo:"data/geo/mundo.json?v=2",
+    type:"world",
+    view:{minLon:-135,maxLon:160,minLat:-48,maxLat:72},
+    height:w=>Math.max(240,Math.min(420,w*0.55)),
+    markers:[...C].sort((a,b)=>order[a[1]]-order[b[1]])
+      .map(c=>({...MAP_STYLE[c[1]],lat:c[2],lon:c[3],title:c[0],lines:[CL[c[1]],c[4]]})),
+    summary:"Mapa de conflitos: "+C.length+" conflitos",
   });
-
-  loadAndDraw();
 };
 
 /* ── STATS ── */

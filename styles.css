@@ -2965,6 +2965,9 @@ textarea.nta::placeholder{color:var(--t3)}
 .cmap-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .cmap-leg-item{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.74rem;color:var(--t2)}
 .cmap-leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cmap-leg-dot.war{outline:1px solid var(--c-red);outline-offset:2px;margin:0 2px}
+.cmap-leg-dot.diamond{border-radius:0;transform:rotate(45deg)}
+.cmap-leg-dot.square{border-radius:1px}
 .cmap-tip{position:absolute;background:#0f1629;border:1px solid var(--b2);border-radius:6px;padding:7px 10px;font-family:var(--mono);font-size:.74rem;pointer-events:none;opacity:0;transition:opacity .15s;z-index:10;max-width:200px;line-height:1.4;box-shadow:0 4px 16px #0008}
 .cmap-tip.show{opacity:1}
 .cmap-tip-name{font-weight:700;font-size:.74rem;margin-bottom:2px}
@@ -2992,7 +2995,7 @@ textarea.nta::placeholder{color:var(--t3)}
 
 /* ── Mapa Conflitos v2 ── */
 .cmap-tabs{display:flex;gap:5px;margin-bottom:10px}
-#cmap-content{position:relative;width:100%;height:420px;border-radius:6px;overflow:hidden}
+#cmap-content{position:relative;width:100%;min-height:280px}
 .cmap-tab{font-family:var(--mono);font-size:.74rem;padding:3px 9px;border-radius:3px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer;transition:all .15s}
 .cmap-tab.on{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:700}
 .cmap-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -3969,3 +3972,12 @@ html[data-theme="light"] .cmap-wrap{--text:#E7EAF0; --t2:#B7BFCC; --t3:#8A93A5; 
   .ch-lbl{flex:1 1 100px}
   .ch-r{gap:4px}
 }
+
+/* Mapas em canvas (src/map.js) */
+:root{--map-sea:#0B1220;--map-land:#1D2940;--map-coast:#3A4A6B;--map-label:#9AA6BD;--map-edge:rgba(255,255,255,.35)}
+html[data-theme="light"]{--map-sea:#D9E5F2;--map-land:#FFFFFF;--map-coast:#A9B9CF;--map-label:#4B576B;--map-edge:rgba(15,23,42,.35)}
+.map-box{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--b);background:var(--map-sea)}
+.map-canvas{display:block;width:100%;touch-action:manipulation}
+.map-canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.map-badge{position:absolute;top:6px;right:6px;background:var(--card);border:1px solid var(--b2);border-radius:4px;padding:2px 7px;font-size:.74rem}
+.map-tip{position:absolute;z-index:10;max-width:220px;padding:6px 9px;border-radius:6px;background:var(--card);border:1px solid var(--b2);color:var(--text);font-size:.74rem;line-height:1.5;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
