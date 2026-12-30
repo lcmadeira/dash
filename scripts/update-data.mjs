@@ -6,6 +6,8 @@
  * para acrescentar uma fonte nova basta juntá-la à lista abaixo, sem mexer no cron.
  * As fontes (SNIRH, INE) têm cortes intermitentes: o que falhar é tentado outra vez
  * passados DASH_UPDATE_RETRY_MIN minutos (10 por omissão; 0 desliga), na mesma execução.
+ * Antes dessa espera publica o que já há (scripts/publish-data.sh), para uma fonte lenta não
+ * atrasar as outras.
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -32,13 +34,30 @@ function run(name) {
   return false;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  let failed = UPDATERS.filter(name => !run(name));
-  const retryMin = Number(process.env.DASH_UPDATE_RETRY_MIN ?? 10);
+/** Corre tudo; se algo falhar, publica o que há, espera e tenta outra vez só o que falhou. */
+export async function updateAll({ names, run, publish, wait, retryMin, log = console.log }) {
+  let failed = names.filter(name => !run(name));
   if (failed.length && retryMin > 0) {
-    console.log(`A tentar outra vez dentro de ${retryMin} min: ${failed.join(", ")}`);
-    await new Promise(resolve => setTimeout(resolve, retryMin * 60 * 1000));
+    if (failed.length < names.length) publish();
+    log(`A tentar outra vez dentro de ${retryMin} min: ${failed.join(", ")}`);
+    await wait(retryMin * 60 * 1000);
     failed = failed.filter(name => !run(name));
   }
+  return failed;
+}
+
+/* Fora da cópia própria do atualizador não faz nada; uma falha fica no registo e a publicação
+   final (no script do cron) volta a tentar. */
+function publishNow() {
+  const script = fileURLToPath(new URL("publish-data.sh", import.meta.url));
+  spawnSync("bash", [script, "--if-own-clone"], { cwd: fileURLToPath(new URL("..", import.meta.url)), stdio: "inherit" });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const failed = await updateAll({
+    names: UPDATERS, run, publish: publishNow,
+    wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
+    retryMin: Number(process.env.DASH_UPDATE_RETRY_MIN ?? 10),
+  });
   process.exitCode = failed.length === UPDATERS.length ? 1 : 0;
 }
