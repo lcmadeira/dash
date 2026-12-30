@@ -2167,20 +2167,20 @@ test("economic calendar marks rule-based dates as expected and keeps them on bus
   const estimated = events.filter(e => e.estimated);
   const date = text => estimated.find(e => e.title.startsWith(text))?._iso;
 
-  assert.ok(official.length > 0 && official.every(e => /^(FOMC|BCE) /.test(e.title)));
+  assert.ok(official.length > 0 && official.every(e => /^(FOMC|BCE) | · INE$/.test(e.title)));
   assert.ok(estimated.length > 0 && estimated.every(e => !/^(FOMC|BCE) /.test(e.title)));
   assert.ok(estimated.every(e => ![0, 6].includes(new Date(`${e._iso}T12:00:00Z`).getUTCDay())));
   assert.ok(!events.some(e => /resultado/.test(e.title)));
   // 1-1-2027 é feriado nos EUA: passa à sexta seguinte.
   assert.equal(date("NFP EUA (emprego dezembro)"), "2027-01-08");
-  // 9-1-2027 é sábado.
-  assert.equal(date("IPC Portugal (dezembro)"), "2027-01-11");
+  // Antes do calendário do INE mantém-se a regra: 11-12-2026.
+  assert.equal(date("IPC Portugal (novembro)"), "2026-12-11");
   // O de dezembro sai no início de janeiro (Eurostat: 6-1-2027).
   assert.equal(date("IPC Zona Euro dezembro"), "2027-01-06");
   // 31-1-2027 é domingo.
   assert.equal(date("IPC Zona Euro janeiro"), "2027-02-01");
-  assert.equal(date("PIB Portugal Q4 2026"), "2027-03-01");
-  assert.equal(date("PIB Portugal Q1 2027"), "2027-05-28");
+  // Último dia útil de maio de 2027.
+  assert.equal(date("PIB Portugal Q1 2027 · INE"), "2027-05-31");
 });
 
 test("economic calendar shows which dates are only expected", async () => {
@@ -2191,7 +2191,7 @@ test("economic calendar shows which dates are only expected", async () => {
   context.$ = () => body;
   vm.runInContext(source, context);
   await context.loadAndRenderCalendar();
-  assert.match(body.innerHTML, /Fed e BCE: datas oficiais · restantes: previstas/);
+  assert.match(body.innerHTML, /Fed, BCE e INE \(até mar 2027\): datas oficiais · restantes: previstas/);
   assert.match(body.innerHTML, /IPC Portugal[\s\S]*?· previsto</);
   assert.doesNotMatch(body.innerHTML.match(/BCE · Decisão taxas[\s\S]*?ev-imp/)[0], /previsto/);
   context.switchCal("past", { classList: { add() {} } });
@@ -2267,6 +2267,28 @@ test("TTF proxy fallback ignores a frozen Yahoo price", async () => {
   assert.equal(fresh.price, 64.5);
   assert.equal(fresh.prev, 62);
   assert.equal(context.parseTtfChart({}), null);
+});
+
+test("economic calendar uses the official INE dates for Portugal", async () => {
+  const context = createBrowserContext("2026-12-30T12:00:00");
+  const source = await readFile("src/widgets/economic-calendar.js", "utf8");
+  vm.runInContext(source.replace("window.switchCal = switchCal;", "window.switchCal = switchCal; window.__events = buildCalendarEvents;"), context);
+  const pt = context.__events().filter(e => e.title.includes("· INE"));
+  const on = (iso, pattern) => pt.filter(e => e._iso === iso && pattern.test(e.title));
+
+  for (const [iso, pattern] of [
+    ["2027-01-13", /IPC Portugal \(dezembro\) · INE/], ["2027-01-29", /IPC Portugal \(janeiro\) · estimativa rápida/],
+    ["2027-01-29", /PIB Portugal Q4 2026 · estimativa rápida/], ["2027-02-26", /PIB Portugal Q4 2026 · INE/],
+    ["2027-03-31", /IPC Portugal \(março\) · estimativa rápida/],
+  ]) {
+    assert.equal(on(iso, pattern).length, 1, `${iso} ${pattern}`);
+    assert.equal(on(iso, pattern)[0].estimated, false);
+  }
+  const titles = pt.map(e => e.title);
+  assert.equal(new Set(titles).size, titles.length);
+  assert.equal(on("2027-04-30", /PIB Portugal Q1 2027 · estimativa rápida/)[0].estimated, true);
+  assert.equal(on("2027-04-30", /IPC Portugal \(abril\) · estimativa rápida/)[0].estimated, true);
+  assert.ok(!titles.some(t => /\(dezembro\) · estimativa rápida/.test(t)));
 });
 
 test("gas storage card draws the EU trend only when there is history", async () => {
