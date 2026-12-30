@@ -26,7 +26,7 @@ Todos os valores escritos no código. A primeira coluna é o nome em `scripts/li
 | `calendario-escolar` | Períodos letivos, interrupções e feriados municipais | `SCHOOL_YEARS`, `HOL_MUNIC` em `src/cards/holidays.js` | DGE / Diário da República, municípios |
 | `erse-tarifas` | Tarifas reguladas de gás | `GAS_TARIFAS` em `src/config.js` | ERSE |
 | `bce-taxas` | Taxas diretoras, próxima reunião, spread | `bce`, `bceNext`, `spreadBancario` em `src/config.js` | BCE, Banco de Portugal |
-| `conflicts` | Lista e intensidade dos conflitos | `index.html`, card de conflitos | ACLED, CFR, Crisis Group |
+| `conflicts` | Lista e intensidade dos conflitos | `const C` em `src/app.js`; textos das estatísticas no mesmo ficheiro | ACLED, CFR, Crisis Group ou duas notícias independentes |
 | `press` | Posições nos índices | `src/cards/press.js` | RSF, EIU |
 | `gas-eu` | Série mensal do TTF, spreads e preços de reserva do gás | `TTF_HIST`, `GASPT_SPREAD` em `src/cards/gas-markets.js`; `mibgasSpot`, `ttfSpot` em `src/config.js` | ICE/TTF, MIBGAS |
 | `euribor` | Médias mensais de reserva | `src/config.js` | BCE |
