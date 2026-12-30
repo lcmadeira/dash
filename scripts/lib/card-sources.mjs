@@ -62,27 +62,15 @@ export const CARD_SOURCES = {
 
 /* O que ainda não cumpre a regra ("card fonte (motivo)"). A auditoria esvazia esta lista; não acrescentar. */
 export const PENDENTE = [
-  "hol hols_ (sem limite de idade)",
-  "hol calendario-escolar (sem data de referência)",
   "gas-eu ttf_live_v1 (sem limite de idade)",
-  "gas-pt erse-tarifas (sem data de referência)",
-  "elec elec_v3 (sem limite de idade)",
-  "airquality aq_v4_ (sem limite de idade)",
-  "anpc anpc_active_v1 (sem limite de idade)",
   "fng fng_v4 (sem limite de idade)",
   "agri agri_v3 (sem limite de idade)",
-  "div div_eurostat_v1 (sem limite de idade)",
   "air air_v9 (sem limite de idade)",
   "seis seis_v10 (sem limite de idade)",
-  "smn wage_eu_v1 (sem limite de idade)",
-  "transp carris_alerts_v1 (sem limite de idade)",
-  "sea sea_v1 (sem limite de idade)",
-  "jobs jobsgdp_v1 (sem limite de idade)",
   "psi20 psi20_v2 (sem limite de idade)",
   "crypto cg (sem limite de idade)",
   "mstats mstats_v4 (sem limite de idade)",
   "geo geo_v11 (sem limite de idade)",
-  "co2 co2_eurostat_v1 (sem limite de idade)",
   "news-pt rss_pt (sem limite de idade)",
   "news-world rss_world (sem limite de idade)",
 ];

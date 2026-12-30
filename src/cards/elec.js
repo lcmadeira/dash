@@ -188,6 +188,7 @@
       lsSet("elec_v3", today, {
         source: "OMIE · MARGINALPDBCPT · zona portuguesa",
         state: today.stale ? "stale" : "live",
+        observedAt: Date.parse(`${date}T00:00:00Z`),
       });
       try { tomorrow = await fetchDay(tomorrowDate, force); } catch {}
 

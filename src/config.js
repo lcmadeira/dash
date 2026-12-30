@@ -23,6 +23,8 @@ const STATIC_REFERENCE_POLICY = {
   "gas-eu": { source: "Yahoo · referência TTF", observedAt: "2026-11-30", maxAgeDays: 90 },
   /* Cards só com valores fixos: o selo passa a "Referência antiga" quando a data ultrapassa o limite. */
   div: { source: "Eurostat · valores fixos 2025", observedAt: "2026-10-21", maxAgeDays: 400 },
+  "calendario-escolar": { source: "Calendário escolar 2026/27", observedAt: "2026-12-30", maxAgeDays: 210 },
+  "erse-tarifas": { source: "ERSE · diretivas 3 e 6 de 2026", observedAt: "2026-12-15", maxAgeDays: 300 },
   "bce-taxas": { source: "BCE · taxas diretoras e Banco de Portugal · spread", observedAt: "2026-12-30", maxAgeDays: 60 },
   exp: { source: "INE · 12 meses até out 2026", observedAt: "2026-10-31", maxAgeDays: 400 },
   co2: { source: "Eurostat · valores fixos nov 2025–out 2026", observedAt: "2026-10-31", maxAgeDays: 455 },
@@ -50,6 +52,17 @@ const DATA_SOURCE_CONTRACTS = Object.freeze({
   fx: { label: "Frankfurter/ExchangeRate-API", card: "fx", cacheKey: "fx", maxObservationAgeMs: 4 * 24 * 60 * 60 * 1000 },
   euribor_live_v1: { label: "BCE/EMMI", card: "euribor", cacheKey: "euribor_live_v1", maxObservationAgeMs: 75 * 24 * 60 * 60 * 1000 },
   inflation_eurostat_v2: { label: "Eurostat", card: "inf", cacheKey: "inflation_eurostat_v2", maxObservationAgeMs: 120 * 24 * 60 * 60 * 1000 },
+  /* Cadência de cada fonte mais uma folga; a data é a da observação (ou a da consulta, se a fonte não a der). */
+  holidays: { label: "date.nager.at", card: "hol", keyPrefix: "hols_", maxObservationAgeMs: 30 * 24 * 60 * 60 * 1000 },
+  elec: { label: "OMIE", card: "elec", cacheKey: "elec_v3", maxObservationAgeMs: 48 * 60 * 60 * 1000 },
+  airquality: { label: "Open-Meteo/CAMS", card: "airquality", keyPrefix: "aq_v4_", maxObservationAgeMs: 6 * 60 * 60 * 1000 },
+  anpc: { label: "ANEPC", card: "anpc", cacheKey: "anpc_active_v1", maxObservationAgeMs: 6 * 60 * 60 * 1000 },
+  carris: { label: "Carris Metropolitana", card: "transp", cacheKey: "carris_alerts_v1", maxObservationAgeMs: 24 * 60 * 60 * 1000 },
+  sea: { label: "Open-Meteo Marine", card: "sea", cacheKey: "sea_v1", maxObservationAgeMs: 12 * 60 * 60 * 1000 },
+  wage_eu: { label: "Eurostat", card: "smn", cacheKey: "wage_eu_v1", maxObservationAgeMs: 820 * 24 * 60 * 60 * 1000 },
+  jobs: { label: "Eurostat", card: "jobs", cacheKey: "jobsgdp_v1", maxObservationAgeMs: 130 * 24 * 60 * 60 * 1000 },
+  co2: { label: "Eurostat", card: "co2", cacheKey: "co2_eurostat_v1", maxObservationAgeMs: 130 * 24 * 60 * 60 * 1000 },
+  div: { label: "Eurostat", card: "div", cacheKey: "div_eurostat_v1", maxObservationAgeMs: 250 * 24 * 60 * 60 * 1000 },
 });
 
 /* ── Datas de referência (automáticas) ── */
@@ -124,8 +137,16 @@ const GAS_TARIFAS = {
       { label: "Casal com dois filhos", tier: "2.º escalão", kwhYear: 3407, monthly: 32.53, delta: 1.62 }
     ],
     socialDiscountPct: 31.2,
+    /* Atualização intercalar da energia (+0,002 €/kWh), Diretiva ERSE n.º 6/2026 de 15-12; variação face a dezembro. */
+    update: {
+      from: "2027-01-01",
+      bills: [
+        { label: "Casal sem filhos", tier: "1.º escalão", kwhYear: 1610, monthly: 17.71, delta: 0.33 },
+        { label: "Casal com dois filhos", tier: "2.º escalão", kwhYear: 3407, monthly: 33.23, delta: 0.70 }
+      ]
+    },
     sourceUrl: "https://www.erse.pt/atividade/regulacao/tarifas-e-precos-gas-natural/",
-    sourceLabel: "ERSE · comunicado de 1 jun 2026"
+    sourceLabel: "ERSE · tarifas de gás natural"
   },
   /* Reserva quando faltam o MIBGAS diário e o TTF: fechos de 2026-12-28 e 2026-12-29. */
   refDate: "29-12-2026",

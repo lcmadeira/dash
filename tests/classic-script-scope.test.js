@@ -112,7 +112,7 @@ test("static economic fallback references declare a review period", async () => 
   const context = createBrowserContext();
   vm.runInContext(await readFile("src/config.js", "utf8"), context);
   const policy = context.STATIC_REFERENCE_POLICY;
-  assert.deepEqual(Object.keys(policy).sort(), ["agri", "bce-taxas", "cal", "co2", "conflicts", "cp", "div", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
+  assert.deepEqual(Object.keys(policy).sort(), ["agri", "bce-taxas", "cal", "calendario-escolar", "co2", "conflicts", "cp", "div", "erse-tarifas", "euribor", "exp", "gas-eu", "imob", "inf", "press", "rec", "smn", "tax", "transp"]);
   for (const entry of Object.values(policy)) {
     assert.ok(Number.isFinite(Date.parse(entry.observedAt)));
     assert.ok(Number.isFinite(entry.maxAgeDays) && entry.maxAgeDays > 0);
@@ -1511,6 +1511,9 @@ test("gas PT fallback labels its dated snapshot and omits a fabricated seven-day
   const E = context.GAS_TARIFAS.erse;
   assert.match(context.gasErseHtml(E, new Date("2026-11-23T12:00:00")), /em vigor de 01\/10\/2026 a 30\/09\/2027/);
   assert.match(context.gasErseHtml(E, new Date("2027-10-02T12:00:00")), /período terminou/);
+  const updated = { ...E, update: { from: "2027-01-01", bills: [{ ...E.bills[0], monthly: 17.71, delta: 0.33 }] } };
+  assert.match(context.gasErseHtml(updated, new Date("2026-12-31T12:00:00")), /17,38/);
+  assert.match(context.gasErseHtml(updated, new Date("2027-01-02T12:00:00")), /17,71/);
 });
 
 

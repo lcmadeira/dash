@@ -251,7 +251,8 @@ async function loadEuAverage(force){
   if(typeof window.fetchJsonFirstOk!=="function") return false;
   try{
     const json=await window.fetchJsonFirstOk(EU_URL,{},15000,["direct"],j=>!!parseEuAverage(j));
-    window.lsSet?.(EU_CK,parseEuAverage(json),{source:"Eurostat nama_10_fte",state:"live"});
+    const eu=parseEuAverage(json);
+    window.lsSet?.(EU_CK,eu,{source:"Eurostat nama_10_fte",state:"live",observedAt:Date.parse(`${eu.year}-12-31T00:00:00Z`)});
     return true;
   }catch(e){ console.debug?.("Salário médio UE: valores fixos", e?.message||e); return false; }
 }
