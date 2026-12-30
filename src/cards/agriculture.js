@@ -29,7 +29,7 @@ async function loadAgri(force=false){
         const fromGateway=AGRI_SYMS.map(({sym})=>{
           const q=bySym.get(sym);
           if(!Number.isFinite(q?.price)) return {close:null,chg:null,hi:null,lo:null,vol:null};
-          return {close:q.price,chg:q.prev?((q.price-q.prev)/q.prev*100):null,hi:q.hi??q.price,lo:q.lo??q.price,vol:q.volume??null};
+          return {close:q.price,chg:q.prev&&!q.chgUnknown?((q.price-q.prev)/q.prev*100):null,chgUnknown:!!q.chgUnknown,hi:q.hi??q.price,lo:q.lo??q.price,vol:q.volume??null};
         });
         if(fromGateway.filter(x=>x.close).length>=4){
           cache=fromGateway;
@@ -107,7 +107,7 @@ async function loadAgri(force=false){
            font-size:.74rem;color:var(--t3)">
         <span>H <b style="color:var(--t3)">${fmt(hi)}</b></span>
         <span>L <b style="color:var(--t3)">${fmt(lo)}</b></span>
-      </div>`:""}${incoherent?`<div style="margin-top:3px;font-size:.74rem;color:var(--amber)">⚠ origem incoerente: variação por confirmar</div>`:""}</div>`;
+      </div>`:""}${incoherent||q.chgUnknown?`<div style="margin-top:3px;font-size:.74rem;color:var(--amber)">⚠ origem incoerente: variação por confirmar</div>`:""}</div>`;
   }).join("");
   if(isStatic){
     el.innerHTML+=`<div style="grid-column:1/-1;font-size:.74rem;color:var(--amber);padding:2px 0">

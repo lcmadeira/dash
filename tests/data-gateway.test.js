@@ -451,6 +451,15 @@ test("Yahoo parser takes the previous daily close, not the close before a multi-
   assert.deepEqual(quote.series.at(-1), { date: "2026-11-29", value: 25030.03 });
 });
 
+test("Yahoo parser flags the change as unknown when there is only one daily bar", () => {
+  const chart = meta => JSON.stringify({ chart: { result: [{
+    meta: { regularMarketPrice: 83.37, regularMarketTime: 1798637430, ...meta },
+    timestamp: [1798637430], indicators: { quote: [{ close: [83.37] }] },
+  }] } });
+  assert.equal(parseYahooChart(chart({ chartPreviousClose: 88.19 })).chgUnknown, true);
+  assert.equal(parseYahooChart(chart({ previousClose: 83.03 })).chgUnknown, undefined);
+});
+
 test("markets route returns the fixed PSI/European list with the PSI history", async () => {
   const requested = [];
   globalThis.fetch = async url => {
