@@ -70,6 +70,12 @@ const DATA_SOURCE_CONTRACTS = Object.freeze({
   mstats: { label: "Yahoo · índices e matérias-primas", card: "mstats", cacheKey: "mstats_v4", maxObservationAgeMs: 5 * 24 * 60 * 60 * 1000 },
   crypto: { label: "CoinGecko", card: "crypto", cacheKey: "cg", maxObservationAgeMs: 12 * 60 * 60 * 1000 },
   fng: { label: "Alternative.me", card: "fng", cacheKey: "fng_v4", maxObservationAgeMs: 72 * 60 * 60 * 1000 },
+  /* Mundo e notícias: a data é a do acontecimento ou artigo mais recente. */
+  air: { label: "ADS-B", card: "air", cacheKey: "air_v9", maxObservationAgeMs: 60 * 60 * 1000 },
+  seis: { label: "IPMA/USGS", card: "seis", cacheKey: "seis_v10", maxObservationAgeMs: 72 * 60 * 60 * 1000 },
+  geo: { label: "Crisis Group, GPF e BBC", card: "geo", cacheKey: "geo_v11", maxObservationAgeMs: 72 * 60 * 60 * 1000 },
+  news_pt: { label: "Google News", card: "news-pt", cacheKey: "rss_pt", maxObservationAgeMs: 24 * 60 * 60 * 1000 },
+  news_world: { label: "Google News", card: "news-world", cacheKey: "rss_world", maxObservationAgeMs: 24 * 60 * 60 * 1000 },
 });
 
 /* ── Datas de referência (automáticas) ── */

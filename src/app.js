@@ -502,8 +502,8 @@ document.addEventListener("visibilitychange", () => {
 (function(){
 
 const C=[
-  /* [nome, tipo, lat, lon, descrição, região] — revisto a 23-11-2026 (CrisisWatch out/2026 e imprensa) */
-  ["Ucrânia","war",49.0,32.0,"5.º ano · negociações em Abu Dhabi sem trégua","Europa"],
+  /* [nome, tipo, lat, lon, descrição, região] — revisto a 23-11-2026 (CrisisWatch out/2026 e imprensa); Ucrânia e Cuba a 30-12-2026 */
+  ["Ucrânia","war",49.0,32.0,"5.º ano · tréguas curtas no Natal e Ano Novo, sem acordo","Europa"],
   ["Gaza","high",31.4,34.4,"Cessar-fogo frágil · ocupação parcial","Médio Oriente"],
   ["Sudão","war",15.5,32.5,"SAF vs RSF · ofensiva no Cordofão","África"],
   ["Myanmar","war",19.7,96.1,"Junta vs resistência · ataques aéreos","Ásia"],
@@ -529,6 +529,7 @@ const C=[
   ["Moldávia","tension",47.4,28.9,"Transnistria","Europa"],
   ["Arménia","tension",40.1,47.6,"Tratado de paz por assinar","Europa"],
   ["Mar Sul China","tension",14.0,114.0,"Filipinas · China · EUA","Ásia"],
+  ["Cuba","tension",23.1,-82.4,"Ataques aéreos dos EUA a Havana (28 dez)","Américas"],
   ["Venezuela","tension",8.0,-66.0,"Pós-Maduro · tutela dos EUA","Américas"],
   ["Paquistão–Índia","nuclear",30.0,73.0,"Caxemira · cessar-fogo de maio de 2025","Ásia"],
   ["Rússia–OTAN","nuclear",55.0,37.6,"Drones no Báltico","Europa"],
@@ -795,7 +796,7 @@ function buildStats(){
   const regionColors={"Médio Oriente":"var(--c-red)","África":"var(--c-amber)","Ásia":"var(--c-violet)","Europa":"var(--c-blue)","Américas":"var(--c-green)"};
 
   let html='<div class="cmap-stat-grid">';
-  html+='<div class="cmap-stat"><div class="cmap-stat-lbl">Total de conflitos</div><div class="cmap-stat-val" style="color:var(--red)">'+total+'</div><div class="cmap-stat-sub">ativos · nov 2026</div></div>';
+  html+='<div class="cmap-stat"><div class="cmap-stat-lbl">Total de conflitos</div><div class="cmap-stat-val" style="color:var(--red)">'+total+'</div><div class="cmap-stat-sub">ativos · dez 2026</div></div>';
   html+='<div class="cmap-stat"><div class="cmap-stat-lbl">Guerras ativas</div><div class="cmap-stat-val" style="color:var(--red)">'+byType.war+'</div><div class="cmap-stat-sub">conflito armado contínuo</div></div>';
   html+='<div class="cmap-stat"><div class="cmap-stat-lbl">Alta intensidade</div><div class="cmap-stat-val" style="color:var(--amber)">'+byType.high+'</div><div class="cmap-stat-sub">violência significativa</div></div>';
   html+='<div class="cmap-stat"><div class="cmap-stat-lbl">Risco nuclear</div><div class="cmap-stat-val" style="color:var(--blue)">'+byType.nuclear+'</div><div class="cmap-stat-sub">cenários escalação</div></div>';

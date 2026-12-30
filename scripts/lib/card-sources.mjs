@@ -62,9 +62,4 @@ export const CARD_SOURCES = {
 
 /* O que ainda não cumpre a regra ("card fonte (motivo)"). A auditoria esvazia esta lista; não acrescentar. */
 export const PENDENTE = [
-  "air air_v9 (sem limite de idade)",
-  "seis seis_v10 (sem limite de idade)",
-  "geo geo_v11 (sem limite de idade)",
-  "news-pt rss_pt (sem limite de idade)",
-  "news-world rss_world (sem limite de idade)",
 ];
