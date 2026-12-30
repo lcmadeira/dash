@@ -13,13 +13,29 @@ Instruções para um agente que corre uma vez por semana. A vigia (`scripts/chec
 
 ## O que verificar
 
-| Valores | Onde | Fonte |
-|---|---|---|
-| Transações de casas (número, variação, valor) | `FALLBACK.transactions` em `src/cards/real-estate.js` e o HTML do card em `index.html` | INE, índice de preços da habitação |
-| Preço por sub-região e município | `IMOB_REGIOES`, `IMOB_MUNIC` | INE, preços ao nível local (só o trimestre) |
-| Variação homóloga do IPHab | `IMOB_TREND` | INE |
-| Salário mínimo e estado da publicação | `src/cards/smn.js` | Diário da República |
-| Preços dos passes | `src/cards/transport.js` | operadores e Diário da República |
+Todos os valores escritos no código. A primeira coluna é o nome em `scripts/lib/card-sources.mjs`; um teste confirma que nenhum falta aqui. Nas reservas (só se mostram quando a fonte falha) basta ver se não estão grosseiramente antigas.
+
+| Nome | Valores | Onde | Fonte |
+|---|---|---|---|
+| `imob` | Transações (número, variação, valor), preços por sub-região e município, IPHab | `FALLBACK`, `IMOB_REGIOES`, `IMOB_MUNIC`, `IMOB_TREND` em `src/cards/real-estate.js`; HTML do card | INE (preços ao nível local: só o trimestre) |
+| `smn` | Salário mínimo e estado da publicação; tabela da UE | `src/cards/smn.js` | Diário da República, Eurostat |
+| `transp` | Passes e bilhetes | `src/cards/transport.js` | operadores, Diário da República |
+| `cp` | Horários Lisboa↔Évora; linhas de autocarro de Évora | `src/cards/transport.js` | CP, TAC |
+| `tax` | Prazos fiscais | `TAX_DEADLINES` em `src/cards/tax-calendar.js` | Portal das Finanças |
+| `cal` | Datas da Fed, do BCE e do INE | `src/widgets/economic-calendar.js` | federalreserve.gov, ecb.europa.eu, ine.pt |
+| `calendario-escolar` | Períodos letivos, interrupções e feriados municipais | `SCHOOL_YEARS`, `HOL_MUNIC` em `src/cards/holidays.js` | DGE / Diário da República, municípios |
+| `erse-tarifas` | Tarifas reguladas de gás | `GAS_TARIFAS` em `src/config.js` | ERSE |
+| `bce-taxas` | Taxas diretoras, próxima reunião, spread | `bce`, `bceNext`, `spreadBancario` em `src/config.js` | BCE, Banco de Portugal |
+| `conflicts` | Lista e intensidade dos conflitos | `index.html`, card de conflitos | ACLED, CFR, Crisis Group |
+| `press` | Posições nos índices | `src/cards/press.js` | RSF, EIU |
+| `gas-eu` | Série mensal do TTF, spreads e preços de reserva do gás | `TTF_HIST`, `GASPT_SPREAD_MENSAL` em `src/cards/gas-markets.js`; `MIBGAS_SPOT` em `src/config.js` | ICE/TTF, MIBGAS |
+| `euribor` | Médias mensais de reserva | `src/config.js` | BCE |
+| `inf` | Inflação de reserva | `src/cards/inflation.js` | Eurostat |
+| `rec` | Diferencial 10A−2A de reserva | `REC_FALLBACK_DATA` em `src/cards/recession.js` | Tesouro dos EUA |
+| `agri` | Preços agrícolas de reserva | `src/cards/agriculture.js` | bolsas CBOT/ICE |
+| `exp` | Exportações de reserva | `src/cards/exports.js` | INE |
+| `div` | Dívida pública de reserva | `src/cards/public-debt.js` | Eurostat |
+| `co2` | Mix elétrico e fatores de emissão | `src/cards/co2.js` | Eurostat, DGEG |
 
 Os períodos de referência estão em `IMOB_REFERENCE_PERIODS` (`src/config.js`).
 
