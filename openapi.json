@@ -202,7 +202,7 @@
       "get": {
         "operationId": "get_gas_storage",
         "summary": "Reservas de gás na UE (GIE AGSI)",
-        "description": "Percentagem de enchimento das reservas de gás natural da UE e de sete países, com o mesmo dia um ano antes. Fonte: GIE AGSI, que tem de ser identificada.",
+        "description": "Percentagem de enchimento das reservas de gás natural da UE e de sete países, com o mesmo dia um ano antes e a série da UE dos últimos 90 dias (`eu.history`). Fonte: GIE AGSI, que tem de ser identificada.",
         "tags": [
           "dados"
         ],

@@ -60,13 +60,20 @@ export function agsiClient(key, {
 
 /** A entrada mais recente com percentagem válida; {date, full} ou null. */
 export function latestEntry(response) {
+  return validEntries(response).at(-1) ?? null;
+}
+
+/** As entradas com percentagem válida, da mais antiga para a mais recente. */
+export function validEntries(response) {
   const rows = Array.isArray(response?.data) ? response.data : [];
-  const valid = rows
+  return rows
     .map(r => ({ date: String(r?.gasDayStart ?? ""), full: Number.parseFloat(r?.full) }))
     .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.full >= 0 && r.full <= 105)
-    .sort((a, b) => b.date.localeCompare(a.date));
-  return valid[0] ?? null;
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
+
+/** Dias da série da UE guardados para a tendência no card. */
+const HISTORY_DAYS = 90;
 
 /** O mesmo dia um ano antes (29 de fevereiro passa a 28). */
 export function yearBefore(date) {
@@ -79,14 +86,19 @@ export function yearBefore(date) {
  * @returns {{date: string, eu: object, countries: object[]}} Falha se faltar a UE ou algum país.
  */
 export async function collectStorage(get) {
-  const read = async (selector, label) => {
-    const latest = latestEntry(await get(`${selector}&size=10`));
+  const read = async (selector, label, size = 10) => {
+    const entries = validEntries(await get(`${selector}&size=${size}`));
+    const latest = entries.at(-1);
     if (!latest) throw new Error(`AGSI sem dados para ${label}`);
     const before = latestEntry(await get(`${selector}&date=${yearBefore(latest.date)}`));
-    return { ...latest, yearAgo: before?.full ?? null };
+    return { ...latest, yearAgo: before?.full ?? null, entries };
   };
-  const eu = await read("type=eu", "a UE");
+  const eu = await read("type=eu", "a UE", HISTORY_DAYS);
   const countries = [];
-  for (const code of COUNTRIES) countries.push({ code, ...await read(`country=${code.toLowerCase()}`, code) });
-  return { date: eu.date, eu: { full: eu.full, yearAgo: eu.yearAgo }, countries };
+  for (const code of COUNTRIES) {
+    const { entries, ...latest } = await read(`country=${code.toLowerCase()}`, code);
+    countries.push({ code, ...latest });
+  }
+  const history = eu.entries.map(e => [e.date, e.full]);
+  return { date: eu.date, eu: { full: eu.full, yearAgo: eu.yearAgo, history }, countries };
 }

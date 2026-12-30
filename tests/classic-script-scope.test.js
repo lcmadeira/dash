@@ -2290,3 +2290,14 @@ test("economic calendar uses the official INE dates for Portugal", async () => {
   assert.equal(on("2027-04-30", /IPC Portugal \(abril\) · estimativa rápida/)[0].estimated, true);
   assert.ok(!titles.some(t => /\(dezembro\) · estimativa rápida/.test(t)));
 });
+
+test("gas storage card draws the EU trend only when there is history", async () => {
+  const context = createBrowserContext();
+  context.nf = nf;
+  vm.runInContext(await readFile("src/cards/gas-markets.js", "utf8"), context);
+  const data = { date: "2026-12-28", eu: { full: 54.7, yearAgo: 63.7 }, countries: [] };
+  assert.doesNotMatch(context.gasStorageHtml(data), /<svg/);
+  const html = context.gasStorageHtml({ ...data, eu: { ...data.eu, history: [["2026-10-01", 82.5], ["2026-12-28", 54.7]] } });
+  assert.match(html, /<polyline points="0\.0,3\.0 200\.0,37\.0"/);
+  assert.match(html, /aria-label="Reservas da UE de 01\/10 · 82,5% a 28\/12 · 54,7%"/);
+});
