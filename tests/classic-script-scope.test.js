@@ -451,6 +451,11 @@ test("agriculture falls back to Yahoo through public proxies and never asks Stoo
   await context.loadAgri(false);
   assert.match(body.innerHTML, /variação por confirmar/);
   assert.doesNotMatch(body.innerHTML, /90,0/);
+
+  context.lsGet = () => [1, 2, 3, 4, 5, 6].map(() => ({ close: 83, chg: null, chgUnknown: true, hi: 90, lo: 80, vol: 1 }));
+  await context.loadAgri(false);
+  assert.match(body.innerHTML, /variação por confirmar/);
+  assert.doesNotMatch(body.innerHTML, /▲|▼/);
 });
 
 test("exports card renders both views and ignores unknown modes", async () => {
