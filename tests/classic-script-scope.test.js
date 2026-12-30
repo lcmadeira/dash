@@ -2198,3 +2198,16 @@ test("economic calendar shows which dates are only expected", async () => {
   assert.match(body.innerHTML, /data prevista/);
   assert.match(body.innerHTML, /✓ concluído/);
 });
+
+test("Évora bus tab only shows what has an official source", async () => {
+  const context = createBrowserContext();
+  const body = { innerHTML: "" };
+  context.document = { getElementById: id => (id === "transp-body" ? body : null), querySelectorAll: () => [] };
+  vm.runInContext(await readFile("src/cards/transport.js", "utf8"), context);
+  context.loadTransp();
+  const tab = body.innerHTML.split('id="tr-autocarros"')[1].split('id="tr-alertas"')[0];
+  assert.doesNotMatch(tab, /€|\/dia|~|RVTEJO|Rodalentejo|Sousel/);
+  assert.match(tab, /href="https:\/\/www\.tpac\.pt\/schedules"/);
+  assert.match(tab, /linhas 1912 e 1916/);
+  assert.match(tab, /comboios-lisboa-evora-beja-1"/);
+});

@@ -145,15 +145,17 @@ function loadTransp(_force){
     {p:"16:49",c:"18:36",tipo:"IC",obs:"Diário"},
     {p:"19:13",c:"20:57",tipo:"IC",obs:"Diário"},
   ];
-  /* Autocarros regionais de Évora */
-  const RVTEJO=[
-    {dest:"Estremoz",        dur:"~50min",freq:"~6/dia",preco:"8€",  op:"Rede Expressos",ico:"🏰"},
-    {dest:"Portalegre",      dur:"~1h25", freq:"~4/dia",preco:"12€", op:"Rede Expressos",ico:"🏔️"},
-    {dest:"Beja",            dur:"~1h20", freq:"~5/dia",preco:"8€",  op:"Rede Expressos",ico:"🌾"},
-    {dest:"Montemor-o-Novo", dur:"~40min",freq:"~4/dia",preco:"5€",  op:"RVTEJO",        ico:"🏘️"},
-    {dest:"Reguengos Mons.", dur:"~45min",freq:"~3/dia",preco:"6€",  op:"Rodalentejo",   ico:"🍷"},
-    {dest:"Arraiolos",       dur:"~30min",freq:"~3/dia",preco:"4€",  op:"RVTEJO",        ico:"🏡"},
-    {dest:"Mora / Sousel",   dur:"~1h",   freq:"~2/dia",preco:"7€",  op:"RVTEJO",        ico:"🌳"},
+  /* Autocarros com partida de Évora: só o que tem fonte oficial. Linhas da TAC lidas a 30-12-2026
+     em tpac.pt/schedules; Beja no horário da CP. Sem preços, durações nem frequências. */
+  const TAC={op:"TAC",url:"https://www.tpac.pt/schedules"};
+  const AUTOCARROS_EVORA=[
+    {dest:"Estremoz",             linhas:"linha 1104",        ico:"🏰",...TAC},
+    {dest:"Portalegre",           linhas:"linha 1553",        ico:"🏔️",...TAC},
+    {dest:"Montemor-o-Novo",      linhas:"linhas 1912 e 1916",ico:"🏘️",...TAC},
+    {dest:"Reguengos de Monsaraz",linhas:"linhas 1102 e 1918",ico:"🍷",...TAC},
+    {dest:"Arraiolos",            linhas:"linha 1205",        ico:"🏡",...TAC},
+    {dest:"Mora",                 linhas:"linha 1913",        ico:"🌳",...TAC},
+    {dest:"Beja",                 linhas:"comboio via Casa Branca",ico:"🌾",op:"CP",url:"https://www.cp.pt/info/documents/d/cp/comboios-lisboa-evora-beja-1"},
   ];
 
   /* ── RENDER ── */
@@ -265,23 +267,22 @@ function loadTransp(_force){
     </div>`;
 
   /* Tab 3: Autocarros regionais */
+  const ligacao=(url,texto)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${texto}</a>`;
   const htmlBus=`
     <div style="font-size:.74rem;font-weight:700;color:var(--t2);margin-bottom:6px">
-      🚌 Autocarros regionais · partida de Évora
-      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · RVTEJO · Rede Expressos · Rodalentejo</span>
+      🚌 Ligações regionais · partida de Évora
+      <span style="font-size:.74rem;font-weight:400;color:var(--t3)"> · linhas vistas a 30-12-2026</span>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
-      ${RVTEJO.map(r=>`<div style="background:var(--b2);border-radius:7px;padding:7px 9px;border:1px solid var(--b)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:.74rem;font-weight:600;color:var(--text)">${r.ico} ${window.nfr(r.dest)}</span>
-          <span style="font-size:.74rem;font-weight:700;color:var(--green)">${window.nfr(r.preco)}</span>
-        </div>
-        <div style="font-size:.74rem;color:var(--t3);margin-top:2px">${window.nfr(r.dur)} · ${window.nfr(r.freq)}</div>
-        <div style="font-size:.74rem;color:var(--t3)">${window.nfr(r.op)}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:5px">
+      ${AUTOCARROS_EVORA.map(r=>`<div style="background:var(--b2);border-radius:7px;padding:7px 9px;border:1px solid var(--b)">
+        <div style="font-size:.74rem;font-weight:600;color:var(--text)">${r.ico} ${r.dest}</div>
+        <div style="font-size:.74rem;color:var(--t3);margin-top:2px">${r.op} · ${r.linhas}</div>
+        <div style="font-size:.74rem;margin-top:2px">${ligacao(r.url,"Ver horários")}</div>
       </div>`).join("")}
     </div>
     <div style="font-size:.74rem;color:var(--t3);margin-top:6px;line-height:1.5">
-      Partida: Central de Camionagem de Évora · Av. Túlio Espanca · frequências e preços aproximados, confirmar no operador
+      ${ligacao("https://www.tpac.pt/home","Títulos e tarifas da TAC")} · longo curso: ${ligacao("https://rede-expressos.pt","Rede Expressos")}<br>
+      Partida: Terminal Rodoviário de Évora · Av. Túlio Espanca, 7005-840 Évora
     </div>`;
 
   el.innerHTML=`
