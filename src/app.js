@@ -3619,11 +3619,25 @@ function cabazTimeX(iso, first, last, width){
   return span>0?Math.round((cabazDayMs(iso)-cabazDayMs(first))/span*width):width;
 }
 
-/** Semana já publicada pela DECO que ainda não tem valor, ou null. Só conta a partir de quinta-feira. */
-function cabazMissingWeek(lastIso, todayIso){
+/** Semanas já publicadas pela DECO que ainda não têm valor. Cada uma só conta a partir de quinta-feira. */
+function cabazMissingWeeks(lastIso, todayIso){
   const yesterday=new Date(cabazDayMs(todayIso)-864e5).toISOString().slice(0,10);
-  const week=cabazWeekKey(yesterday);
-  return week>cabazWeekKey(lastIso)?week:null;
+  const newest=cabazWeekKey(yesterday);
+  const weeks=[];
+  for(let ms=cabazDayMs(cabazWeekKey(lastIso))+7*864e5;;ms+=7*864e5){
+    const week=cabazWeekKey(new Date(ms).toISOString().slice(0,10));
+    if(week>newest) return weeks;
+    weeks.push(week);
+  }
+}
+
+/** «para a semana de …», «para as semanas de … e …» ou «desde a semana de …»; vazio sem semanas em falta. */
+function cabazMissingText(weeks){
+  const d=weeks.map(w=>w.split("-").reverse().join("/"));
+  if(!d.length) return "";
+  if(d.length===1) return `para a semana de ${d[0]}`;
+  if(d.length>3) return `desde a semana de ${d[0]}`;
+  return `para as semanas de ${d.slice(0,-1).join(", ")} e ${d[d.length-1]}`;
 }
 
 function cabazToday(){
@@ -3734,7 +3748,7 @@ function loadCabazHist(){
 window.getCabazLatestInfo=()=>{
   const hist=loadCabazHist();
   const last=hist[hist.length-1];
-  return last?{date:last[0],origin:last[4],note:last[2],missingWeek:cabazMissingWeek(last[0],cabazToday())}:null;
+  return last?{date:last[0],origin:last[4],note:last[2],missingText:cabazMissingText(cabazMissingWeeks(last[0],cabazToday()))}:null;
 };
 
 /** Lê data/cabaz.json do próprio site e volta a desenhar o card. */
@@ -3937,8 +3951,8 @@ function renderCabaz(){
         ${cur[3]?`<a href="${String(cur[3]).replace(/"/g,"&quot;")}" target="_blank" rel="noopener noreferrer">Ver notícia →</a>`:""}
         <span style="color:var(--t3)">Pode corrigir um valor com ✏️.</span>
         ${(()=>{
-          const falta=cabazMissingWeek(cur[0],cabazToday());
-          return falta?`<div style="color:var(--amber);margin-top:4px">Ainda sem valor nas notícias para a semana de ${new Date(falta+"T12:00:00").toLocaleDateString("pt-PT")}; mostra-se o último publicado.</div>`:"";
+          const falta=cabazMissingText(cabazMissingWeeks(cur[0],cabazToday()));
+          return falta?`<div style="color:var(--amber);margin-top:4px">Ainda sem valor nas notícias ${falta}; mostra-se o último publicado.</div>`:"";
         })()}
       </div>`
     :`<div style="background:var(--od);border:1px solid var(--b);border-radius:7px;padding:7px 10px;font-size:.74rem;color:var(--amber);line-height:1.5">
