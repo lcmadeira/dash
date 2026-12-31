@@ -42,9 +42,20 @@ test("the chart position is proportional to the date", () => {
   assert.equal(context.cabazTimeX("2022-01-01", "2022-01-01", "2022-01-01", 300), 300);
 });
 
-test("a missing week is only reported from the Thursday after publication", () => {
-  assert.equal(context.cabazMissingWeek("2026-12-16", "2026-12-23"), null);
-  assert.equal(context.cabazMissingWeek("2026-12-16", "2026-12-24"), "2026-12-23");
-  assert.equal(context.cabazMissingWeek("2026-12-16", "2026-12-28"), "2026-12-23");
-  assert.equal(context.cabazMissingWeek("2026-12-23", "2026-12-28"), null);
+test("missing weeks are only reported from the Thursday after publication", () => {
+  const missing = (last, today) => plain(context.cabazMissingWeeks(last, today));
+  assert.deepEqual(missing("2026-12-16", "2026-12-23"), []);
+  assert.deepEqual(missing("2026-12-16", "2026-12-24"), ["2026-12-23"]);
+  assert.deepEqual(missing("2026-12-16", "2026-12-31"), ["2026-12-23", "2026-12-30"]);
+  assert.deepEqual(missing("2026-12-23", "2026-12-28"), []);
+  assert.deepEqual(missing("2026-12-23", "2027-01-14"), ["2026-12-30", "2027-01-06", "2027-01-13"]);
+});
+
+test("the warning names every missing week, or the first one when there are many", () => {
+  const text = weeks => context.cabazMissingText(weeks);
+  assert.equal(text([]), "");
+  assert.equal(text(["2026-12-30"]), "para a semana de 30/12/2026");
+  assert.equal(text(["2026-12-23", "2026-12-30"]), "para as semanas de 23/12/2026 e 30/12/2026");
+  assert.equal(text(["2026-12-23", "2026-12-30", "2027-01-06"]), "para as semanas de 23/12/2026, 30/12/2026 e 06/01/2027");
+  assert.equal(text(["2026-12-23", "2026-12-30", "2027-01-06", "2027-01-13"]), "desde a semana de 23/12/2026");
 });
