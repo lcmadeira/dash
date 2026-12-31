@@ -2,10 +2,18 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-PT">
   <id>https://lcmadeira.github.io/dash/</id>
   <title>Portugal hoje · o que mudou</title>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author><name>Portugal hoje</name></author>
   <link href="https://lcmadeira.github.io/dash/"/>
   <link rel="self" href="https://lcmadeira.github.io/dash/data/feed.xml"/>
+  <entry>
+    <id>https://lcmadeira.github.io/dash/#combustiveis-2027-01-04</id>
+    <title>Combustíveis a 4 jan: gasóleo desce cerca de 5 cênt.</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://lcmadeira.github.io/dash/#card-fuel"/>
+    <summary>Estimativa própria: gasóleo desce cerca de 5 cênt.; gasolina 95 desce cerca de 1 cênt.</summary>
+    <link rel="enclosure" type="image/png" href="https://lcmadeira.github.io/dash/data/share/combustiveis-2027-01-04.924855d7.png"/>
+  </entry>
   <entry>
     <id>https://lcmadeira.github.io/dash/#eletricidade-2026-12-31</id>
     <title>Eletricidade a 31 dez: mais barata das 11:30 às 14:30</title>

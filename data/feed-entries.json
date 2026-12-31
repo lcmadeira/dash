@@ -1,5 +1,13 @@
 [
   {
+    "id": "combustiveis-2027-01-04",
+    "anchor": "#card-fuel",
+    "title": "Combustíveis a 4 jan: gasóleo desce cerca de 5 cênt.",
+    "summary": "Estimativa própria: gasóleo desce cerca de 5 cênt.; gasolina 95 desce cerca de 1 cênt.",
+    "updated": "2026-12-31",
+    "image": "data/share/combustiveis-2027-01-04.924855d7.png"
+  },
+  {
     "id": "eletricidade-2026-12-31",
     "anchor": "#card-elec",
     "title": "Eletricidade a 31 dez: mais barata das 11:30 às 14:30",
